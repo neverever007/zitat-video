@@ -37,9 +37,16 @@ jobs:
           cache: pip
 
       - name: ffmpeg und Schriften installieren
+        timeout-minutes: 6
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
+          # Handbuch-Index nicht neu aufbauen – das hängt auf den GitHub-Rechnern oft minutenlang
+          echo 'set man-db/auto-update false' | sudo debconf-communicate > /dev/null || true
+          sudo rm -f /var/lib/man-db/auto-update
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-urw-base35 fonts-dejavu-core fontconfig > /dev/null
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-urw-base35 fonts-dejavu-core fontconfig > /dev/null
+          ffmpeg -version | head -1
 
       - name: Python-Pakete
         run: pip install -r requirements.txt
