@@ -105,7 +105,7 @@ def ensure_bucket():
     log("Speicher-Bucket fehlt – wird angelegt.")
     r = requests.post(f"{sb_url()}/storage/v1/bucket", headers=sb_headers(),
                       json={"id": BUCKET, "name": BUCKET, "public": True,
-                            "file_size_limit": 104857600,
+                            "file_size_limit": 20971520,
                             "allowed_mime_types": ["video/mp4", "application/json"]}, timeout=30)
     check(r, "Bucket anlegen")
 
