@@ -6,8 +6,8 @@ on:
     # Das Video wird früh gebaut und bei Buffer fest für 8:00 Uhr Berliner Zeit eingeplant.
     - cron: "20 4 * * *"
   push:
-    # Vorschau: Push auf den Branch "preview" baut nur das Video und legt Standbilder in Supabase ab
-    branches: [preview]
+    # Push auf "preview": nur Video + Standbilder in Supabase. Push auf "post-now": sofort überall posten
+    branches: [preview, post-now]
   workflow_dispatch:
     inputs:
       mode:
@@ -65,7 +65,7 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_API_KEY_2: ${{ secrets.BUFFER_API_KEY_2 }}
-          MODE: ${{ github.event_name == 'push' && 'preview' || github.event.inputs.mode || 'scheduled' }}
+          MODE: ${{ github.event_name == 'push' && (github.ref_name == 'post-now' && 'now' || 'preview') || github.event.inputs.mode || 'scheduled' }}
           DAY: ${{ github.event.inputs.day }}
           FORCE: ${{ github.event.inputs.force == 'true' && '1' || '' }}
         run: python make_video.py

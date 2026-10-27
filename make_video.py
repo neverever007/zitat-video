@@ -46,6 +46,8 @@ BUCKET = "social-videos"
 STORE_LINK = "https://play.google.com/store/apps/details?id=zitat.des.tages"
 BUFFER_API = "https://api.buffer.com"
 SERVICES = ("instagram", "threads", "facebook", "twitter", "youtube", "tiktok")
+# Auf X und Threads immer nur Text, ohne Video
+TEXT_ONLY = ("twitter", "threads")
 POST_HOUR = 8
 KEEP_DAYS = 14
 
@@ -910,30 +912,42 @@ def metadata_for(service: str, quote: dict):
     return None
 
 
-def create_post(channel: dict, text: str, video_url: str, mode: str, due: dt.datetime, quote: dict):
-    base = {"channelId": channel["id"], "text": text, "schedulingType": "automatic",
-            "assets": [{"video": {"url": video_url}}]}
+def iso_utc(t: dt.datetime) -> str:
+    return t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+
+def timing_options(mode: str, due: dt.datetime):
+    """Wie Buffer den Post veröffentlichen soll – mit Ausweichlösung bei 'now'."""
     if mode == "draft":
-        base.update(mode="addToQueue", saveToDraft=True)
-    elif mode == "now":
-        base.update(mode="shareNow")
-    else:
-        base.update(mode="customScheduled",
-                    dueAt=due.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"))
-    meta = metadata_for(channel["service"], quote)
-    attempts = [dict(base, metadata=meta), base] if meta else [base]
+        return [{"mode": "addToQueue", "saveToDraft": True}]
+    if mode == "now":
+        # fest auf "in 2 Minuten" einplanen (prüft dieselbe Funktion wie das tägliche 8-Uhr-Posting);
+        # nimmt Buffer das nicht an, wird sofort geteilt
+        soon = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=2)
+        return [{"mode": "customScheduled", "dueAt": iso_utc(soon)}, {"mode": "shareNow"}]
+    return [{"mode": "customScheduled", "dueAt": iso_utc(due)}]
+
+
+def create_post(channel: dict, text: str, video_url: str, mode: str, due: dt.datetime, quote: dict):
+    service = channel["service"]
+    base = {"channelId": channel["id"], "text": text, "schedulingType": "automatic"}
+    if service not in TEXT_ONLY:
+        base["assets"] = [{"video": {"url": video_url}}]
+    meta = metadata_for(service, quote)
     errors = []
-    for inp in attempts:
-        try:
-            res = gql(channel["_key"], CREATE_POST, {"input": inp})["createPost"]
-        except RuntimeError as e:
-            errors.append(str(e))
-            continue
-        if res["__typename"] == "PostActionSuccess":
-            if errors:
-                log(f"  {channel['service']}: ohne Zusatzangaben gepostet, weil: {errors[0]}")
-            return res["post"]
-        errors.append(res.get("message") or res["__typename"])
+    for timing in timing_options(mode, due):
+        for m in ([meta, None] if meta else [None]):
+            inp = {**base, **timing, **({"metadata": m} if m else {})}
+            try:
+                res = gql(channel["_key"], CREATE_POST, {"input": inp})["createPost"]
+            except RuntimeError as e:
+                errors.append(f"{timing['mode']}{'' if m else ' ohne Zusatzangaben'}: {e}")
+                continue
+            if res["__typename"] == "PostActionSuccess":
+                for err in errors:
+                    log(f"  {service}: vorher abgelehnt – {err}")
+                return res["post"]
+            errors.append(f"{timing['mode']}: {res.get('message') or res['__typename']}")
     raise RuntimeError(" | ".join(errors))
 
 
