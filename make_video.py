@@ -501,7 +501,7 @@ class Card:
         qb = self.qm_font.getbbox("”")
         self.qm_h = qb[3] - qb[1]
         self.qm_y = STRIP_H + 126 + 34
-        self.quote_top = self.qm_y + self.qm_h + 26
+        self.quote_top = self.qm_y + self.qm_h - 18
 
         self.author_font = fonts.get(fonts.sans, 44)
         self.source_font = fonts.get(fonts.sans_italic, 34)
