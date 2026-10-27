@@ -1,0 +1,64 @@
+name: Tägliches Zitat-Video
+
+on:
+  schedule:
+    # 04:20 UTC = 05:20 (Winter) bzw. 06:20 (Sommer) in Berlin.
+    # Das Video wird früh gebaut und bei Buffer fest für 8:00 Uhr Berliner Zeit eingeplant.
+    - cron: "20 4 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "scheduled = 8:00 einplanen, now = sofort posten, draft = nur als Entwurf in Buffer, render = nur Video bauen"
+        type: choice
+        options: [draft, render, scheduled, now]
+        default: draft
+      day:
+        description: "Datum (YYYY-MM-DD), leer = heute"
+        required: false
+      force:
+        description: "Erneut posten, auch wenn heute schon gepostet wurde"
+        type: boolean
+        default: false
+
+concurrency:
+  group: daily-video
+  cancel-in-progress: false
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: ffmpeg und Schriften installieren
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-urw-base35 fonts-dejavu-core fontconfig > /dev/null
+
+      - name: Python-Pakete
+        run: pip install -r requirements.txt
+
+      - name: Video bauen und bei Buffer einplanen
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          MODE: ${{ github.event.inputs.mode || 'scheduled' }}
+          DAY: ${{ github.event.inputs.day }}
+          FORCE: ${{ github.event.inputs.force == 'true' && '1' || '' }}
+        run: python make_video.py
+
+      - name: Video als Download anhängen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zitat-video
+          path: out/*.mp4
+          retention-days: 7
+          if-no-files-found: ignore
