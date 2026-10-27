@@ -1,5 +1,5 @@
 """
-Zitat des Tages – tägliches Video für Instagram, Threads und Facebook.
+Zitat des Tages – tägliches Video für Instagram, Threads, Facebook, X, YouTube und TikTok.
 
 Ablauf (läuft jeden Morgen in GitHub Actions):
   1. Zitat des Tages aus Supabase holen (dieselbe Funktion wie die App: daily_quote)
@@ -10,7 +10,8 @@ Ablauf (läuft jeden Morgen in GitHub Actions):
   6. Über die Buffer-API für 8:00 Uhr (Europe/Berlin) einplanen
 
 Umgebungsvariablen (GitHub Secrets):
-  SUPABASE_URL, SUPABASE_SERVICE_KEY, BUFFER_API_KEY
+  SUPABASE_URL, SUPABASE_SERVICE_KEY,
+  BUFFER_API_KEY (Konto 1: Instagram, Threads, Facebook), BUFFER_API_KEY_2 (Konto 2: X, YouTube, TikTok)
 Optional:
   MODE   = scheduled (Standard) | now | draft | render | preview
            render  = nur Video bauen
@@ -44,7 +45,7 @@ OUT = ROOT / "out"
 BUCKET = "social-videos"
 STORE_LINK = "https://play.google.com/store/apps/details?id=zitat.des.tages"
 BUFFER_API = "https://api.buffer.com"
-SERVICES = ("instagram", "threads", "facebook")
+SERVICES = ("instagram", "threads", "facebook", "twitter", "youtube", "tiktok")
 POST_HOUR = 8
 KEEP_DAYS = 14
 
@@ -177,9 +178,16 @@ def upload(path: Path, name: str, content_type: str):
     return upload_bytes(path.read_bytes(), name, content_type)
 
 
-def already_posted(day: dt.date) -> bool:
-    r = requests.get(public_url(f"{day.isoformat()}.posted.json"), timeout=20)
-    return r.status_code == 200
+def posted_info(day: dt.date) -> dict:
+    """Was heute schon gepostet wurde (pro Plattform), damit ein zweiter Lauf nichts doppelt postet."""
+    r = requests.get(f"{sb_url()}/storage/v1/object/{BUCKET}/{day.isoformat()}.posted.json",
+                     headers=sb_headers(), timeout=20)
+    if not r.ok:
+        return {}
+    try:
+        return r.json()
+    except ValueError:
+        return {}
 
 
 def mark_posted(day: dt.date, info: dict):
@@ -729,31 +737,130 @@ def preview_images(video: Path):
 
 # ---------------------------------------------------------------- Texte
 
+# Emojis, Fragen, Hinweise und Hashtags wechseln täglich (und je Plattform), damit kein Post wie der andere aussieht
+LEAD_EMOJIS = ["✨", "🌿", "💭", "📖", "🕊️", "🌅", "🍃", "💫", "🌙", "☕", "🌻", "🖋️", "🌊", "🌸", "⭐", "🔥"]
+CTA_EMOJIS = ["📲", "👉", "📱", "💡", "🔔", "⬇️", "🙌", "💌"]
+
+CTAS = [
+    "Jeden Tag ein neues Zitat: Die App „Zitat des Tages“ gibt es kostenlos im Play Store",
+    "Hol dir dein tägliches Zitat aufs Handy – mit der App „Zitat des Tages“",
+    "Mehr Zitate, Quiz und Community in der App „Zitat des Tages“",
+    "Starte jeden Morgen mit einem Gedanken – „Zitat des Tages“, kostenlos im Play Store",
+    "Lieblingszitate sammeln und teilen: „Zitat des Tages“ im Google Play Store",
+    "Morgen wartet schon das nächste Zitat – in der App „Zitat des Tages“",
+]
+
+QUESTIONS = [
+    "Was bedeutet dieser Satz für dich?",
+    "Stimmst du zu?",
+    "Wem würdest du das heute schicken?",
+    "Welches Wort bleibt bei dir hängen?",
+    "Kanntest du dieses Zitat schon?",
+    "Passt das zu deinem Tag?",
+    "Schreib uns deine Gedanken dazu!",
+]
+
+HASHTAG_POOL = [
+    "#zitate", "#zitat", "#weisheit", "#lebensweisheiten", "#gedanken", "#inspiration", "#motivation",
+    "#achtsamkeit", "#nachdenken", "#sprüche", "#worte", "#philosophie", "#literatur", "#mindset",
+    "#denkanstoß", "#spruchdestages", "#lebensweisheit", "#zitatezumnachdenken", "#tagesimpuls",
+    "#positivdenken", "#gedankenzumtag", "#weisheiten",
+]
+
+# Anzahl Hashtags je Plattform (Threads erlaubt nur ein Thema, bei X kosten sie Zeichen)
+HASHTAG_COUNT = {"instagram": 8, "facebook": 3, "threads": 1, "twitter": 2, "youtube": 3, "tiktok": 5}
+SERVICE_OFFSET = {"instagram": 0, "facebook": 3, "threads": 6, "twitter": 9, "youtube": 12, "tiktok": 15}
+
+
 def hashtag(author: str) -> str:
     tag = re.sub(r"[^\wäöüÄÖÜß]", "", author.title())
     return f"#{tag}" if tag else ""
 
 
-def caption(quote: dict, service: str) -> str:
+def pick(items, day: dt.date, service: str, step: int):
+    """Der Reihe nach mit einer Schrittweite, die teilerfremd zur Länge ist → zwei Tage hintereinander nie gleich."""
+    return items[(day.toordinal() * step + SERVICE_OFFSET.get(service, 0)) % len(items)]
+
+
+def hashtags(quote: dict, day: dt.date, service: str) -> str:
+    n = HASHTAG_COUNT.get(service, 3)
+    rng = random.Random(f"{day.isoformat()}-{service}")
+    tags = []
+    if service not in ("threads", "twitter"):
+        tags.append("#zitatdestages")
+    author_tag = hashtag(quote["author"].strip())
+    if author_tag and service != "threads":
+        tags.append(author_tag)
+    tags += [t for t in rng.sample(HASHTAG_POOL, len(HASHTAG_POOL)) if t not in tags]
+    tags = tags[:n]
+    if service == "youtube":
+        tags.insert(0, "#shorts")
+    if service == "tiktok":
+        tags.append("#fürdich")
+    return " ".join(tags)
+
+
+def x_length(s: str) -> int:
+    """Zeichen, wie X sie zählt: Links = 23, Emojis = 2."""
+    s = re.sub(r"https?://\S+", "x" * 23, s)
+    return sum(2 if ord(c) > 0xFFFF else 1 for c in s)
+
+
+def caption(quote: dict, service: str, day: dt.date) -> str:
     text = " ".join(quote["text"].split())
     author = quote["author"].strip()
-    body = f"„{text}“\n— {author}"
+    lead = pick(LEAD_EMOJIS, day, service, 5)
+    cta_emoji = pick(CTA_EMOJIS, day, service, 3)
+    cta = pick(CTAS, day, service, 5)
+    question = pick(QUESTIONS, day, service, 3)
+    tags = hashtags(quote, day, service)
+    body = f"{lead} „{text}“\n— {author}"
+
     if service == "instagram":
-        return (f"{body}\n\n📲 Jeden Tag ein neues Zitat: Die App „Zitat des Tages“ gibt es kostenlos im "
-                f"Google Play Store – Link in der Bio.\n\n"
-                f"#zitatdestages #zitat #zitate #weisheit #inspiration #motivation #gedanken {hashtag(author)}").strip()
+        return f"{body}\n\n{question}\n\n{cta_emoji} {cta} – Link in der Bio.\n\n{tags}"
+    if service == "tiktok":
+        return f"{body}\n\n{question}\n{cta_emoji} {cta} – Link im Profil.\n\n{tags}"
     if service == "threads":
-        return f"{body}\n\n📲 Die App „Zitat des Tages“ – kostenlos im Play Store:\n{STORE_LINK}\n\n#zitate"
-    return (f"{body}\n\n📲 Jeden Tag ein neues Zitat: Hol dir die App „Zitat des Tages“ kostenlos im "
-            f"Google Play Store:\n{STORE_LINK}\n\n#zitatdestages #zitate {hashtag(author)}").strip()
+        return f"{body}\n\n{question}\n\n{cta_emoji} {cta}:\n{STORE_LINK}\n\n{tags}"
+    if service == "youtube":
+        return f"{body}\n\n{cta_emoji} {cta}:\n{STORE_LINK}\n\n{question}\n\n{tags}"
+    if service == "twitter":
+        # X: höchstens 280 Zeichen – notfalls erst Hashtags, dann den Hinweis weglassen, zuletzt kürzen
+        options = [
+            f"{body}\n\n{cta_emoji} {STORE_LINK}\n{tags}",
+            f"{body}\n\n{cta_emoji} {STORE_LINK}",
+            body,
+        ]
+        for o in options:
+            if x_length(o) <= 275:
+                return o
+        room = 270 - x_length(f"{lead} „“\n— {author}") - 1
+        return f"{lead} „{text[:room].rsplit(' ', 1)[0]}…“\n— {author}"
+    # facebook
+    return f"{body}\n\n{question}\n\n{cta_emoji} {cta}:\n{STORE_LINK}\n\n{tags}"
+
+
+def youtube_title(quote: dict) -> str:
+    text = " ".join(quote["text"].split())
+    author = quote["author"].strip()
+    title = f"„{text}“ – {author}"
+    limit = 100 - len(" #shorts")
+    if len(title) > limit:
+        room = limit - len(f"„…“ – {author}")
+        title = f"„{text[:max(10, room)].rsplit(' ', 1)[0]}…“ – {author}"
+    return title[:limit] + " #shorts"
 
 
 # ---------------------------------------------------------------- Buffer
 
-def gql(query: str, variables=None):
+def buffer_keys():
+    """Ein Schlüssel pro Buffer-Konto (Konto 1: Instagram, Threads, Facebook – Konto 2: X, YouTube, TikTok)."""
+    return [k.strip() for k in (os.environ.get("BUFFER_API_KEY"), os.environ.get("BUFFER_API_KEY_2")) if k and k.strip()]
+
+
+def gql(key: str, query: str, variables=None):
     r = requests.post(BUFFER_API, json={"query": query, "variables": variables or {}},
-                      headers={"Authorization": f"Bearer {os.environ['BUFFER_API_KEY'].strip()}",
-                               "Content-Type": "application/json"}, timeout=60)
+                      headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"}, timeout=60)
     try:
         data = r.json()
     except ValueError:
@@ -766,13 +873,20 @@ def gql(query: str, variables=None):
 
 
 def buffer_channels():
-    orgs = gql("{ account { organizations { id name } } }")["account"]["organizations"]
     channels = []
-    for org in orgs:
-        res = gql("""query Channels($org: OrganizationId!) {
-            channels(input: { organizationId: $org }) { id name displayName service isDisconnected }
-        }""", {"org": org["id"]})
-        channels += res["channels"]
+    for n, key in enumerate(buffer_keys(), start=1):
+        try:
+            orgs = gql(key, "{ account { organizations { id name } } }")["account"]["organizations"]
+            for org in orgs:
+                res = gql(key, """query Channels($org: OrganizationId!) {
+                    channels(input: { organizationId: $org }) { id name displayName service isDisconnected }
+                }""", {"org": org["id"]})
+                for c in res["channels"]:
+                    c["_key"] = key
+                    c["_account"] = n
+                    channels.append(c)
+        except Exception as e:
+            log(f"Buffer-Konto {n} nicht erreichbar: {e}")
     return channels
 
 
@@ -785,15 +899,18 @@ CREATE_POST = """mutation CreatePost($input: CreatePostInput!) {
 }"""
 
 
-def metadata_for(service: str):
+def metadata_for(service: str, quote: dict):
     if service == "instagram":
         return {"instagram": {"type": "reel", "shouldShareToFeed": True}}
     if service == "facebook":
         return {"facebook": {"type": "reel"}}
+    if service == "youtube":
+        return {"youtube": {"title": youtube_title(quote), "categoryId": "22", "madeForKids": False,
+                            "notifySubscribers": True}}
     return None
 
 
-def create_post(channel: dict, text: str, video_url: str, mode: str, due: dt.datetime):
+def create_post(channel: dict, text: str, video_url: str, mode: str, due: dt.datetime, quote: dict):
     base = {"channelId": channel["id"], "text": text, "schedulingType": "automatic",
             "assets": [{"video": {"url": video_url}}]}
     if mode == "draft":
@@ -803,12 +920,12 @@ def create_post(channel: dict, text: str, video_url: str, mode: str, due: dt.dat
     else:
         base.update(mode="customScheduled",
                     dueAt=due.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"))
-    meta = metadata_for(channel["service"])
+    meta = metadata_for(channel["service"], quote)
     attempts = [dict(base, metadata=meta), base] if meta else [base]
     errors = []
     for inp in attempts:
         try:
-            res = gql(CREATE_POST, {"input": inp})["createPost"]
+            res = gql(channel["_key"], CREATE_POST, {"input": inp})["createPost"]
         except RuntimeError as e:
             errors.append(str(e))
             continue
@@ -822,9 +939,25 @@ def create_post(channel: dict, text: str, video_url: str, mode: str, due: dt.dat
 
 def run(mode: str, day: dt.date, now: dt.datetime):
     due = dt.datetime(day.year, day.month, day.day, POST_HOUR, 0, tzinfo=BERLIN)
-    if mode in ("scheduled", "now") and not os.environ.get("FORCE") and already_posted(day):
-        log("Für diesen Tag wurde bereits gepostet – nichts zu tun.")
-        return
+
+    channels, posted = [], {}
+    if mode in ("scheduled", "now", "draft"):
+        channels = [c for c in buffer_channels() if c["service"] in SERVICES and not c.get("isDisconnected")]
+        log("Buffer-Kanäle:", ", ".join(f"{c['service']} ({c.get('displayName') or c['name']}, Konto {c['_account']})"
+                                        for c in channels) or "keine")
+        missing = set(SERVICES) - {c["service"] for c in channels}
+        if missing:
+            log("Achtung, in Buffer nicht gefunden:", ", ".join(sorted(missing)))
+        if mode != "draft" and not os.environ.get("FORCE"):
+            posted = posted_info(day).get("posts", {})
+            done = [c["service"] for c in channels if c["id"] in posted]
+            if done:
+                log("Heute schon gepostet:", ", ".join(done))
+            channels = [c for c in channels if c["id"] not in posted]
+            if not channels:
+                log("Für diesen Tag wurde überall bereits gepostet – nichts zu tun.")
+                return
+
     quote = fetch_quote(day)
     log(f"Zitat: „{quote['text']}“ — {quote['author']}")
     video = render(quote, day)
@@ -837,6 +970,9 @@ def run(mode: str, day: dt.date, now: dt.datetime):
         upload(video, f"preview/{sha}/video.mp4", "video/mp4")
         for img in preview_images(video):
             upload(img, f"preview/{sha}/{img.name}", "image/png")
+        texts = "\n\n".join(f"===== {s} =====\n{caption(quote, s, day)}" for s in SERVICES)
+        texts += f"\n\n===== youtube-titel =====\n{youtube_title(quote)}"
+        upload_bytes(texts.encode("utf-8"), f"preview/{sha}/texte.txt", "text/plain")
         log("Vorschau online:", public_url(f"preview/{sha}/sheet.png"))
         return
 
@@ -847,24 +983,19 @@ def run(mode: str, day: dt.date, now: dt.datetime):
         log("8:00 Uhr ist schon vorbei – poste sofort.")
         mode = "now"
 
-    channels = [c for c in buffer_channels() if c["service"] in SERVICES and not c.get("isDisconnected")]
-    log("Buffer-Kanäle:", ", ".join(f"{c['service']} ({c.get('displayName') or c['name']})" for c in channels))
-    missing = set(SERVICES) - {c["service"] for c in channels}
-    if missing:
-        log("Achtung, in Buffer nicht gefunden:", ", ".join(sorted(missing)))
-
     results, failed = {}, []
     for ch in channels:
         try:
-            post = create_post(ch, caption(quote, ch["service"]), url, mode, due)
-            results[ch["service"]] = post
+            post = create_post(ch, caption(quote, ch["service"], day), url, mode, due, quote)
+            results[ch["id"]] = {"service": ch["service"], **post}
             log(f"✓ {ch['service']}: {post.get('status')} {post.get('dueAt') or ''}")
         except Exception as e:
             failed.append(ch["service"])
             log(f"✗ {ch['service']}: {e}")
 
     if results and mode != "draft":
-        mark_posted(day, {"video": url, "posts": results, "mode": mode})
+        posted = {**posted_info(day).get("posts", {}), **results}
+        mark_posted(day, {"video": url, "posts": posted})
     try:
         cleanup_old(day)
     except Exception as e:
