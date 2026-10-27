@@ -63,10 +63,19 @@ def log(*a):
 # ---------------------------------------------------------------- Supabase
 
 def sb_headers(extra=None):
-    key = os.environ["SUPABASE_SERVICE_KEY"]
-    h = {"apikey": key, "Authorization": f"Bearer {key}"}
+    key = os.environ["SUPABASE_SERVICE_KEY"].strip()
+    h = {"apikey": key}
+    # Alte Schlüssel sind JWTs (eyJ…) und gehören zusätzlich in Authorization.
+    # Neue Schlüssel (sb_secret_…) nur im apikey-Header – Supabase setzt die Rolle dann selbst.
+    if key.startswith("eyJ"):
+        h["Authorization"] = f"Bearer {key}"
     h.update(extra or {})
     return h
+
+
+def check(r: requests.Response, what: str):
+    if not r.ok:
+        raise SystemExit(f"{what} fehlgeschlagen: HTTP {r.status_code} {r.text[:400]}")
 
 
 def sb_url():
@@ -76,7 +85,7 @@ def sb_url():
 def fetch_quote(day: dt.date) -> dict:
     r = requests.post(f"{sb_url()}/rest/v1/rpc/daily_quote", headers=sb_headers(),
                       json={"d": day.isoformat()}, timeout=30)
-    r.raise_for_status()
+    check(r, "Zitat laden")
     rows = r.json()
     if isinstance(rows, dict):
         rows = [rows]
@@ -89,13 +98,25 @@ def public_url(name: str) -> str:
     return f"{sb_url()}/storage/v1/object/public/{BUCKET}/{name}"
 
 
+def ensure_bucket():
+    r = requests.get(f"{sb_url()}/storage/v1/bucket/{BUCKET}", headers=sb_headers(), timeout=30)
+    if r.ok:
+        return
+    log("Speicher-Bucket fehlt – wird angelegt.")
+    r = requests.post(f"{sb_url()}/storage/v1/bucket", headers=sb_headers(),
+                      json={"id": BUCKET, "name": BUCKET, "public": True,
+                            "file_size_limit": 104857600,
+                            "allowed_mime_types": ["video/mp4", "application/json"]}, timeout=30)
+    check(r, "Bucket anlegen")
+
+
 def upload(path: Path, name: str, content_type: str):
     with open(path, "rb") as f:
         r = requests.post(f"{sb_url()}/storage/v1/object/{BUCKET}/{name}",
                           headers=sb_headers({"Content-Type": content_type, "x-upsert": "true",
                                               "Cache-Control": "max-age=86400"}),
                           data=f, timeout=120)
-    r.raise_for_status()
+    check(r, f"Hochladen von {name}")
     return public_url(name)
 
 
@@ -530,6 +551,7 @@ def main():
     if mode == "render":
         return
 
+    ensure_bucket()
     url = upload(video, video.name, "video/mp4")
     log("Video online:", url)
 
