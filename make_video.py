@@ -3,7 +3,7 @@ Zitat des Tages – tägliches Video für Instagram, Threads und Facebook.
 
 Ablauf (läuft jeden Morgen in GitHub Actions):
   1. Zitat des Tages aus Supabase holen (dieselbe Funktion wie die App: daily_quote)
-  2. Sprachausgabe erzeugen – jeden Tag eine andere Stimme und andere Sätze
+  2. Sprachausgabe erzeugen – Zitat sofort, jeden Tag andere Stimme und andere Sätze danach
   3. Hintergrundmusik erzeugen – jeden Tag eine andere Tonart, Akkordfolge und Melodie
   4. Hochformat-Video 1080x1920 im Stil der Heute-Karte der App rendern (Pillow + ffmpeg)
   5. Video öffentlich in Supabase Storage ablegen (Bucket social-videos)
@@ -80,20 +80,6 @@ VOICES = [
     "de-DE-FlorianMultilingualNeural",
     "de-AT-IngridNeural",
     "de-AT-JonasNeural",
-]
-
-INTROS = [
-    "Dein Zitat für {weekday}:",
-    "Guten Morgen! Hier ist das Zitat des Tages.",
-    "Ein Gedanke für deinen {weekday}:",
-    "Das Zitat des Tages, am {date}:",
-    "Kurz innehalten. Hier kommt dein Zitat.",
-    "Schön, dass du da bist. Das Zitat für heute:",
-    "Neuer Tag, neuer Gedanke:",
-    "Hör mal kurz hin:",
-    "Für deinen {weekday} haben wir dieses Zitat:",
-    "Fünf Sekunden für dich. Das heutige Zitat:",
-    "Guten Morgen! Ein Satz, der bleibt:",
 ]
 
 AUTHOR_LINES = [
@@ -602,22 +588,21 @@ def render(quote: dict, day: dt.date) -> Path:
     rng = random.Random(day.toordinal() * 7919)
     o = day.toordinal()
     author = quote["author"].strip()
-    weekday = WEEKDAYS[day.weekday()]
-    date_spoken = f"{day.day}. {MONTHS[day.month - 1]}"
     card = Card(quote, day, fonts)
 
-    # --- Sprache: jeden Tag andere Sätze (der Reihe nach, damit es nie zweimal hintereinander gleich ist)
+    # --- Sprache: das Zitat kommt sofort; Autor- und Schlusssatz wechseln täglich
+    # (der Reihe nach, damit es nie zweimal hintereinander gleich ist)
     clips = {
-        "intro": INTROS[o % len(INTROS)].format(weekday=weekday, date=date_spoken),
         "quote": card.text,
         "author": AUTHOR_LINES[o % len(AUTHOR_LINES)].format(author=author),
         "outro": OUTROS[(o * 3) % len(OUTROS)],
     }
+    names = list(clips)
     spoken = speak(clips, day)
-    gaps = {"intro": 0.15, "quote": 0.25, "author": 0.3, "outro": 0.9}
-    t = 0.45
+    gaps = {"quote": 0.25, "author": 0.3, "outro": 0.9}
+    t = 0.5
     timeline = {}
-    for name in ["intro", "quote", "author", "outro"]:
+    for name in names:
         p, dur, words = spoken[name]
         timeline[name] = (t, dur, p, words)
         t += dur + gaps[name]
@@ -633,15 +618,15 @@ def render(quote: dict, day: dt.date) -> Path:
     make_music(music, total + 0.5, rng)
     audio = OUT / "audio.m4a"
     inputs, filters = [], []
-    names = ["intro", "quote", "author", "outro"]
     for i, name in enumerate(names):
         start, _, p, _ = timeline[name]
         inputs += ["-i", str(p)]
         filters.append(f"[{i}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={int(start * 1000)}:all=1[v{i}]")
     inputs += ["-i", str(music)]
+    voices_in = "".join(f"[v{i}]" for i in range(len(names)))
     filters += [
-        "[v0][v1][v2][v3]amix=inputs=4:normalize=0,apad,asplit=2[voice][key]",
-        "[4:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.32[mus]",
+        f"{voices_in}amix=inputs={len(names)}:normalize=0,apad,asplit=2[voice][key]",
+        f"[{len(names)}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.32[mus]",
         "[mus][key]sidechaincompress=threshold=0.02:ratio=5:attack=20:release=400[duck]",
         "[voice][duck]amix=inputs=2:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=44100[aout]",
     ]
