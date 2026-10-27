@@ -930,6 +930,8 @@ def create_post(channel: dict, text: str, video_url: str, mode: str, due: dt.dat
             errors.append(str(e))
             continue
         if res["__typename"] == "PostActionSuccess":
+            if errors:
+                log(f"  {channel['service']}: ohne Zusatzangaben gepostet, weil: {errors[0]}")
             return res["post"]
         errors.append(res.get("message") or res["__typename"])
     raise RuntimeError(" | ".join(errors))
