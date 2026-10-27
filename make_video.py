@@ -63,7 +63,6 @@ CARD_BORDER = (228, 218, 208)
 SELECTED = (42, 34, 29)
 ACCENT = (174, 48, 73)
 ACCENT_BRIGHT = (200, 71, 94)
-WHITE = (255, 255, 255)
 
 WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
 WEEKDAYS_SHORT = ["MO", "DI", "MI", "DO", "FR", "SA", "SO"]
@@ -560,23 +559,24 @@ class Card:
         return img
 
 
-def cta_pill(fonts: Fonts):
-    pw, ph = 860, 132
-    img = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle([0, 0, pw - 1, ph - 1], radius=ph // 2, fill=ACCENT + (255,))
+def store_hint(fonts: Fonts):
+    """Schlichter Hinweis auf die App (bewusst kein Button – im Video kann man nicht klicken)."""
+    icon_size, gap = 96, 28
+    t1 = fonts.get(fonts.serif, 44)
+    t2 = fonts.get(fonts.sans, 32)
+    line1, line2 = "Die App „Zitat des Tages“", "kostenlos im Google Play Store"
+    text_w = int(max(t1.getlength(line1), t2.getlength(line2)))
     icon_path = ROOT / "assets" / "app-icon.png"
-    x = 26
-    if icon_path.exists():
-        img.alpha_composite(rounded_icon(icon_path, 88), (x, (ph - 88) // 2))
-        x += 88 + 26
-    t1 = fonts.get(fonts.sans_medium, 40)
-    t2 = fonts.get(fonts.sans, 30)
-    d.text((x, 22), "Jetzt kostenlos laden", font=t1, fill=WHITE + (255,))
-    # kleines Play-Dreieck vor "Google Play Store"
-    ty = 78
-    d.polygon([(x, ty + 4), (x, ty + 30), (x + 22, ty + 17)], fill=(255, 255, 255, 230))
-    d.text((x + 34, ty), "im Google Play Store", font=t2, fill=(255, 235, 238, 255))
+    has_icon = icon_path.exists()
+    hw = text_w + (icon_size + gap if has_icon else 0)
+    img = Image.new("RGBA", (hw, icon_size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    x = 0
+    if has_icon:
+        img.alpha_composite(rounded_icon(icon_path, icon_size), (0, 0))
+        x = icon_size + gap
+    d.text((x, -4), line1, font=t1, fill=CREAM + (255,))
+    d.text((x, 56), line2, font=t2, fill=CREAM_SOFT + (255,))
     return img
 
 
@@ -611,7 +611,6 @@ def render(quote: dict, day: dt.date) -> Path:
     q_start, q_dur, _, bounds = timeline["quote"]
     w_times = [q_start + x - 0.05 for x in word_times(card.words, bounds, q_dur)]
     a_start = timeline["author"][0]
-    o_start = timeline["outro"][0]
 
     # --- Musik + Stimme mischen (Musik wird unter der Stimme leiser)
     music = OUT / "music.wav"
@@ -648,14 +647,14 @@ def render(quote: dict, day: dt.date) -> Path:
     ImageDraw.Draw(shadow).rounded_rectangle([40, 52, CARD_W + 40, card.height + 52], radius=58, fill=(0, 0, 0, 110))
     shadow = shadow.filter(ImageFilter.GaussianBlur(22))
 
-    pill = cta_pill(fonts)
-    pill_x = (W - pill.width) // 2
-    pill_y = min(CARD_TOP + card.height + 56, H - pill.height - 300)
+    hint = store_hint(fonts)
+    hint_x = (W - hint.width) // 2
+    hint_y = min(CARD_TOP + card.height + 64, H - hint.height - 320)
 
     static = bg_title.copy()
     static.paste(shadow, (CARD_X - 40, CARD_TOP - 40), shadow)
     static.paste(card.image, (CARD_X, CARD_TOP), card.image)
-    static.paste(pill, (pill_x, pill_y), pill)
+    static.paste(hint, (hint_x, hint_y), hint)
     INTRO_END = 0.75
 
     # --- Bilder rendern und direkt an ffmpeg geben
@@ -680,8 +679,8 @@ def render(quote: dict, day: dt.date) -> Path:
             frame.paste(ci, (CARD_X, CARD_TOP + dy), ci)
             pe = ease_out((tt - 0.3) / 0.4)
             if pe > 0:
-                pi = with_alpha(pill, pe)
-                frame.paste(pi, (pill_x, pill_y + int((1 - pe) * 40)), pi)
+                pi = with_alpha(hint, pe)
+                frame.paste(pi, (hint_x, hint_y + int((1 - pe) * 40)), pi)
         else:
             frame = static.copy()
         d = ImageDraw.Draw(frame, "RGBA")
@@ -707,13 +706,6 @@ def render(quote: dict, day: dt.date) -> Path:
             for i, line in enumerate(card.source_lines):
                 d.text((CARD_X + PAD, CARD_TOP + card.source_y + i * 46), line, font=card.source_font,
                        fill=lerp(CARD, CARD_MUTED, ea - 0.4))
-
-        # Zum Schluss pulsiert der Store-Button
-        if tt >= o_start:
-            p = 0.5 + 0.5 * math.sin((tt - o_start) * 5)
-            grow = 6 + int(p * 8)
-            d.rounded_rectangle([pill_x - grow, pill_y - grow, pill_x + pill.width + grow, pill_y + pill.height + grow],
-                                radius=pill.height // 2 + grow, outline=ACCENT_BRIGHT + (int(90 + 140 * p),), width=5)
         enc.stdin.write(frame.tobytes())
     enc.stdin.close()
     if enc.wait() != 0:
