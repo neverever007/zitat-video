@@ -5,12 +5,15 @@ on:
     # 04:20 UTC = 05:20 (Winter) bzw. 06:20 (Sommer) in Berlin.
     # Das Video wird früh gebaut und bei Buffer fest für 8:00 Uhr Berliner Zeit eingeplant.
     - cron: "20 4 * * *"
+  push:
+    # Vorschau: Push auf den Branch "preview" baut nur das Video und legt Standbilder in Supabase ab
+    branches: [preview]
   workflow_dispatch:
     inputs:
       mode:
         description: "scheduled = 8:00 einplanen, now = sofort posten, draft = nur als Entwurf in Buffer, render = nur Video bauen"
         type: choice
-        options: [draft, render, scheduled, now]
+        options: [draft, preview, render, scheduled, now]
         default: draft
       day:
         description: "Datum (YYYY-MM-DD), leer = heute"
@@ -21,7 +24,7 @@ on:
         default: false
 
 concurrency:
-  group: daily-video
+  group: daily-video-${{ github.event_name == 'push' && 'preview' || 'main' }}
   cancel-in-progress: false
 
 jobs:
@@ -45,7 +48,7 @@ jobs:
           echo 'set man-db/auto-update false' | sudo debconf-communicate > /dev/null || true
           sudo rm -f /var/lib/man-db/auto-update
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-urw-base35 fonts-dejavu-core fontconfig > /dev/null
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-noto-core fonts-roboto-unhinted fontconfig > /dev/null
           ffmpeg -version | head -1
 
       - name: Python-Pakete
@@ -56,7 +59,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-          MODE: ${{ github.event.inputs.mode || 'scheduled' }}
+          MODE: ${{ github.event_name == 'push' && 'preview' || github.event.inputs.mode || 'scheduled' }}
           DAY: ${{ github.event.inputs.day }}
           FORCE: ${{ github.event.inputs.force == 'true' && '1' || '' }}
         run: python make_video.py
