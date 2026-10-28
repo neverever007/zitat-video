@@ -953,8 +953,37 @@ def create_post(channel: dict, text: str, video_url: str, mode: str, due: dt.dat
 
 # ---------------------------------------------------------------- Ablauf
 
+POST_STATUS = """query PostStatus($id: PostId!) {
+  post(input: { id: $id }) { id status dueAt externalLink error { message } }
+}"""
+
+
+def report_status(day: dt.date):
+    """Fragt bei Buffer nach, was aus den Posts des Tages geworden ist (veröffentlicht, Fehler, …)."""
+    posts = posted_info(day).get("posts", {})
+    if not posts:
+        log("Für diesen Tag sind keine Posts vermerkt.")
+        return
+    keys = {c["id"]: c["_key"] for c in buffer_channels()}
+    for channel_id, info in posts.items():
+        key = keys.get(channel_id)
+        if not key:
+            log(f"{info.get('service')}: Kanal nicht mehr gefunden")
+            continue
+        try:
+            p = gql(key, POST_STATUS, {"id": info["id"]})["post"]
+            err = (p.get("error") or {}).get("message")
+            log(f"{info.get('service')}: {p.get('status')} {p.get('externalLink') or ''}"
+                + (f" – Fehler: {err}" if err else ""))
+        except Exception as e:
+            log(f"{info.get('service')}: Status nicht abrufbar ({e})")
+
+
 def run(mode: str, day: dt.date, now: dt.datetime):
     due = dt.datetime(day.year, day.month, day.day, POST_HOUR, 0, tzinfo=BERLIN)
+    if mode == "status":
+        report_status(day)
+        return
 
     channels, posted = [], {}
     if mode in ("scheduled", "now", "draft"):
