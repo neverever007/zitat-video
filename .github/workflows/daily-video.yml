@@ -9,6 +9,8 @@ on:
     - cron: "5 5 * * *"
     - cron: "50 5 * * *"
     - cron: "35 6 * * *"
+    # Kontrolle: um 07:45 UTC (8:45 bzw. 9:45 Uhr) bei Buffer prüfen, ob wirklich überall veröffentlicht wurde
+    - cron: "45 7 * * *"
   push:
     # Push auf "preview": nur Video + Standbilder in Supabase. Push auf "post-now": sofort überall posten
     branches: [preview, post-now, status]
@@ -69,7 +71,7 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_API_KEY_2: ${{ secrets.BUFFER_API_KEY_2 }}
-          MODE: ${{ github.event_name == 'push' && (github.ref_name == 'post-now' && 'now' || github.ref_name == 'status' && 'status' || 'preview') || github.event.inputs.mode || 'scheduled' }}
+          MODE: ${{ github.event.schedule == '45 7 * * *' && 'status' || github.event_name == 'push' && (github.ref_name == 'post-now' && 'now' || github.ref_name == 'status' && 'status' || 'preview') || github.event.inputs.mode || 'scheduled' }}
           DAY: ${{ github.event.inputs.day }}
           FORCE: ${{ github.event.inputs.force == 'true' && '1' || '' }}
         run: python make_video.py

@@ -926,6 +926,28 @@ POST_STATUS = """query PostStatus($id: PostId!) {
 }"""
 
 
+PLATFORM = {"twitter": "x"}  # so heißen die Plattformen im Admin-Dashboard
+
+
+def record_social(day: dt.date, rows: list):
+    """Ergebnis je Plattform in die Tabelle social_posts schreiben (Historie im Admin-Dashboard)."""
+    if not rows:
+        return
+    now = dt.datetime.now(dt.timezone.utc).isoformat()
+    # PostgREST verlangt in einer Sammelanfrage überall dieselben Felder
+    body = [{"day": day.isoformat(), "updated_at": now, "link": None, "message": None, "post_id": None,
+             **r, "platform": PLATFORM.get(r["platform"], r["platform"])} for r in rows]
+    try:
+        r = requests.post(f"{sb_url()}/rest/v1/social_posts",
+                          headers=sb_headers({"Content-Type": "application/json",
+                                              "Prefer": "resolution=merge-duplicates"}),
+                          json=body, timeout=30)
+        if not r.ok:
+            log("Historie nicht gespeichert:", r.status_code, r.text[:200])
+    except Exception as e:
+        log("Historie nicht gespeichert:", e)
+
+
 def report_status(day: dt.date):
     """Fragt bei Buffer nach, was aus den Posts des Tages geworden ist (veröffentlicht, Fehler, …)."""
     posts = posted_info(day).get("posts", {})
@@ -933,18 +955,23 @@ def report_status(day: dt.date):
         log("Für diesen Tag sind keine Posts vermerkt.")
         return
     keys = {c["id"]: c["_key"] for c in buffer_channels()}
+    rows = []
     for channel_id, info in posts.items():
+        service = info.get("service") or "?"
         key = keys.get(channel_id)
         if not key:
-            log(f"{info.get('service')}: Kanal nicht mehr gefunden")
+            log(f"{service}: Kanal nicht mehr gefunden")
             continue
         try:
             p = gql(key, POST_STATUS, {"id": info["id"]})["post"]
             err = (p.get("error") or {}).get("message")
-            log(f"{info.get('service')}: {p.get('status')} {p.get('externalLink') or ''}"
-                + (f" – Fehler: {err}" if err else ""))
+            log(f"{service}: {p.get('status')} {p.get('externalLink') or ''}" + (f" – Fehler: {err}" if err else ""))
+            status = {"sent": "sent", "error": "failed"}.get(p.get("status"), "scheduled")
+            rows.append({"platform": service, "status": status, "link": p.get("externalLink"),
+                         "message": err, "post_id": info["id"]})
         except Exception as e:
-            log(f"{info.get('service')}: Status nicht abrufbar ({e})")
+            log(f"{service}: Status nicht abrufbar ({e})")
+    record_social(day, rows)
 
 
 def run(mode: str, day: dt.date, now: dt.datetime):
@@ -996,15 +1023,20 @@ def run(mode: str, day: dt.date, now: dt.datetime):
         log("8:00 Uhr ist schon vorbei – poste sofort.")
         mode = "now"
 
-    results, failed = {}, []
+    results, failed, history = {}, [], []
     for ch in channels:
         try:
             post = create_post(ch, caption(quote, ch["service"], day), url, mode, due, quote)
             results[ch["id"]] = {"service": ch["service"], **post}
             log(f"✓ {ch['service']}: {post.get('status')} {post.get('dueAt') or ''}")
+            history.append({"platform": ch["service"], "status": "scheduled", "post_id": post.get("id"),
+                            "message": f"Eingeplant für {post.get('dueAt') or 'sofort'}"})
         except Exception as e:
             failed.append(ch["service"])
             log(f"✗ {ch['service']}: {e}")
+            history.append({"platform": ch["service"], "status": "failed", "message": str(e)[:300]})
+    if mode != "draft":
+        record_social(day, history)
 
     if results and mode != "draft":
         posted = {**posted_info(day).get("posts", {}), **results}
