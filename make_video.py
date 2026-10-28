@@ -421,11 +421,6 @@ def lerp(a, b, t):
     return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
 
 
-def ease_out(p):
-    p = max(0.0, min(1.0, p))
-    return 1 - (1 - p) ** 3
-
-
 def gradient_bg():
     col = np.linspace(0, 1, H)[:, None]
     top, bottom = np.array(BG_TOP), np.array(BG_BOTTOM)
@@ -465,14 +460,6 @@ def rounded_icon(path: Path, size: int):
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, size - 1, size - 1], radius=int(size * 0.26), fill=255)
     icon.putalpha(mask)
     return icon
-
-
-def with_alpha(img: Image.Image, a: float) -> Image.Image:
-    if a >= 1:
-        return img
-    out = img.copy()
-    out.putalpha(img.getchannel("A").point(lambda v: int(v * max(0.0, a))))
-    return out
 
 
 CARD_X, CARD_W, PAD = 56, W - 112, 62
@@ -620,7 +607,6 @@ def render(quote: dict, day: dt.date) -> Path:
 
     q_start, q_dur, _, bounds = timeline["quote"]
     w_times = [q_start + x - 0.05 for x in word_times(card.words, bounds, q_dur)]
-    a_start = timeline["author"][0]
 
     # --- Musik + Stimme mischen (Musik wird unter der Stimme leiser)
     music = OUT / "music.wav"
@@ -665,7 +651,14 @@ def render(quote: dict, day: dt.date) -> Path:
     static.paste(shadow, (CARD_X - 40, CARD_TOP - 40), shadow)
     static.paste(card.image, (CARD_X, CARD_TOP), card.image)
     static.paste(hint, (hint_x, hint_y), hint)
-    INTRO_END = 0.75
+    # Autor und Quelle stehen von Anfang an da – jedes Bild (auch das Vorschaubild) zeigt das ganze Zitat
+    sd = ImageDraw.Draw(static)
+    for i, line in enumerate(card.author_lines):
+        sd.text((CARD_X + PAD, CARD_TOP + card.author_y + i * 58), line, font=card.author_font, fill=ACCENT)
+    for i, line in enumerate(card.source_lines):
+        sd.text((CARD_X + PAD, CARD_TOP + card.source_y + i * 46), line, font=card.source_font, fill=CARD_MUTED)
+    # Ende des gesprochenen Worts = Beginn des nächsten
+    w_ends = w_times[1:] + [w_times[-1] + 0.45] if w_times else []
 
     # --- Bilder rendern und direkt an ffmpeg geben
     video = OUT / f"{day.isoformat()}.mp4"
@@ -679,43 +672,18 @@ def render(quote: dict, day: dt.date) -> Path:
     n = int(total * FPS)
     for fi in range(n):
         tt = fi / FPS
-        if tt < INTRO_END:
-            # Titel blendet ein, Karte gleitet von unten herein, Button erscheint
-            frame = Image.blend(bg, bg_title, ease_out(tt / 0.4))
-            e = ease_out((tt - 0.05) / 0.55)
-            dy = int((1 - e) * 220)
-            frame.paste(with_alpha(shadow, e), (CARD_X - 40, CARD_TOP - 40 + dy), with_alpha(shadow, e))
-            ci = with_alpha(card.image, e)
-            frame.paste(ci, (CARD_X, CARD_TOP + dy), ci)
-            pe = ease_out((tt - 0.3) / 0.4)
-            if pe > 0:
-                pi = with_alpha(hint, pe)
-                frame.paste(pi, (hint_x, hint_y + int((1 - pe) * 40)), pi)
-        else:
-            frame = static.copy()
-        d = ImageDraw.Draw(frame, "RGBA")
+        frame = static.copy()
+        d = ImageDraw.Draw(frame)
 
-        # Wörter erscheinen, sobald sie gesprochen werden: kurz rot, dann dunkel wie in der App
-        for w, (x, y), wt in zip(card.words, card.positions, w_times):
-            e = tt - wt
-            if e < 0:
-                continue
-            if e < 0.12:
-                col = lerp(CARD, ACCENT, e / 0.12)
-            elif e < 0.5:
-                col = lerp(ACCENT, CARD_TEXT, (e - 0.12) / 0.38)
-            else:
+        # Das ganze Zitat steht immer da; das gerade gesprochene Wort leuchtet rot auf (Karaoke)
+        for w, (x, y), wt, we in zip(card.words, card.positions, w_times, w_ends):
+            if tt < wt:
                 col = CARD_TEXT
+            elif tt < we:
+                col = lerp(CARD_TEXT, ACCENT, (tt - wt) / 0.08)
+            else:
+                col = lerp(ACCENT, CARD_TEXT, (tt - we) / 0.3)
             d.text((CARD_X + x, CARD_TOP + y), w, font=card.q_font, fill=col)
-
-        ea = (tt - a_start + 0.1) / 0.3
-        if ea > 0:
-            for i, line in enumerate(card.author_lines):
-                d.text((CARD_X + PAD, CARD_TOP + card.author_y + i * 58), line, font=card.author_font,
-                       fill=lerp(CARD, ACCENT, ea))
-            for i, line in enumerate(card.source_lines):
-                d.text((CARD_X + PAD, CARD_TOP + card.source_y + i * 46), line, font=card.source_font,
-                       fill=lerp(CARD, CARD_MUTED, ea - 0.4))
         enc.stdin.write(frame.tobytes())
     enc.stdin.close()
     if enc.wait() != 0:
