@@ -5,6 +5,10 @@ on:
     # 04:20 UTC = 05:20 (Winter) bzw. 06:20 (Sommer) in Berlin.
     # Das Video wird früh gebaut und bei Buffer fest für 8:00 Uhr Berliner Zeit eingeplant.
     - cron: "20 4 * * *"
+    # Ersatz-Starts, falls GitHub einen Zeitplan auslässt oder stark verspätet (es wird nie doppelt gepostet)
+    - cron: "5 5 * * *"
+    - cron: "50 5 * * *"
+    - cron: "35 6 * * *"
   push:
     # Push auf "preview": nur Video + Standbilder in Supabase. Push auf "post-now": sofort überall posten
     branches: [preview, post-now]
@@ -78,3 +82,16 @@ jobs:
           path: out/*.mp4
           retention-days: 7
           if-no-files-found: ignore
+
+      - name: Abbruch protokollieren
+        if: failure()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          DAY=$(TZ=Europe/Berlin date +%F)
+          AUTH=""
+          case "$SUPABASE_SERVICE_KEY" in eyJ*) AUTH="Authorization: Bearer $SUPABASE_SERVICE_KEY";; esac
+          printf 'Lauf %s (%s) abgebrochen – Details in GitHub Actions.\n' "$GITHUB_RUN_ID" "$GITHUB_EVENT_NAME" | \
+            curl -s -X POST "$SUPABASE_URL/storage/v1/object/social-videos/logs/$DAY-abbruch-$GITHUB_RUN_ID.txt" \
+              -H "apikey: $SUPABASE_SERVICE_KEY" ${AUTH:+-H "$AUTH"} -H "Content-Type: text/plain" -H "x-upsert: true" --data-binary @- > /dev/null || true
