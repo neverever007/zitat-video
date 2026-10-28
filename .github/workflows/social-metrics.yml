@@ -1,23 +1,28 @@
-name: Buffer-Statistik-Test
+name: Social-Media-Statistiken
 
 on:
+  schedule:
+    # Täglich 05:40 UTC – Kennzahlen aller Beiträge der letzten 45 Tage aus Buffer aktualisieren
+    - cron: "40 5 * * *"
   push:
-    branches: [probe]
+    branches: [metrics]
   workflow_dispatch:
 
 jobs:
-  probe:
+  metrics:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -q requests
-      - env:
+      - name: Kennzahlen holen und speichern
+        env:
+          APP: zitat
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_API_KEY_2: ${{ secrets.BUFFER_API_KEY_2 }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: python buffer_probe.py
+        run: python social_metrics.py
