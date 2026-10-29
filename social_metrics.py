@@ -1,7 +1,7 @@
 """
 Social-Media-Statistiken aus Buffer ins Admin-Dashboard holen (wortdestages.eu/admin).
 
-Liest alle veröffentlichten Beiträge der letzten 45 Tage aus allen Buffer-Konten, deren Schlüssel gesetzt sind,
+Liest alle veröffentlichten Beiträge aus allen Buffer-Konten, deren Schlüssel gesetzt sind,
 samt Kennzahlen (Aufrufe, Reichweite, Likes, Kommentare, Shares …) und schreibt sie in die Tabelle social_metrics.
 Läuft täglich, weil die Zahlen eines Beitrags noch Tage nach dem Posten wachsen.
 
@@ -9,17 +9,20 @@ Umgebungsvariablen:
   BUFFER_API_KEY, BUFFER_API_KEY_2              Buffer-Konten
   SUPABASE_URL, SUPABASE_SERVICE_KEY            (oder SUPABASE_SERVICE_ROLE_KEY)
   APP                                           zitat | wort – Beiträge, deren Kanalname eindeutig zur anderen App gehört, werden übersprungen
+  YOUTUBE_CHANNEL_ID                            optional: Kanal, dessen Videos nicht über Buffer laufen – Aufrufe und Likes
+                                                kommen dann aus dem öffentlichen Kanal-Feed (ohne API, nur die neuesten 15 Videos)
 """
 
 import datetime as dt
 import os
+import re
 import sys
+import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 
 import requests
 
 API = "https://api.buffer.com"
-DAYS = 45
 BERLIN = ZoneInfo("Europe/Berlin")
 APP = (os.environ.get("APP") or "zitat").strip().lower()
 OTHER = {"zitat": "wort", "wort": "zitat"}[APP]
@@ -75,7 +78,6 @@ def metric(ms, *types):
 
 def collect(key, n):
     rows = []
-    since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=DAYS)
     orgs = gql(key, "{ account { organizations { id } } }")["account"]["organizations"]
     for org in orgs:
         chans = gql(key, """query C($org: OrganizationId!) { channels(input: { organizationId: $org }) { id name displayName service } }""",
@@ -84,7 +86,7 @@ def collect(key, n):
         for c in chans:
             log(f"  Konto {n} · Kanal {c['service']}: displayName='{c.get('displayName')}' name='{c.get('name')}'")
         after, pages = None, 0
-        while pages < 40:
+        while pages < 200:
             pages += 1
             res = gql(key, POSTS, {"org": org["id"], "after": after})["posts"]
             for e in res["edges"]:
@@ -92,8 +94,6 @@ def collect(key, n):
                 if not p.get("sentAt"):
                     continue
                 sent = dt.datetime.fromisoformat(p["sentAt"].replace("Z", "+00:00"))
-                if sent < since:
-                    continue  # Reihenfolge der API ist nicht garantiert – ältere einfach überspringen
                 cname = names.get(p["channelId"], "")
                 if OTHER in cname.lower() and APP not in cname.lower():
                     continue  # Kanal gehört eindeutig zur anderen App
@@ -138,8 +138,40 @@ def collect(key, n):
     for pl, d, k in doubles:
         log(f"  Mehrfach gepostet: {pl} am {d} – {k} Beiträge")
     for (pl, cn), k in sorted(Counter((r["platform"], r["channel_name"]) for r in rows).items()):
-        log(f"  übernommen: {pl} '{cn}' – {k} Beiträge")
+        linked = [r["link"] for r in rows if r["platform"] == pl and r["link"]]
+        log(f"  übernommen: {pl} '{cn}' – {k} Beiträge, {len(linked)} mit Link" + (f", z. B. {linked[0]}" if linked else ""))
     log(f"Buffer-Konto {n}: {len(rows)} Beiträge")
+    return rows
+
+
+def youtube_feed(channel_id):
+    """Aufrufe und Likes der neuesten Videos aus dem öffentlichen Kanal-Feed – ohne API-Schlüssel."""
+    ns = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015", "m": "http://search.yahoo.com/mrss/"}
+    r = requests.get(f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}", timeout=30,
+                     headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "de-DE"})
+    r.raise_for_status()
+    rows = []
+    for e in ET.fromstring(r.content).findall("a:entry", ns):
+        vid = e.findtext("yt:videoId", namespaces=ns)
+        published = e.findtext("a:published", namespaces=ns)
+        stats = e.find("m:group/m:community/m:statistics", ns)
+        rating = e.find("m:group/m:community/m:starRating", ns)
+        if not vid or not published:
+            continue
+        sent = dt.datetime.fromisoformat(published)
+        views = int(stats.get("views")) if stats is not None else None
+        likes = int(rating.get("count")) if rating is not None else None
+        title = re.sub(r"\s*#Shorts\s*$", "", e.findtext("a:title", "", ns))
+        rows.append({
+            "post_id": f"yt:{vid}", "platform": "youtube", "channel_name": "YouTube-Feed",
+            "sent_at": sent.astimezone(dt.timezone.utc).isoformat(), "day": sent.astimezone(BERLIN).date().isoformat(),
+            "link": f"https://www.youtube.com/shorts/{vid}", "text_snippet": title[:160],
+            "views": views, "reach": None, "impressions": None, "likes": likes, "comments": None, "shares": None,
+            "saves": None, "clicks": None, "follows": None, "watch_time_min": None, "avg_watch_sec": None,
+            "eng_rate": None, "metrics": [{"type": "views", "value": views}, {"type": "likes", "value": likes}],
+            "metrics_updated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+        })
+    log(f"YouTube-Feed: {len(rows)} Videos, {sum(r['views'] or 0 for r in rows)} Aufrufe")
     return rows
 
 
@@ -152,6 +184,13 @@ def main():
                 rows[r["post_id"]] = r
         except Exception as e:
             log(f"Buffer-Konto {n} fehlgeschlagen: {e}")
+    yt = (os.environ.get("YOUTUBE_CHANNEL_ID") or "").strip()
+    if yt:
+        try:
+            for r in youtube_feed(yt):
+                rows[r["post_id"]] = r
+        except Exception as e:
+            log(f"YouTube-Feed fehlgeschlagen: {e}")
     if not rows:
         log("Keine Beiträge gefunden.")
         return

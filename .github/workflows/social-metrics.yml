@@ -2,7 +2,7 @@ name: Social-Media-Statistiken
 
 on:
   schedule:
-    # Täglich 05:40 UTC – Kennzahlen aller Beiträge der letzten 45 Tage aus Buffer aktualisieren
+    # Täglich 05:40 UTC – Kennzahlen aller Beiträge aus Buffer aktualisieren
     - cron: "40 5 * * *"
   push:
     branches: [metrics]
