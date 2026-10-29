@@ -106,7 +106,7 @@ def collect(key, n):
                     "day": sent.astimezone(BERLIN).date().isoformat(),
                     "link": p.get("externalLink"),
                     "text_snippet": (p.get("text") or "")[:160],
-                    "views": metric(ms, "views", "viewers"),
+                    "views": metric(ms, "views", "viewers", "impressions"),  # X, Facebook, Pinterest liefern nur Impressionen
                     "reach": metric(ms, "reach"),
                     "impressions": metric(ms, "impressions"),
                     "likes": metric(ms, "likes", "reactions"),
@@ -126,6 +126,17 @@ def collect(key, n):
                 break
             after = info.get("endCursor")
     from collections import Counter
+    types = {}
+    for r in rows:
+        for m in r["metrics"]:
+            t = types.setdefault(r["platform"], {})
+            t[m["type"]] = t.get(m["type"], 0) + (m["value"] or 0)
+    for pl, t in sorted(types.items()):
+        log(f"  Kennzahlen {pl}: " + ", ".join(f"{k}={round(v, 1)}" for k, v in sorted(t.items())))
+    per_day = Counter((r["platform"], r["day"]) for r in rows)
+    doubles = sorted((pl, d, k) for (pl, d), k in per_day.items() if k > 1)
+    for pl, d, k in doubles:
+        log(f"  Mehrfach gepostet: {pl} am {d} – {k} Beiträge")
     for (pl, cn), k in sorted(Counter((r["platform"], r["channel_name"]) for r in rows).items()):
         log(f"  übernommen: {pl} '{cn}' – {k} Beiträge")
     log(f"Buffer-Konto {n}: {len(rows)} Beiträge")
