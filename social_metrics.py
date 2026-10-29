@@ -81,6 +81,8 @@ def collect(key, n):
         chans = gql(key, """query C($org: OrganizationId!) { channels(input: { organizationId: $org }) { id name displayName service } }""",
                     {"org": org["id"]})["channels"]
         names = {c["id"]: (c.get("displayName") or c.get("name") or "") for c in chans}
+        for c in chans:
+            log(f"  Konto {n} · Kanal {c['service']}: displayName='{c.get('displayName')}' name='{c.get('name')}'")
         after, pages = None, 0
         while pages < 40:
             pages += 1
@@ -123,6 +125,9 @@ def collect(key, n):
             if not info.get("hasNextPage"):
                 break
             after = info.get("endCursor")
+    from collections import Counter
+    for (pl, cn), k in sorted(Counter((r["platform"], r["channel_name"]) for r in rows).items()):
+        log(f"  übernommen: {pl} '{cn}' – {k} Beiträge")
     log(f"Buffer-Konto {n}: {len(rows)} Beiträge")
     return rows
 
