@@ -44,6 +44,7 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "out"
 BUCKET = "social-videos"
 STORE_LINK = "https://play.google.com/store/apps/details?id=zitat.des.tages"
+SITE_LINK = "https://wortdestages.eu"
 BUFFER_API = "https://api.buffer.com"
 SERVICES = ("instagram", "threads", "facebook", "twitter", "youtube", "tiktok")
 # Auf X und Threads immer nur Text, ohne Video
@@ -785,20 +786,21 @@ def caption(quote: dict, service: str, day: dt.date) -> str:
     question = pick(QUESTIONS, day, service, 3)
     tags = hashtags(quote, day, service)
     body = f"{lead} „{text}“\n— {author}"
+    page = f"{SITE_LINK}/zitat/{day.isoformat()}/"  # Einzelseite mit Vorschaubild, zeigt bei Links eine Vorschau-Karte
 
     if service == "instagram":
         return f"{body}\n\n{question}\n\n{cta_emoji} {cta} – Link in der Bio.\n\n{tags}"
     if service == "tiktok":
         return f"{body}\n\n{question}\n{cta_emoji} {cta} – Link im Profil.\n\n{tags}"
     if service == "threads":
-        return f"{body}\n\n{question}\n\n{cta_emoji} {cta}:\n{STORE_LINK}\n\n{tags}"
+        return f"{body}\n\n{question}\n\n{page}\n\n{cta_emoji} {cta}:\n{STORE_LINK}\n\n{tags}"
     if service == "youtube":
-        return f"{body}\n\n{cta_emoji} {cta}:\n{STORE_LINK}\n\n{question}\n\n{tags}"
+        return f"{body}\n\n{cta_emoji} {cta}:\n{STORE_LINK}\n\n📖 Zum Teilen: {page}\n\n{question}\n\n{tags}"
     if service == "twitter":
         # X: höchstens 280 Zeichen – notfalls erst Hashtags, dann den Hinweis weglassen, zuletzt kürzen
         options = [
-            f"{body}\n\n{cta_emoji} {STORE_LINK}\n{tags}",
-            f"{body}\n\n{cta_emoji} {STORE_LINK}",
+            f"{body}\n\n{cta_emoji} {page}\n{tags}",
+            f"{body}\n\n{cta_emoji} {page}",
             body,
         ]
         for o in options:
@@ -807,7 +809,7 @@ def caption(quote: dict, service: str, day: dt.date) -> str:
         room = 270 - x_length(f"{lead} „“\n— {author}") - 1
         return f"{lead} „{text[:room].rsplit(' ', 1)[0]}…“\n— {author}"
     # facebook
-    return f"{body}\n\n{question}\n\n{cta_emoji} {cta}:\n{STORE_LINK}\n\n{tags}"
+    return f"{body}\n\n{question}\n\n📖 Zum Teilen: {page}\n\n{cta_emoji} {cta}:\n{STORE_LINK}\n\n{tags}"
 
 
 def youtube_title(quote: dict) -> str:
