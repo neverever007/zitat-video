@@ -786,6 +786,8 @@ def caption(quote: dict, service: str, day: dt.date) -> str:
     question = pick(QUESTIONS, day, service, 3)
     tags = hashtags(quote, day, service)
     body = f"{lead} „{text}“\n— {author}"
+    if quote.get("funny"):  # freitags: lustiges Zitat
+        body = f"😄 Freitags-Kracher\n\n{body}"
     page = f"{SITE_LINK}/zitat/{day.isoformat()}/"  # Einzelseite mit Vorschaubild, zeigt bei Links eine Vorschau-Karte
 
     if service == "instagram":
