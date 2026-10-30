@@ -7,7 +7,7 @@ Ablauf (läuft jeden Morgen in GitHub Actions):
   3. Hintergrundmusik erzeugen – jeden Tag eine andere Tonart, Akkordfolge und Melodie
   4. Hochformat-Video 1080x1920 im Stil der Heute-Karte der App rendern (Pillow + ffmpeg)
   5. Video öffentlich in Supabase Storage ablegen (Bucket social-videos)
-  6. Über die Buffer-API für 8:00 Uhr (Europe/Berlin) einplanen
+  6. Über die Buffer-API sofort posten (geplante Läufe starten ab 0:30 Uhr)
 
 Umgebungsvariablen (GitHub Secrets):
   SUPABASE_URL, SUPABASE_SERVICE_KEY,

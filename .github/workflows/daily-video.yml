@@ -3,7 +3,7 @@ name: Tägliches Zitat-Video
 on:
   schedule:
     # Ab 0:30 Uhr Berliner Zeit stündlich: GitHub startet geplante Läufe oft Stunden zu spät.
-    # Das Video wird bei Buffer fest für 8:00 Uhr eingeplant; weitere Starts merken das und tun nichts (nie doppelt).
+    # Der erste Lauf postet sofort; weitere Starts merken das und tun nichts (nie doppelt).
     - cron: "30 0 * * *"
       timezone: "Europe/Berlin"
     - cron: "30 1 * * *"
@@ -82,7 +82,7 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_API_KEY_2: ${{ secrets.BUFFER_API_KEY_2 }}
-          MODE: ${{ github.event.schedule == '45 7 * * *' && 'status' || github.event_name == 'push' && (github.ref_name == 'post-now' && 'now' || github.ref_name == 'status' && 'status' || 'preview') || github.event.inputs.mode || 'scheduled' }}
+          MODE: ${{ github.event.schedule == '45 7 * * *' && 'status' || github.event_name == 'push' && (github.ref_name == 'post-now' && 'now' || github.ref_name == 'status' && 'status' || 'preview') || github.event.inputs.mode || 'now' }}
           DAY: ${{ github.event.inputs.day }}
           FORCE: ${{ github.event.inputs.force == 'true' && '1' || '' }}
         run: python make_video.py
