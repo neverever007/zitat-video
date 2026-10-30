@@ -2,13 +2,24 @@ name: Tägliches Zitat-Video
 
 on:
   schedule:
-    # 04:20 UTC = 05:20 (Winter) bzw. 06:20 (Sommer) in Berlin.
-    # Das Video wird früh gebaut und bei Buffer fest für 8:00 Uhr Berliner Zeit eingeplant.
-    - cron: "20 4 * * *"
-    # Ersatz-Starts, falls GitHub einen Zeitplan auslässt oder stark verspätet (es wird nie doppelt gepostet)
-    - cron: "5 5 * * *"
-    - cron: "50 5 * * *"
-    - cron: "35 6 * * *"
+    # Ab 0:30 Uhr Berliner Zeit stündlich: GitHub startet geplante Läufe oft Stunden zu spät.
+    # Das Video wird bei Buffer fest für 8:00 Uhr eingeplant; weitere Starts merken das und tun nichts (nie doppelt).
+    - cron: "30 0 * * *"
+      timezone: "Europe/Berlin"
+    - cron: "30 1 * * *"
+      timezone: "Europe/Berlin"
+    - cron: "30 2 * * *"
+      timezone: "Europe/Berlin"
+    - cron: "30 3 * * *"
+      timezone: "Europe/Berlin"
+    - cron: "30 4 * * *"
+      timezone: "Europe/Berlin"
+    - cron: "30 5 * * *"
+      timezone: "Europe/Berlin"
+    - cron: "30 6 * * *"
+      timezone: "Europe/Berlin"
+    - cron: "30 7 * * *"
+      timezone: "Europe/Berlin"
     # Kontrolle: um 07:45 UTC (8:45 bzw. 9:45 Uhr) bei Buffer prüfen, ob wirklich überall veröffentlicht wurde
     - cron: "45 7 * * *"
   push:

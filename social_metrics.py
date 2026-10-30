@@ -188,7 +188,15 @@ def main():
     if yt:
         try:
             for r in youtube_feed(yt):
-                rows[r["post_id"]] = r
+                vid = r["post_id"][3:]
+                # Video schon über Buffer erfasst? Dann nur dessen Zahlen ergänzen (Buffer liefert oft keine)
+                same = next((b for b in rows.values() if b["platform"] == "youtube" and vid in (b.get("link") or "")), None)
+                if same:
+                    for k in ("views", "likes"):
+                        if r[k] is not None and r[k] > (same[k] or 0):
+                            same[k] = r[k]
+                else:
+                    rows[r["post_id"]] = r
         except Exception as e:
             log(f"YouTube-Feed fehlgeschlagen: {e}")
     if not rows:

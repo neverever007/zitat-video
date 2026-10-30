@@ -2,8 +2,8 @@ name: Social-Media-Statistiken
 
 on:
   schedule:
-    # Alle 3 Stunden (GitHub startet geplante Läufe oft Stunden zu spät; Wort postet erst mittags)
-    - cron: "23 */3 * * *"
+    # Alle 2 Stunden. Öfter sprengt die 2.000 Gratis-Minuten von GitHub (jeder Lauf zählt als volle Minute).
+    - cron: "23 */2 * * *"
   push:
     branches: [metrics]
   workflow_dispatch:
@@ -25,4 +25,5 @@ jobs:
           BUFFER_API_KEY_2: ${{ secrets.BUFFER_API_KEY_2 }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          YOUTUBE_CHANNEL_ID: UC_NewM6PsZnW22qv5WR_2Ww
         run: python social_metrics.py
