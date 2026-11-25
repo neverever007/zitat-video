@@ -4,7 +4,7 @@ Zitat des Tages – tägliches Video für Instagram, Threads, Facebook, X, YouTu
 Ablauf (läuft jeden Morgen in GitHub Actions):
   1. Zitat des Tages aus Supabase holen (dieselbe Funktion wie die App: daily_quote)
   2. Sprachausgabe erzeugen – Zitat sofort, jeden Tag andere Stimme und andere Sätze danach
-  3. Hintergrundmusik erzeugen – jeden Tag eine andere Tonart, Akkordfolge und Melodie
+  3. Düstere Hintergrundmusik erzeugen (Moll) – jeden Tag eine andere Tonart, Akkordfolge und Melodie
   4. Hochformat-Video 1080x1920 im Stil der Heute-Karte der App rendern (Pillow + ffmpeg)
   5. Video öffentlich in Supabase Storage ablegen (Bucket social-videos)
   6. Über die Buffer-API sofort posten (geplante Läufe starten ab 0:30 Uhr)
@@ -311,76 +311,88 @@ def midi(m):
 
 
 def make_music(path: Path, seconds: float, rng: random.Random):
-    """Ruhige Klavier-/Flächenmusik, jeden Tag neu zusammengesetzt (keine Lizenzfragen)."""
+    """Düstere Moll-Flächen mit tiefem Bordun und sparsamem Klavier, jeden Tag neu (keine Lizenzfragen)."""
     sr = 44100
     n = int(seconds * sr)
     left, right = np.zeros(n), np.zeros(n)
-    root = rng.choice([55, 57, 58, 60, 62, 63, 65])
+    root = rng.choice([52, 53, 55, 57, 58])          # tiefer als früher (E3 … B♭3)
+    # Moll-Akkordfolgen (Stufen relativ zum Moll-Grundton)
     prog = rng.choice([
-        [(0, "M"), (7, "M"), (9, "m"), (5, "M")],
-        [(9, "m"), (5, "M"), (0, "M"), (7, "M")],
-        [(0, "M"), (9, "m"), (5, "M"), (7, "M")],
-        [(5, "M"), (0, "M"), (7, "M"), (9, "m")],
-        [(0, "M"), (4, "m"), (5, "M"), (7, "M")],
-        [(2, "m"), (7, "M"), (0, "M"), (9, "m")],
+        [(0, "m"), (8, "M"), (3, "M"), (10, "M")],   # i – VI – III – VII
+        [(0, "m"), (5, "m"), (8, "M"), (7, "M")],    # i – iv – VI – V
+        [(0, "m"), (10, "M"), (8, "M"), (10, "M")],  # i – VII – VI – VII
+        [(0, "m"), (8, "M"), (5, "m"), (7, "M")],    # i – VI – iv – V
+        [(0, "m"), (5, "m"), (0, "m"), (7, "M")],    # i – iv – i – V
+        [(0, "m"), (1, "M"), (0, "m"), (10, "M")],   # phrygisch: i – ♭II – i – VII
     ])
-    bpm = rng.choice([88, 92, 96, 100, 104])
+    bpm = rng.choice([58, 62, 66, 70])
     beat = 60 / bpm
     bar = beat * 4
-    log(f"Musik: Grundton {root}, {bpm} BPM")
+    log(f"Musik (düster): Grundton {root}, {bpm} BPM")
 
     def chord(b):
         deg, q = prog[b % len(prog)]
         return root + deg, (4 if q == "M" else 3)
 
-    # Fläche: weiche Akkorde mit leichter Verstimmung links/rechts
+    # Bordun: tiefer, durchgehender Grundton mit langsamem Pulsieren
+    t_all = np.arange(n) / sr
+    drone_fr = midi(root - 24)
+    swell = 0.75 + 0.25 * np.sin(2 * np.pi * 0.08 * t_all)
+    for det, ch in ((0.998, left), (1.002, right)):
+        ch += 0.12 * swell * (np.sin(2 * np.pi * drone_fr * det * t_all)
+                              + 0.3 * np.sin(2 * np.pi * drone_fr * 1.5 * det * t_all))
+
+    # Fläche: dunkle, langsam einschwellende Akkorde mit leichter Verstimmung links/rechts
     for b in range(int(seconds / bar) + 2):
         base, third = chord(b)
         i0 = int(b * bar * sr)
         if i0 >= n:
             break
-        i1 = min(n, int(((b + 1) * bar + 0.8) * sr))
+        i1 = min(n, int(((b + 1) * bar + 1.5) * sr))
         tt = np.arange(i1 - i0) / sr
-        env = np.minimum(1.0, tt / 0.35) * np.where(tt > bar, np.exp(-(tt - bar) / 0.3), 1.0)
-        for k, m in enumerate([base - 24, base - 12, base - 12 + third, base - 5, base]):
+        env = np.minimum(1.0, tt / 1.2) * np.where(tt > bar, np.exp(-(tt - bar) / 0.6), 1.0)
+        for k, m in enumerate([base - 24, base - 12, base - 12 + third, base - 5]):
             fr = midi(m)
-            amp = 0.15 if k == 0 else 0.07
-            for det, ch in ((0.997, left), (1.003, right)):
-                w = (np.sin(2 * np.pi * fr * det * tt) + 0.25 * np.sin(4 * np.pi * fr * det * tt)
-                     + 0.08 * np.sin(6 * np.pi * fr * det * tt))
+            amp = 0.13 if k == 0 else 0.07
+            for det, ch in ((0.996, left), (1.004, right)):
+                w = np.sin(2 * np.pi * fr * det * tt) + 0.15 * np.sin(4 * np.pi * fr * det * tt)
                 ch[i0:i1] += amp * env * w
 
-    # Klavierartige Arpeggios
-    pattern = rng.choice([[0, 1, 2, 1], [0, 2, 1, 2], [0, 1, 2, 3], [2, 1, 0, 1], [0, 2, 3, 2], [0, 3, 1, 2]])
-    step = beat / 2
+    # Sparsames, tiefes Klavier: Viertel statt Achtel, oft Pausen
+    pattern = rng.choice([[0, 1, 2, 1], [0, 2, 1, 2], [2, 1, 0, 1], [0, 2, 3, 2], [3, 2, 1, 0]])
+    step = beat
     for s in range(int(seconds / step)):
-        if rng.random() < 0.12:
+        if rng.random() < 0.35:
             continue
         base, third = chord(int(s * step / bar))
         tones = [base, base + third, base + 7, base + 12]
-        fr = midi(tones[pattern[s % len(pattern)]] + 12)
+        fr = midi(tones[pattern[s % len(pattern)]])
         i0 = int(s * step * sr)
-        i1 = min(n, i0 + int(1.4 * sr))
+        i1 = min(n, i0 + int(2.5 * sr))
         tt = np.arange(i1 - i0) / sr
-        env = np.exp(-tt * 4.0) * np.minimum(1.0, tt / 0.004)
-        w = (np.sin(2 * np.pi * fr * tt) + 0.35 * np.sin(4 * np.pi * fr * tt) * np.exp(-tt * 7)
-             + 0.1 * np.sin(6 * np.pi * fr * tt) * np.exp(-tt * 10)) * env * 0.09
-        pan = 0.5 + 0.3 * math.sin(s * 0.9)
+        env = np.exp(-tt * 2.2) * np.minimum(1.0, tt / 0.01)
+        w = (np.sin(2 * np.pi * fr * tt) + 0.2 * np.sin(4 * np.pi * fr * tt) * np.exp(-tt * 6)) * env * 0.10
+        pan = 0.5 + 0.25 * math.sin(s * 0.7)
         left[i0:i1] += w * (1 - pan)
         right[i0:i1] += w * pan
 
-    # Hall
+    # Langer, dunkler Hall + Tiefpass (nimmt die Höhen raus)
     nrng = np.random.default_rng(rng.randrange(1 << 30))
-    ir_len = int(1.8 * sr)
+    ir_len = int(3.0 * sr)
     ir_t = np.arange(ir_len) / sr
     nfft = 1 << (n + ir_len - 1).bit_length()
+    freqs = np.fft.rfftfreq(nfft, 1 / sr)
+    lowpass = 1.0 / (1.0 + (freqs / 1800.0) ** 4)
     out = []
     for ch in (left, right):
-        ir = nrng.standard_normal(ir_len) * np.exp(-ir_t * 3.0)
-        ir[: int(0.02 * sr)] = 0
-        wet = np.fft.irfft(np.fft.rfft(ch, nfft) * np.fft.rfft(ir, nfft), nfft)[:n]
-        wet *= 0.45 * (np.max(np.abs(ch)) + 1e-9) / (np.max(np.abs(wet)) + 1e-9)
-        out.append(ch * 0.8 + wet)
+        ir = nrng.standard_normal(ir_len) * np.exp(-ir_t * 1.6)
+        ir[: int(0.03 * sr)] = 0
+        spec = np.fft.rfft(ch, nfft)
+        wet = np.fft.irfft(spec * np.fft.rfft(ir, nfft), nfft)[:n]
+        wet *= 0.6 * (np.max(np.abs(ch)) + 1e-9) / (np.max(np.abs(wet)) + 1e-9)
+        mix = ch * 0.75 + wet
+        mix = np.fft.irfft(np.fft.rfft(mix, nfft) * lowpass, nfft)[:n]
+        out.append(mix)
     stereo = np.stack(out, axis=1)
     fade_in, fade_out = int(0.3 * sr), int(1.0 * sr)
     stereo[:fade_in] *= np.linspace(0, 1, fade_in)[:, None]
