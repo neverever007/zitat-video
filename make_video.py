@@ -3,7 +3,7 @@ Zitat des Tages – tägliches Video für Instagram, Threads, Facebook, X, YouTu
 
 Ablauf (läuft jeden Morgen in GitHub Actions):
   1. Zitat des Tages aus Supabase holen (dieselbe Funktion wie die App: daily_quote)
-  2. Sprachausgabe erzeugen – Zitat sofort, jeden Tag andere Stimme und andere Sätze danach
+  2. Sprachausgabe erzeugen – Zitat sofort, immer Stimme Seraphina, jeden Tag andere Sätze danach
   3. Düstere Hintergrundmusik erzeugen (Moll) – jeden Tag eine andere Tonart, Akkordfolge und Melodie
   4. Hochformat-Video 1080x1920 im Stil der Heute-Karte der App rendern (Pillow + ffmpeg)
   5. Video öffentlich in Supabase Storage ablegen (Bucket social-videos)
@@ -73,7 +73,7 @@ WEEKDAYS_SHORT = ["MO", "DI", "MI", "DO", "FR", "SA", "SO"]
 MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
           "August", "September", "Oktober", "November", "Dezember"]
 
-# Jeden Tag eine andere Stimme (der Reihe nach, damit zwei Tage hintereinander nie gleich klingen)
+# Ersatzstimmen, falls Seraphina einmal ausfällt (Reihenfolge = Ausweichreihenfolge)
 VOICES = [
     "de-DE-KatjaNeural",
     "de-DE-ConradNeural",
@@ -239,9 +239,9 @@ async def _tts(text: str, path: Path, voice: str):
 
 def speak(clips: dict, day: dt.date):
     """Alle Sätze mit derselben Stimme sprechen; fällt eine Stimme aus, die nächste nehmen."""
-    fixed = os.environ.get("VOICE")
-    start = day.toordinal() % len(VOICES)
-    voices = [fixed] if fixed else VOICES[start:] + VOICES[:start]
+    # Immer Seraphina (klingt am echtesten); die übrigen Stimmen nur als Ersatz bei Ausfall.
+    fixed = os.environ.get("VOICE") or "de-DE-SeraphinaMultilingualNeural"
+    voices = [fixed] + [v for v in VOICES if v != fixed]
     for voice in voices:
         try:
             result = {}
