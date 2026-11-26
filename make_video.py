@@ -262,6 +262,25 @@ def speak(clips: dict, day: dt.date):
     raise SystemExit("Keine Stimme verfügbar.")
 
 
+QUOTE_AUDIO_VOICE = "de-DE-SeraphinaMultilingualNeural"
+
+
+def upload_quote_audio(quote: dict, day: dt.date):
+    """Nur das Zitat mit Autor als kurze MP3 (Seraphina) – die App spielt sie zum Anhören ab."""
+    import edge_tts
+    text = f"{quote['text']} … {quote['author']}"
+    path = OUT / "quote-audio.mp3"
+
+    async def _save():
+        await edge_tts.Communicate(text, QUOTE_AUDIO_VOICE, rate="-4%").save(str(path))
+
+    asyncio.run(_save())
+    if path.stat().st_size < 1000:
+        raise RuntimeError("keine Audiodaten erhalten")
+    url = upload(path, f"audio/{day.isoformat()}.mp3", "audio/mpeg")
+    log("Zitat-Audio online:", url)
+
+
 def duration(path: Path) -> float:
     out = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                                    "-of", "default=nw=1:nk=1", str(path)])
@@ -1022,6 +1041,11 @@ def run(mode: str, day: dt.date, now: dt.datetime):
 
     url = upload(video, video.name, "video/mp4")
     log("Video online:", url)
+    # Zitat zum Anhören für die App – ein Fehler hier darf das Posten nicht verhindern
+    try:
+        upload_quote_audio(quote, day)
+    except Exception as e:
+        log("Zitat-Audio fehlgeschlagen:", e)
 
     if mode == "scheduled" and due <= now + dt.timedelta(minutes=5):
         log("8:00 Uhr ist schon vorbei – poste sofort.")
