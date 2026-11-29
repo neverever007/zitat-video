@@ -151,7 +151,7 @@ def public_url(name: str) -> str:
 
 
 BUCKET_CONFIG = {"public": True, "file_size_limit": 20971520,
-                 "allowed_mime_types": ["video/mp4", "application/json", "image/png", "text/plain"]}
+                 "allowed_mime_types": ["video/mp4", "application/json", "image/png", "text/plain", "audio/mpeg"]}
 
 
 def ensure_bucket():
@@ -235,6 +235,19 @@ async def _tts(text: str, path: Path, voice: str):
     if path.stat().st_size < 1000:
         raise RuntimeError("keine Audiodaten erhalten")
     return words
+
+
+APP_VOICE = "de-DE-SeraphinaMultilingualNeural"
+
+
+def app_audio(quote: dict, day: dt.date):
+    """Vorlese-Aufnahme für die App (immer Seraphina): audio/<Tag>.mp3. Fehler stoppen den Lauf nicht."""
+    try:
+        p = OUT / "app-audio.mp3"
+        asyncio.run(_tts(f"{quote['text']} … {quote['author']}", p, APP_VOICE))
+        log("Vorlese-Aufnahme online:", upload(p, f"audio/{day.isoformat()}.mp3", "audio/mpeg"))
+    except Exception as e:
+        log("Vorlese-Aufnahme fehlgeschlagen:", e)
 
 
 def speak(clips: dict, day: dt.date):
@@ -1022,6 +1035,7 @@ def run(mode: str, day: dt.date, now: dt.datetime):
 
     url = upload(video, video.name, "video/mp4")
     log("Video online:", url)
+    app_audio(quote, day)
 
     if mode == "scheduled" and due <= now + dt.timedelta(minutes=5):
         log("8:00 Uhr ist schon vorbei – poste sofort.")
