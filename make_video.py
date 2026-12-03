@@ -68,6 +68,33 @@ SELECTED = (42, 34, 29)
 ACCENT = (174, 48, 73)
 ACCENT_BRIGHT = (200, 71, 94)
 
+# Jeden Tag eine andere Farbwelt (Hintergrund oben/unten, Akzent, heller Akzent).
+# Schrittweite 5 ist teilerfremd zur Anzahl -> zwei Tage hintereinander nie gleich.
+PALETTES = [
+    ((21, 17, 14), (54, 18, 30), (174, 48, 73), (200, 71, 94)),      # Bordeaux
+    ((10, 16, 30), (22, 44, 84), (38, 92, 170), (70, 130, 210)),     # Nachtblau
+    ((10, 22, 18), (20, 62, 48), (30, 120, 90), (60, 160, 120)),     # Tannengrün
+    ((8, 24, 28), (12, 70, 80), (0, 118, 128), (40, 160, 170)),      # Petrol
+    ((22, 12, 28), (64, 28, 78), (122, 60, 150), (160, 100, 190)),   # Aubergine
+    ((26, 18, 8), (92, 56, 14), (170, 98, 16), (214, 140, 40)),      # Bernstein
+    ((28, 14, 10), (96, 38, 22), (178, 70, 38), (214, 104, 70)),     # Ziegel
+    ((16, 18, 22), (52, 60, 72), (78, 96, 124), (120, 140, 166)),    # Schiefer
+    ((6, 20, 32), (10, 70, 110), (18, 106, 166), (60, 150, 210)),    # Ozean
+    ((20, 22, 12), (62, 70, 28), (100, 114, 34), (150, 164, 70)),    # Olive
+    ((30, 16, 22), (110, 50, 72), (180, 70, 112), (220, 120, 155)),  # Rosé
+    ((14, 12, 30), (46, 36, 96), (90, 70, 186), (130, 112, 220)),    # Indigo
+    ((24, 16, 12), (84, 46, 30), (156, 86, 46), (200, 130, 85)),     # Kupfer
+    ((6, 24, 20), (8, 80, 60), (0, 124, 96), (40, 170, 135)),        # Smaragd
+]
+GRADIENT_CURVE = 1.3
+
+
+def apply_palette(day: dt.date):
+    """Setzt die Farben des Tages (deterministisch: ein erneuter Lauf am selben Tag sieht gleich aus)."""
+    global BG_TOP, BG_BOTTOM, ACCENT, ACCENT_BRIGHT, GRADIENT_CURVE
+    BG_TOP, BG_BOTTOM, ACCENT, ACCENT_BRIGHT = PALETTES[(day.toordinal() * 5) % len(PALETTES)]
+    GRADIENT_CURVE = (0.9, 1.1, 1.3, 1.6)[(day.toordinal() * 3) % 4]
+
 WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
 WEEKDAYS_SHORT = ["MO", "DI", "MI", "DO", "FR", "SA", "SO"]
 MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
@@ -93,14 +120,16 @@ AUTHOR_LINES = [
     "Gesagt von {author}.",
 ]
 
+# Bewusst keine Werbung (kein Store, keine App): Plattformen wie TikTok zeigen
+# werbliche Videos deutlich seltener. Stattdessen eine Frage an die Zuschauer.
 OUTROS = [
-    "Jeden Tag ein neues Zitat: in der App Zitat des Tages. Kostenlos im Play Store.",
-    "Mehr davon? Lade dir Zitat des Tages im Google Play Store.",
-    "Speichere deine Lieblingszitate in der App Zitat des Tages. Gratis im Play Store.",
-    "Welches Zitat kommt morgen? Finde es heraus, mit der App Zitat des Tages.",
-    "Starte jeden Morgen mit einem Gedanken. Zitat des Tages, jetzt im Play Store.",
-    "Teste dein Wissen im Zitate-Quiz. In der App Zitat des Tages, kostenlos im Play Store.",
-    "Folge uns für mehr, oder hol dir gleich die App Zitat des Tages im Play Store.",
+    "Was denkst du darüber? Schreib es in die Kommentare.",
+    "Stimmst du zu? Verrat es uns in den Kommentaren.",
+    "Wem würdest du diesen Satz heute schicken?",
+    "Welches Wort bleibt bei dir hängen?",
+    "Kanntest du dieses Zitat schon?",
+    "Nimm diesen Gedanken heute ein Stück mit.",
+    "Passt das zu deinem Tag? Erzähl mal.",
 ]
 
 LOG_LINES = []
@@ -438,7 +467,7 @@ def lerp(a, b, t):
 def gradient_bg():
     col = np.linspace(0, 1, H)[:, None]
     top, bottom = np.array(BG_TOP), np.array(BG_BOTTOM)
-    grad = top + (bottom - top) * (col ** 1.3)
+    grad = top + (bottom - top) * (col ** GRADIENT_CURVE)
     arr = np.repeat(grad[:, None, :], W, axis=1).astype(np.uint8)
     return Image.fromarray(arr.reshape(H, W, 3), "RGB")
 
@@ -570,24 +599,16 @@ class Card:
         return img
 
 
-def store_hint(fonts: Fonts):
-    """Schlichter Hinweis auf die App (bewusst kein Button – im Video kann man nicht klicken)."""
-    icon_size, gap = 96, 28
+def store_hint(fonts: Fonts, text: str = ""):
+    """Frage an die Zuschauer unter der Karte (bewusst keine Werbung für App oder Store)."""
     t1 = fonts.get(fonts.serif, 44)
-    t2 = fonts.get(fonts.sans, 32)
-    line1, line2 = "Die App „Zitat des Tages“", "kostenlos im Google Play Store"
-    text_w = int(max(t1.getlength(line1), t2.getlength(line2)))
-    icon_path = ROOT / "assets" / "app-icon.png"
-    has_icon = icon_path.exists()
-    hw = text_w + (icon_size + gap if has_icon else 0)
-    img = Image.new("RGBA", (hw, icon_size), (0, 0, 0, 0))
+    lines = [" ".join(l) for l in wrap_words(text.split(), t1, W - 200)] or [""]
+    lh = 60
+    hw = int(max(t1.getlength(l) for l in lines)) + 4
+    img = Image.new("RGBA", (max(hw, 1), lh * len(lines)), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    x = 0
-    if has_icon:
-        img.alpha_composite(rounded_icon(icon_path, icon_size), (0, 0))
-        x = icon_size + gap
-    d.text((x, -4), line1, font=t1, fill=CREAM + (255,))
-    d.text((x, 56), line2, font=t2, fill=CREAM_SOFT + (255,))
+    for i, l in enumerate(lines):
+        d.text(((hw - t1.getlength(l)) / 2, i * lh - 4), l, font=t1, fill=CREAM + (255,))
     return img
 
 
@@ -595,6 +616,7 @@ def store_hint(fonts: Fonts):
 
 def render(quote: dict, day: dt.date) -> Path:
     OUT.mkdir(exist_ok=True)
+    apply_palette(day)
     fonts = Fonts()
     rng = random.Random(day.toordinal() * 7919)
     o = day.toordinal()
@@ -657,7 +679,7 @@ def render(quote: dict, day: dt.date) -> Path:
     ImageDraw.Draw(shadow).rounded_rectangle([40, 52, CARD_W + 40, card.height + 52], radius=58, fill=(0, 0, 0, 110))
     shadow = shadow.filter(ImageFilter.GaussianBlur(22))
 
-    hint = store_hint(fonts)
+    hint = store_hint(fonts, clips["outro"])
     hint_x = (W - hint.width) // 2
     hint_y = min(CARD_TOP + card.height + 64, H - hint.height - 320)
 
@@ -752,7 +774,7 @@ HASHTAG_POOL = [
 ]
 
 # Anzahl Hashtags je Plattform (Threads erlaubt nur ein Thema, bei X kosten sie Zeichen)
-HASHTAG_COUNT = {"instagram": 8, "facebook": 3, "threads": 1, "twitter": 2, "youtube": 3, "tiktok": 5}
+HASHTAG_COUNT = {"instagram": 8, "facebook": 3, "threads": 1, "twitter": 2, "youtube": 3, "tiktok": 4}
 SERVICE_OFFSET = {"instagram": 0, "facebook": 3, "threads": 6, "twitter": 9, "youtube": 12, "tiktok": 15}
 
 
@@ -770,7 +792,7 @@ def hashtags(quote: dict, day: dt.date, service: str) -> str:
     n = HASHTAG_COUNT.get(service, 3)
     rng = random.Random(f"{day.isoformat()}-{service}")
     tags = []
-    if service not in ("threads", "twitter"):
+    if service not in ("threads", "twitter", "tiktok"):  # TikTok: kein Markenname, wirkt sonst werblich
         tags.append("#zitatdestages")
     author_tag = hashtag(quote["author"].strip())
     if author_tag and service != "threads":
@@ -779,8 +801,6 @@ def hashtags(quote: dict, day: dt.date, service: str) -> str:
     tags = tags[:n]
     if service == "youtube":
         tags.insert(0, "#shorts")
-    if service == "tiktok":
-        tags.append("#fürdich")
     return " ".join(tags)
 
 
@@ -806,7 +826,8 @@ def caption(quote: dict, service: str, day: dt.date) -> str:
     if service == "instagram":
         return f"{body}\n\n{question}\n\n{cta_emoji} {cta} – Link in der Bio.\n\n{tags}"
     if service == "tiktok":
-        return f"{body}\n\n{question}\n{cta_emoji} {cta} – Link im Profil.\n\n{tags}"
+        # Bewusst ohne App-, Store- oder Link-Hinweis: werbliche Beschreibungen bremsen die Reichweite.
+        return f"{body}\n\n{question}\n\n{tags}"
     if service == "threads":
         return f"{body}\n\n{question}\n\n{page}\n\n{cta_emoji} {cta}:\n{STORE_LINK}\n\n{tags}"
     if service == "youtube":
