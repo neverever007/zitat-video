@@ -120,8 +120,19 @@ AUTHOR_LINES = [
     "Gesagt von {author}.",
 ]
 
-# Bewusst keine Werbung (kein Store, keine App): Plattformen wie TikTok zeigen
-# werbliche Videos deutlich seltener. Stattdessen eine Frage an die Zuschauer.
+# Schlusssätze mit App-Hinweis – für alle Plattformen außer TikTok
+OUTROS_ADS = [
+    "Jeden Tag ein neues Zitat: in der App Zitat des Tages. Kostenlos im Play Store.",
+    "Mehr davon? Lade dir Zitat des Tages im Google Play Store.",
+    "Speichere deine Lieblingszitate in der App Zitat des Tages. Gratis im Play Store.",
+    "Welches Zitat kommt morgen? Finde es heraus, mit der App Zitat des Tages.",
+    "Starte jeden Morgen mit einem Gedanken. Zitat des Tages, jetzt im Play Store.",
+    "Teste dein Wissen im Zitate-Quiz. In der App Zitat des Tages, kostenlos im Play Store.",
+    "Folge uns für mehr, oder hol dir gleich die App Zitat des Tages im Play Store.",
+]
+
+# Nur TikTok: bewusst keine Werbung (TikTok zeigt werbliche Videos seltener),
+# stattdessen eine Frage an die Zuschauer.
 OUTROS = [
     "Was denkst du darüber? Schreib es in die Kommentare.",
     "Stimmst du zu? Verrat es uns in den Kommentaren.",
@@ -599,8 +610,29 @@ class Card:
         return img
 
 
+def app_hint(fonts: Fonts):
+    """Schlichter Hinweis auf die App (bewusst kein Button – im Video kann man nicht klicken)."""
+    icon_size, gap = 96, 28
+    t1 = fonts.get(fonts.serif, 44)
+    t2 = fonts.get(fonts.sans, 32)
+    line1, line2 = "Die App „Zitat des Tages“", "kostenlos im Google Play Store"
+    text_w = int(max(t1.getlength(line1), t2.getlength(line2)))
+    icon_path = ROOT / "assets" / "app-icon.png"
+    has_icon = icon_path.exists()
+    hw = text_w + (icon_size + gap if has_icon else 0)
+    img = Image.new("RGBA", (hw, icon_size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    x = 0
+    if has_icon:
+        img.alpha_composite(rounded_icon(icon_path, icon_size), (0, 0))
+        x = icon_size + gap
+    d.text((x, -4), line1, font=t1, fill=CREAM + (255,))
+    d.text((x, 56), line2, font=t2, fill=CREAM_SOFT + (255,))
+    return img
+
+
 def store_hint(fonts: Fonts, text: str = ""):
-    """Frage an die Zuschauer unter der Karte (bewusst keine Werbung für App oder Store)."""
+    """Nur TikTok: Frage an die Zuschauer unter der Karte (keine Werbung für App oder Store)."""
     t1 = fonts.get(fonts.serif, 44)
     lines = [" ".join(l) for l in wrap_words(text.split(), t1, W - 200)] or [""]
     lh = 60
@@ -614,7 +646,8 @@ def store_hint(fonts: Fonts, text: str = ""):
 
 # ---------------------------------------------------------------- Video
 
-def render(quote: dict, day: dt.date) -> Path:
+def render(quote: dict, day: dt.date, ads: bool = True) -> Path:
+    """ads=True: mit App-Hinweis (alle Plattformen), ads=False: ohne Werbung (nur TikTok)."""
     OUT.mkdir(exist_ok=True)
     apply_palette(day)
     fonts = Fonts()
@@ -628,7 +661,7 @@ def render(quote: dict, day: dt.date) -> Path:
     clips = {
         "quote": card.text,
         "author": AUTHOR_LINES[o % len(AUTHOR_LINES)].format(author=author),
-        "outro": OUTROS[(o * 3) % len(OUTROS)],
+        "outro": (lambda L: L[(o * 3) % len(L)])(OUTROS_ADS if ads else OUTROS),
     }
     names = list(clips)
     spoken = speak(clips, day)
@@ -679,7 +712,7 @@ def render(quote: dict, day: dt.date) -> Path:
     ImageDraw.Draw(shadow).rounded_rectangle([40, 52, CARD_W + 40, card.height + 52], radius=58, fill=(0, 0, 0, 110))
     shadow = shadow.filter(ImageFilter.GaussianBlur(22))
 
-    hint = store_hint(fonts, clips["outro"])
+    hint = app_hint(fonts) if ads else store_hint(fonts, clips["outro"])
     hint_x = (W - hint.width) // 2
     hint_y = min(CARD_TOP + card.height + 64, H - hint.height - 320)
 
@@ -697,7 +730,7 @@ def render(quote: dict, day: dt.date) -> Path:
     w_ends = w_times[1:] + [w_times[-1] + 0.45] if w_times else []
 
     # --- Bilder rendern und direkt an ffmpeg geben
-    video = OUT / f"{day.isoformat()}.mp4"
+    video = OUT / (f"{day.isoformat()}.mp4" if ads else f"{day.isoformat()}-tiktok.mp4")
     enc = subprocess.Popen([
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
@@ -1038,7 +1071,9 @@ def run(mode: str, day: dt.date, now: dt.datetime):
 
     quote = fetch_quote(day)
     log(f"Zitat: „{quote['text']}“ — {quote['author']}")
-    video = render(quote, day)
+    video = render(quote, day, ads=True)
+    # TikTok bekommt eine eigene Fassung ohne Werbung
+    video_tiktok = render(quote, day, ads=False) if any(c["service"] == "tiktok" for c in channels) or mode in ("render", "preview") else None
     if mode == "render":
         return
     ensure_bucket()
@@ -1046,6 +1081,8 @@ def run(mode: str, day: dt.date, now: dt.datetime):
     if mode == "preview":
         sha = (os.environ.get("GITHUB_SHA") or "lokal")[:7]
         upload(video, f"preview/{sha}/video.mp4", "video/mp4")
+        if video_tiktok:
+            upload(video_tiktok, f"preview/{sha}/video-tiktok.mp4", "video/mp4")
         for img in preview_images(video):
             upload(img, f"preview/{sha}/{img.name}", "image/png")
         texts = "\n\n".join(f"===== {s} =====\n{caption(quote, s, day)}" for s in SERVICES)
@@ -1056,6 +1093,9 @@ def run(mode: str, day: dt.date, now: dt.datetime):
 
     url = upload(video, video.name, "video/mp4")
     log("Video online:", url)
+    url_tiktok = upload(video_tiktok, video_tiktok.name, "video/mp4") if video_tiktok else url
+    if video_tiktok:
+        log("TikTok-Fassung online:", url_tiktok)
     app_audio(quote, day)
 
     if mode == "scheduled" and due <= now + dt.timedelta(minutes=5):
@@ -1065,7 +1105,7 @@ def run(mode: str, day: dt.date, now: dt.datetime):
     results, failed, history = {}, [], []
     for ch in channels:
         try:
-            post = create_post(ch, caption(quote, ch["service"], day), url, mode, due, quote)
+            post = create_post(ch, caption(quote, ch["service"], day), url_tiktok if ch["service"] == "tiktok" else url, mode, due, quote)
             results[ch["id"]] = {"service": ch["service"], **post}
             log(f"✓ {ch['service']}: {post.get('status')} {post.get('dueAt') or ''}")
             history.append({"platform": ch["service"], "status": "scheduled", "post_id": post.get("id"),
