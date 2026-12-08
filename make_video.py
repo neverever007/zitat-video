@@ -646,6 +646,9 @@ def store_hint(fonts: Fonts, text: str = ""):
 
 # ---------------------------------------------------------------- Video
 
+THUMB_MS = 3000  # wird in render() auf das passende Bild gesetzt
+
+
 def render(quote: dict, day: dt.date, ads: bool = True) -> Path:
     """ads=True: mit App-Hinweis (alle Plattformen), ads=False: ohne Werbung (nur TikTok)."""
     OUT.mkdir(exist_ok=True)
@@ -676,6 +679,9 @@ def render(quote: dict, day: dt.date, ads: bool = True) -> Path:
 
     q_start, q_dur, _, bounds = timeline["quote"]
     w_times = [q_start + x - 0.05 for x in word_times(card.words, bounds, q_dur)]
+    # Vorschaubild: kurz nachdem das Zitat ganz vorgelesen ist (alle Wörter wieder ruhig, Autor sichtbar)
+    global THUMB_MS
+    THUMB_MS = int((q_start + q_dur + 0.6) * 1000)
 
     # --- Musik + Stimme mischen (Musik wird unter der Stimme leiser)
     music = OUT / "music.wav"
@@ -862,14 +868,16 @@ def caption(quote: dict, service: str, day: dt.date) -> str:
         # Bewusst ohne App-, Store- oder Link-Hinweis: werbliche Beschreibungen bremsen die Reichweite.
         return f"{body}\n\n{question}\n\n{tags}"
     if service == "threads":
-        return f"{body}\n\n{question}\n\n{page}\n\n{cta_emoji} {cta}:\n{STORE_LINK}\n\n{tags}"
+        # Gegen Shadowbans: keine Links, nur ein Thema-Hashtag
+        return f"{body}\n\n{question}\n\n{tags}"
     if service == "youtube":
         return f"{body}\n\n{cta_emoji} {cta}:\n{STORE_LINK}\n\n📖 Zum Teilen: {page}\n\n{question}\n\n{tags}"
     if service == "twitter":
         # X: höchstens 280 Zeichen – notfalls erst Hashtags, dann den Hinweis weglassen, zuletzt kürzen
+        # Gegen Shadowbans: keine Links im Post
         options = [
-            f"{body}\n\n{cta_emoji} {page}\n{tags}",
-            f"{body}\n\n{cta_emoji} {page}",
+            f"{body}\n\n{question}\n\n{tags}",
+            f"{body}\n\n{tags}",
             body,
         ]
         for o in options:
@@ -971,7 +979,7 @@ def create_post(channel: dict, text: str, video_url: str, mode: str, due: dt.dat
     service = channel["service"]
     base = {"channelId": channel["id"], "text": text, "schedulingType": "automatic"}
     if service not in TEXT_ONLY:
-        base["assets"] = [{"video": {"url": video_url}}]
+        base["assets"] = [{"video": {"url": video_url, "metadata": {"thumbnailOffset": THUMB_MS}}}]
     meta = metadata_for(service, quote)
     errors = []
     for timing in timing_options(mode, due):
