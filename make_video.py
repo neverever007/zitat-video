@@ -359,92 +359,18 @@ def word_times(words: list, bounds: list, clip_dur: float):
 
 # ---------------------------------------------------------------- Musik
 
-def midi(m):
-    return 440.0 * 2 ** ((m - 69) / 12)
+MUSIC_FILE = Path(__file__).parent / "assets" / "musik.mp3"
+# Gleichmäßiger Teil des Stücks (danach eine Pause bei ca. 127 s): jeden Tag ein anderer Ausschnitt daraus
+MUSIC_FROM, MUSIC_TO = 8.0, 124.0
 
 
 def make_music(path: Path, seconds: float, rng: random.Random):
-    """Ruhige Klavier-/Flächenmusik, jeden Tag neu zusammengesetzt (keine Lizenzfragen)."""
-    sr = 44100
-    n = int(seconds * sr)
-    left, right = np.zeros(n), np.zeros(n)
-    root = rng.choice([55, 57, 58, 60, 62, 63, 65])
-    prog = rng.choice([
-        [(0, "M"), (7, "M"), (9, "m"), (5, "M")],
-        [(9, "m"), (5, "M"), (0, "M"), (7, "M")],
-        [(0, "M"), (9, "m"), (5, "M"), (7, "M")],
-        [(5, "M"), (0, "M"), (7, "M"), (9, "m")],
-        [(0, "M"), (4, "m"), (5, "M"), (7, "M")],
-        [(2, "m"), (7, "M"), (0, "M"), (9, "m")],
-    ])
-    bpm = rng.choice([88, 92, 96, 100, 104])
-    beat = 60 / bpm
-    bar = beat * 4
-    log(f"Musik: Grundton {root}, {bpm} BPM")
-
-    def chord(b):
-        deg, q = prog[b % len(prog)]
-        return root + deg, (4 if q == "M" else 3)
-
-    # Fläche: weiche Akkorde mit leichter Verstimmung links/rechts
-    for b in range(int(seconds / bar) + 2):
-        base, third = chord(b)
-        i0 = int(b * bar * sr)
-        if i0 >= n:
-            break
-        i1 = min(n, int(((b + 1) * bar + 0.8) * sr))
-        tt = np.arange(i1 - i0) / sr
-        env = np.minimum(1.0, tt / 0.35) * np.where(tt > bar, np.exp(-(tt - bar) / 0.3), 1.0)
-        for k, m in enumerate([base - 24, base - 12, base - 12 + third, base - 5, base]):
-            fr = midi(m)
-            amp = 0.15 if k == 0 else 0.07
-            for det, ch in ((0.997, left), (1.003, right)):
-                w = (np.sin(2 * np.pi * fr * det * tt) + 0.25 * np.sin(4 * np.pi * fr * det * tt)
-                     + 0.08 * np.sin(6 * np.pi * fr * det * tt))
-                ch[i0:i1] += amp * env * w
-
-    # Klavierartige Arpeggios
-    pattern = rng.choice([[0, 1, 2, 1], [0, 2, 1, 2], [0, 1, 2, 3], [2, 1, 0, 1], [0, 2, 3, 2], [0, 3, 1, 2]])
-    step = beat / 2
-    for s in range(int(seconds / step)):
-        if rng.random() < 0.12:
-            continue
-        base, third = chord(int(s * step / bar))
-        tones = [base, base + third, base + 7, base + 12]
-        fr = midi(tones[pattern[s % len(pattern)]] + 12)
-        i0 = int(s * step * sr)
-        i1 = min(n, i0 + int(1.4 * sr))
-        tt = np.arange(i1 - i0) / sr
-        env = np.exp(-tt * 4.0) * np.minimum(1.0, tt / 0.004)
-        w = (np.sin(2 * np.pi * fr * tt) + 0.35 * np.sin(4 * np.pi * fr * tt) * np.exp(-tt * 7)
-             + 0.1 * np.sin(6 * np.pi * fr * tt) * np.exp(-tt * 10)) * env * 0.09
-        pan = 0.5 + 0.3 * math.sin(s * 0.9)
-        left[i0:i1] += w * (1 - pan)
-        right[i0:i1] += w * pan
-
-    # Hall
-    nrng = np.random.default_rng(rng.randrange(1 << 30))
-    ir_len = int(1.8 * sr)
-    ir_t = np.arange(ir_len) / sr
-    nfft = 1 << (n + ir_len - 1).bit_length()
-    out = []
-    for ch in (left, right):
-        ir = nrng.standard_normal(ir_len) * np.exp(-ir_t * 3.0)
-        ir[: int(0.02 * sr)] = 0
-        wet = np.fft.irfft(np.fft.rfft(ch, nfft) * np.fft.rfft(ir, nfft), nfft)[:n]
-        wet *= 0.45 * (np.max(np.abs(ch)) + 1e-9) / (np.max(np.abs(wet)) + 1e-9)
-        out.append(ch * 0.8 + wet)
-    stereo = np.stack(out, axis=1)
-    fade_in, fade_out = int(0.3 * sr), int(1.0 * sr)
-    stereo[:fade_in] *= np.linspace(0, 1, fade_in)[:, None]
-    stereo[-fade_out:] *= np.linspace(1, 0, fade_out)[:, None]
-    stereo *= 0.8 / (np.max(np.abs(stereo)) + 1e-9)
-    with wave.open(str(path), "wb") as wf:
-        wf.setnchannels(2)
-        wf.setsampwidth(2)
-        wf.setframerate(sr)
-        wf.writeframes((stereo * 32767).astype("<i2").tobytes())
-
+    """Hintergrundmusik: „Candlelit Relic“ (ElevenLabs, lizenziert), jeden Tag ab einer anderen Stelle."""
+    start = rng.uniform(MUSIC_FROM, max(MUSIC_FROM, MUSIC_TO - seconds))
+    log(f"Musik: ab {start:.1f} s")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{start:.2f}", "-t", f"{seconds:.2f}", "-i", str(MUSIC_FILE),
+                    "-af", f"afade=t=in:d=1.2,afade=t=out:st={max(0.0, seconds - 1.5):.2f}:d=1.5",
+                    "-ar", "44100", "-ac", "2", str(path)], check=True)
 
 # ---------------------------------------------------------------- Schriften
 
@@ -696,7 +622,7 @@ def render(quote: dict, day: dt.date, ads: bool = True) -> Path:
     voices_in = "".join(f"[v{i}]" for i in range(len(names)))
     filters += [
         f"{voices_in}amix=inputs={len(names)}:normalize=0,apad,asplit=2[voice][key]",
-        f"[{len(names)}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.32[mus]",
+        f"[{len(names)}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.24[mus]",
         "[mus][key]sidechaincompress=threshold=0.02:ratio=5:attack=20:release=400[duck]",
         "[voice][duck]amix=inputs=2:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=44100[aout]",
     ]
