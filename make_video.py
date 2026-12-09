@@ -100,7 +100,8 @@ WEEKDAYS_SHORT = ["MO", "DI", "MI", "DO", "FR", "SA", "SO"]
 MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
           "August", "September", "Oktober", "November", "Dezember"]
 
-# Jeden Tag eine andere Stimme (der Reihe nach, damit zwei Tage hintereinander nie gleich klingen)
+# Feste Stimme der Videos; die Liste dient nur noch als Ersatz, falls sie einmal ausfällt
+SOCIAL_VOICE = "de-AT-IngridNeural"
 VOICES = [
     "de-DE-KatjaNeural",
     "de-DE-ConradNeural",
@@ -292,9 +293,9 @@ def app_audio(quote: dict, day: dt.date):
 
 def speak(clips: dict, day: dt.date):
     """Alle Sätze mit derselben Stimme sprechen; fällt eine Stimme aus, die nächste nehmen."""
-    fixed = os.environ.get("VOICE")
-    start = day.toordinal() % len(VOICES)
-    voices = [fixed] if fixed else VOICES[start:] + VOICES[:start]
+    # Immer dieselbe Stimme (die vom 8. 12. 2026); nur wenn sie ausfällt, springt eine andere ein
+    fixed = os.environ.get("VOICE") or SOCIAL_VOICE
+    voices = [fixed] + [v for v in VOICES if v != fixed]
     for voice in voices:
         try:
             result = {}
