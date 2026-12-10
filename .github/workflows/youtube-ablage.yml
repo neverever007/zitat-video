@@ -1,7 +1,7 @@
 name: YouTube-Fassungen ablegen und veröffentlichen
 
 # Legt die 16:9-Fassungen der Erkunden-Videos (aus R2: youtube/) im Supabase-Bucket youtube-videos ab
-# und lädt noch fehlende über die YouTube-API öffentlich auf den Kanal „Zitat des Tages“ hoch.
+# und lädt noch fehlende über die YouTube-API öffentlich auf den Kanal "Zitat des Tages" hoch.
 # (Buffer geht dafür nicht: es nimmt bei YouTube nur Shorts an.) Zugang einmalig mit youtube_freigabe.py.
 # Start nach jedem Hochladen neuer Videos (gh workflow run youtube-ablage.yml) – zur Sicherheit auch täglich,
 # denn das API-Tageskontingent reicht nur für etwa 6 Uploads.
