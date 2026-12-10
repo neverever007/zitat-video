@@ -1,14 +1,14 @@
 name: YouTube-Fassungen ablegen und veröffentlichen
 
 # Legt die 16:9-Fassungen der Erkunden-Videos (aus R2: youtube/) im Supabase-Bucket youtube-videos ab
-# und veröffentlicht noch nicht gepostete über Buffer auf YouTube (@zitatdestagesDE).
+# Veröffentlichen über Buffer (nur manuell): Buffer nimmt bei YouTube bisher nur Shorts (≤ 3 Min., hochkant) an.
 # Start nach jedem Hochladen neuer Videos (gh workflow run youtube-ablage.yml) – zur Sicherheit auch täglich.
 on:
   workflow_dispatch:
     inputs:
       youtube:
         description: "alle = alle fehlenden veröffentlichen, eins = nur eins (Test), kanaele = nur Kanäle zeigen, aus = nicht veröffentlichen"
-        default: alle
+        default: aus
   schedule:
     - cron: "30 3 * * *"
 
@@ -32,13 +32,13 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python youtube_ablage.py
       - name: Über Buffer auf YouTube veröffentlichen
-        if: ${{ (github.event.inputs.youtube || 'alle') != 'aus' }}
+        if: ${{ (github.event.inputs.youtube || 'aus') != 'aus' }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_API_KEY_2: ${{ secrets.BUFFER_API_KEY_2 }}
-          MODUS: ${{ github.event.inputs.youtube || 'alle' }}
+          MODUS: ${{ github.event.inputs.youtube || 'aus' }}
         run: |
           case "$MODUS" in
             eins) python youtube_buffer.py --eins ;;
