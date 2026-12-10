@@ -1,14 +1,16 @@
 name: YouTube-Fassungen ablegen und veröffentlichen
 
 # Legt die 16:9-Fassungen der Erkunden-Videos (aus R2: youtube/) im Supabase-Bucket youtube-videos ab
-# Veröffentlichen über Buffer (nur manuell): Buffer nimmt bei YouTube bisher nur Shorts (≤ 3 Min., hochkant) an.
-# Start nach jedem Hochladen neuer Videos (gh workflow run youtube-ablage.yml) – zur Sicherheit auch täglich.
+# und lädt noch fehlende über die YouTube-API öffentlich auf den Kanal „Zitat des Tages“ hoch.
+# (Buffer geht dafür nicht: es nimmt bei YouTube nur Shorts an.) Zugang einmalig mit youtube_freigabe.py.
+# Start nach jedem Hochladen neuer Videos (gh workflow run youtube-ablage.yml) – zur Sicherheit auch täglich,
+# denn das API-Tageskontingent reicht nur für etwa 6 Uploads.
 on:
   workflow_dispatch:
     inputs:
       youtube:
-        description: "alle = alle fehlenden veröffentlichen, eins = nur eins (Test), kanaele = nur Kanäle zeigen, aus = nicht veröffentlichen"
-        default: aus
+        description: "alle = alle fehlenden hochladen, eins = nur eins (Test), aus = nicht hochladen"
+        default: alle
   schedule:
     - cron: "30 3 * * *"
 
@@ -19,29 +21,24 @@ concurrency:
 jobs:
   ablage:
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt
+      - run: pip install requests google-api-python-client google-auth
       - name: Fehlende Fassungen ablegen
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python youtube_ablage.py
-      - name: Über Buffer auf YouTube veröffentlichen
-        if: ${{ (github.event.inputs.youtube || 'aus') != 'aus' }}
+      - name: Auf YouTube hochladen
+        if: ${{ (github.event.inputs.youtube || 'alle') != 'aus' }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-          BUFFER_API_KEY_2: ${{ secrets.BUFFER_API_KEY_2 }}
-          MODUS: ${{ github.event.inputs.youtube || 'aus' }}
-        run: |
-          case "$MODUS" in
-            eins) python youtube_buffer.py --eins ;;
-            kanaele) python youtube_buffer.py --kanaele ;;
-            *) python youtube_buffer.py ;;
-          esac
+          YOUTUBE_ZDT_CLIENT_ID: ${{ secrets.YOUTUBE_ZDT_CLIENT_ID }}
+          YOUTUBE_ZDT_CLIENT_SECRET: ${{ secrets.YOUTUBE_ZDT_CLIENT_SECRET }}
+          YOUTUBE_ZDT_REFRESH_TOKEN: ${{ secrets.YOUTUBE_ZDT_REFRESH_TOKEN }}
+        run: python youtube_upload.py ${{ github.event.inputs.youtube == 'eins' && '--eins' || '' }}

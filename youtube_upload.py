@@ -1,0 +1,107 @@
+"""Lädt die YouTube-Fassungen (16:9) der Erkunden-Videos direkt über die YouTube-API auf „Zitat des Tages“ hoch.
+
+Quelle: R2 (wortdestages-media, youtube/liste.json + youtube/<Titel>.mp4/.json), erzeugt von medien/youtube.py.
+Bereits hochgeladene Titel stehen in Supabase (Bucket youtube-videos, _youtube_gepostet.json).
+Das Tageskontingent der API reicht für etwa 6 Uploads; der Rest folgt beim nächsten Lauf (täglich 03:30 UTC).
+
+Aufruf: python youtube_upload.py [--eins]
+Umgebung: SUPABASE_URL, SUPABASE_SERVICE_KEY, YOUTUBE_ZDT_CLIENT_ID, YOUTUBE_ZDT_CLIENT_SECRET,
+          YOUTUBE_ZDT_REFRESH_TOKEN (einmalig angelegt mit youtube_freigabe.py)
+"""
+import datetime as dt
+import json
+import os
+import sys
+import tempfile
+
+import requests
+from google.oauth2.credentials import Credentials
+from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
+from googleapiclient.http import MediaFileUpload
+
+from youtube_ablage import BUCKET, media, put, sb_headers, sb_url
+
+MARKER = "_youtube_gepostet.json"
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def load_done():
+    r = requests.get(f"{sb_url()}/storage/v1/object/{BUCKET}/{MARKER}", headers=sb_headers(), timeout=30)
+    return r.json() if r.ok else {}
+
+
+def save_done(done):
+    put(MARKER, json.dumps(done, ensure_ascii=False, indent=1).encode(), "application/json")
+
+
+def client():
+    creds = Credentials(None, refresh_token=os.environ["YOUTUBE_ZDT_REFRESH_TOKEN"],
+                        token_uri="https://oauth2.googleapis.com/token",
+                        client_id=os.environ["YOUTUBE_ZDT_CLIENT_ID"],
+                        client_secret=os.environ["YOUTUBE_ZDT_CLIENT_SECRET"])
+    return build("youtube", "v3", credentials=creds, cache_discovery=False)
+
+
+def upload(yt, title, meta):
+    tags, total = [], 0
+    for t in meta.get("tags", []):  # YouTube erlaubt insgesamt 500 Zeichen
+        if total + len(t) + 1 > 480:
+            break
+        tags.append(t)
+        total += len(t) + 1
+    body = {"snippet": {"title": meta["title"][:100], "description": meta["description"][:4900],
+                        "tags": tags, "categoryId": "27", "defaultLanguage": "de", "defaultAudioLanguage": "de"},
+            "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}
+    with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as f:
+        f.write(media(f"youtube/{title}.mp4"))
+        path = f.name
+    try:
+        req = yt.videos().insert(part="snippet,status", body=body, notifySubscribers=True,
+                                 media_body=MediaFileUpload(path, mimetype="video/mp4", chunksize=8 * 2**20,
+                                                            resumable=True))
+        res = None
+        while res is None:
+            _, res = req.next_chunk()
+        return res
+    finally:
+        os.remove(path)
+
+
+def main():
+    if not os.environ.get("YOUTUBE_ZDT_REFRESH_TOKEN"):
+        log("Noch kein YouTube-Zugang für „Zitat des Tages“ (python youtube_freigabe.py ausführen) – übersprungen.")
+        return
+    yt = client()
+    titles = json.loads(media("youtube/liste.json"))
+    done = load_done()
+    todo = [t for t in titles if t not in done]
+    log(f"{len(titles)} Fassungen, {len(done)} schon auf YouTube, {len(todo)} offen.")
+    fehler = 0
+    for title in todo[:1] if "--eins" in sys.argv else todo:
+        try:
+            meta = json.loads(media(f"youtube/{title}.json"))
+            res = upload(yt, title, meta)
+            vid = res["id"]
+            status = res.get("status", {})
+            log(f"✓ {title}: https://youtu.be/{vid} ({status.get('privacyStatus')}, {status.get('uploadStatus')})")
+            done[title] = {"id": vid, "zeit": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
+            save_done(done)
+        except HttpError as e:
+            if e.resp.status == 403 and b"quota" in (e.content or b"").lower():
+                log(f"Tageskontingent der YouTube-API erschöpft – {title} und der Rest folgen beim nächsten Lauf.")
+                break
+            log(f"✗ {title}: {e}")
+            fehler += 1
+        except Exception as e:
+            log(f"✗ {title}: {e}")
+            fehler += 1
+    if fehler:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
