@@ -41,4 +41,6 @@ jobs:
           YOUTUBE_ZDT_CLIENT_ID: ${{ secrets.YOUTUBE_ZDT_CLIENT_ID }}
           YOUTUBE_ZDT_CLIENT_SECRET: ${{ secrets.YOUTUBE_ZDT_CLIENT_SECRET }}
           YOUTUBE_ZDT_REFRESH_TOKEN: ${{ secrets.YOUTUBE_ZDT_REFRESH_TOKEN }}
-        run: python youtube_upload.py ${{ github.event.inputs.youtube == 'eins' && '--eins' || '' }}
+          MODUS: ${{ github.event.inputs.youtube || 'alle' }}
+        run: |
+          if [ "$MODUS" = eins ]; then python youtube_upload.py --eins; else python youtube_upload.py; fi
