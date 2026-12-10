@@ -30,6 +30,17 @@ def sb_headers(extra=None):
     return {**h, **(extra or {})}
 
 
+def slug(title):
+    """Supabase erlaubt in Dateinamen nur ASCII: „Seneca – 9 Gedanken über …“ → seneca-9-gedanken-ueber-…"""
+    import re
+    t = title.lower()
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+        t = t.replace(a, b)
+    import unicodedata
+    t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+
+
 def ensure_bucket():
     r = requests.get(f"{sb_url()}/storage/v1/bucket/{BUCKET}", headers=sb_headers(), timeout=30)
     if r.ok:
@@ -68,12 +79,13 @@ def main():
     neu = fehler = 0
     for title in titles:
         try:
+            name = slug(title)
             meta = media(f"youtube/{title}.json")
-            put(f"{title}.json", meta, "application/json")
-            if f"{title}.mp4" in have:
+            put(f"{name}.json", meta, "application/json")
+            if f"{name}.mp4" in have:
                 continue
             video = media(f"youtube/{title}.mp4")
-            put(f"{title}.mp4", video, "video/mp4")
+            put(f"{name}.mp4", video, "video/mp4")
             print(f"✓ {title} ({len(video) / 2**20:.1f} MB)")
             neu += 1
         except Exception as e:  # nächstes Video trotzdem versuchen
