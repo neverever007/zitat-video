@@ -5,7 +5,7 @@ Bereits hochgeladene Titel stehen in Supabase (Bucket youtube-videos, _youtube_g
 Das Tageskontingent der API reicht für etwa 6 Uploads; der Rest folgt beim nächsten Lauf (täglich 03:30 UTC).
 
 Aufruf: python youtube_upload.py [--eins | --beschreibungen | --ersetzen]
-  --beschreibungen  Titel, Beschreibung und Tags der schon hochgeladenen Videos aus den .json-Dateien erneuern
+  --beschreibungen  Titel, Beschreibung, Tags und Vorschaubild der schon hochgeladenen Videos erneuern
   --ersetzen        Videos, deren Fassung sich geändert hat (andere Dateigröße in R2), neu hochladen und das
                     alte YouTube-Video danach LÖSCHEN (Aufrufe/Kommentare des alten gehen verloren)
 Umgebung: SUPABASE_URL, SUPABASE_SERVICE_KEY, YOUTUBE_ZDT_CLIENT_ID, YOUTUBE_ZDT_CLIENT_SECRET,
@@ -62,6 +62,27 @@ def snippet(meta):
             "tags": tags, "categoryId": "27", "defaultLanguage": "de", "defaultAudioLanguage": "de"}
 
 
+def set_thumbnail(yt, vid, title):
+    """Vorschaubild = erstes Bild des Videos (youtube/<Titel>.jpg). Braucht einen bestätigten Kanal."""
+    try:
+        data = media(f"youtube/{title}.jpg")
+    except Exception:
+        log(f"  kein Vorschaubild für {title} in R2")
+        return False
+    with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as f:
+        f.write(data)
+        path = f.name
+    try:
+        yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(path, mimetype="image/jpeg")).execute()
+        log(f"  Vorschaubild gesetzt: {title}")
+        return True
+    except HttpError as e:
+        log(f"  ✗ Vorschaubild für {title} abgelehnt: {e}")
+        return False
+    finally:
+        os.remove(path)
+
+
 def update_descriptions(yt, done):
     fehler = 0
     for title, info in done.items():
@@ -69,6 +90,7 @@ def update_descriptions(yt, done):
             meta = json.loads(media(f"youtube/{title}.json"))
             yt.videos().update(part="snippet", body={"id": info["id"], "snippet": snippet(meta)}).execute()
             log(f"✓ Beschreibung erneuert: {title}")
+            set_thumbnail(yt, info["id"], title)
         except Exception as e:
             log(f"✗ {title}: {e}")
             fehler += 1
@@ -128,6 +150,7 @@ def main():
             done[title] = {"id": vid, "size": r2_size(title),
                            "zeit": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
             save_done(done)
+            set_thumbnail(yt, vid, title)
             if old and old != vid:
                 yt.videos().delete(id=old).execute()
                 log(f"  altes Video {old} gelöscht")
