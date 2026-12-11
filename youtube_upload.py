@@ -107,12 +107,15 @@ def main():
     done = load_done()
     if "--beschreibungen" in sys.argv:
         sys.exit(1 if update_descriptions(yt, done) else 0)
-    replace = "--ersetzen" in sys.argv
     todo = [t for t in titles if t not in done]
-    if replace:
-        todo = [t for t in titles if t in done and done[t].get("size") != r2_size(t)]
-        log(f"{len(todo)} Videos mit geänderter Fassung werden ersetzt.")
-    log(f"{len(titles)} Fassungen, {len(done)} schon auf YouTube, {len(todo)} offen.")
+    if "--ersetzen" in sys.argv:
+        replace = [t for t in titles if t in done and done[t].get("size") != r2_size(t)]
+    else:
+        # Die 16:9-Uploads vom 11.12.2026 (ohne Größenangabe) werden – vom Nutzer freigegeben – durch die
+        # Hochformat-Fassung ersetzt, nach und nach im Rahmen des Tageslimits. Spätere Uploads nie automatisch.
+        replace = [t for t in titles if t in done and "size" not in done[t]]
+    log(f"{len(titles)} Fassungen, {len(done)} schon auf YouTube, {len(todo)} neu, {len(replace)} zu ersetzen.")
+    todo += replace
     fehler = 0
     for title in todo[:1] if "--eins" in sys.argv else todo:
         try:
@@ -121,7 +124,7 @@ def main():
             vid = res["id"]
             status = res.get("status", {})
             log(f"✓ {title}: https://youtu.be/{vid} ({status.get('privacyStatus')}, {status.get('uploadStatus')})")
-            old = done.get(title, {}).get("id") if replace else None
+            old = done.get(title, {}).get("id") if title in replace else None
             done[title] = {"id": vid, "size": r2_size(title),
                            "zeit": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
             save_done(done)
