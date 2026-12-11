@@ -4,8 +4,10 @@ Quelle: R2 (wortdestages-media, youtube/liste.json + youtube/<Titel>.mp4/.json),
 Bereits hochgeladene Titel stehen in Supabase (Bucket youtube-videos, _youtube_gepostet.json).
 Das Tageskontingent der API reicht für etwa 6 Uploads; der Rest folgt beim nächsten Lauf (täglich 03:30 UTC).
 
-Aufruf: python youtube_upload.py [--eins | --beschreibungen]
+Aufruf: python youtube_upload.py [--eins | --beschreibungen | --ersetzen]
   --beschreibungen  Titel, Beschreibung und Tags der schon hochgeladenen Videos aus den .json-Dateien erneuern
+  --ersetzen        Videos, deren Fassung sich geändert hat (andere Dateigröße in R2), neu hochladen und das
+                    alte YouTube-Video danach LÖSCHEN (Aufrufe/Kommentare des alten gehen verloren)
 Umgebung: SUPABASE_URL, SUPABASE_SERVICE_KEY, YOUTUBE_ZDT_CLIENT_ID, YOUTUBE_ZDT_CLIENT_SECRET,
           YOUTUBE_ZDT_REFRESH_TOKEN (einmalig angelegt mit youtube_freigabe.py)
 """
@@ -15,13 +17,15 @@ import os
 import sys
 import tempfile
 
+import urllib.parse
+
 import requests
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload
 
-from youtube_ablage import BUCKET, media, put, sb_headers, sb_url
+from youtube_ablage import BUCKET, MEDIA, media, put, sb_headers, sb_url
 
 MARKER = "_youtube_gepostet.json"
 
@@ -71,6 +75,11 @@ def update_descriptions(yt, done):
     return fehler
 
 
+def r2_size(title):
+    r = requests.head(f"{MEDIA}/{urllib.parse.quote(f'youtube/{title}.mp4')}", timeout=60)
+    return int(r.headers.get("content-length", 0)) if r.ok else 0
+
+
 def upload(yt, title, meta):
     body = {"snippet": snippet(meta),
             "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}
@@ -98,7 +107,11 @@ def main():
     done = load_done()
     if "--beschreibungen" in sys.argv:
         sys.exit(1 if update_descriptions(yt, done) else 0)
+    replace = "--ersetzen" in sys.argv
     todo = [t for t in titles if t not in done]
+    if replace:
+        todo = [t for t in titles if t in done and done[t].get("size") != r2_size(t)]
+        log(f"{len(todo)} Videos mit geänderter Fassung werden ersetzt.")
     log(f"{len(titles)} Fassungen, {len(done)} schon auf YouTube, {len(todo)} offen.")
     fehler = 0
     for title in todo[:1] if "--eins" in sys.argv else todo:
@@ -108,8 +121,13 @@ def main():
             vid = res["id"]
             status = res.get("status", {})
             log(f"✓ {title}: https://youtu.be/{vid} ({status.get('privacyStatus')}, {status.get('uploadStatus')})")
-            done[title] = {"id": vid, "zeit": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
+            old = done.get(title, {}).get("id") if replace else None
+            done[title] = {"id": vid, "size": r2_size(title),
+                           "zeit": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
             save_done(done)
+            if old and old != vid:
+                yt.videos().delete(id=old).execute()
+                log(f"  altes Video {old} gelöscht")
         except HttpError as e:
             content = (e.content or b"").lower()
             if b"quota" in content or b"uploadlimitexceeded" in content:

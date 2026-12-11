@@ -82,8 +82,10 @@ def main():
             name = slug(title)
             meta = media(f"youtube/{title}.json")
             put(f"{name}.json", meta, "application/json")
-            if f"{name}.mp4" in have:
-                continue
+            r = requests.head(f"{MEDIA}/{urllib.parse.quote(f'youtube/{title}.mp4')}", timeout=60)
+            r2_size = int(r.headers.get("content-length", 0)) if r.ok else 0
+            if f"{name}.mp4" in have and have[f"{name}.mp4"] == r2_size:
+                continue  # gleiche Datei schon abgelegt (geänderte Fassungen werden ersetzt)
             video = media(f"youtube/{title}.mp4")
             put(f"{name}.mp4", video, "video/mp4")
             print(f"✓ {title} ({len(video) / 2**20:.1f} MB)")
