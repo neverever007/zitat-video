@@ -91,8 +91,9 @@ def main():
             done[title] = {"id": vid, "zeit": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
             save_done(done)
         except HttpError as e:
-            if e.resp.status == 403 and b"quota" in (e.content or b"").lower():
-                log(f"Tageskontingent der YouTube-API erschöpft – {title} und der Rest folgen beim nächsten Lauf.")
+            content = (e.content or b"").lower()
+            if b"quota" in content or b"uploadlimitexceeded" in content:
+                log(f"Tageslimit von YouTube erreicht – {title} und der Rest folgen beim nächsten Lauf.")
                 break
             log(f"✗ {title}: {e}")
             fehler += 1
