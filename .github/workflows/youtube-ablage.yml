@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       youtube:
-        description: "alle = alle fehlenden hochladen, eins = nur eins (Test), aus = nicht hochladen"
+        description: "alle = alle fehlenden hochladen, eins = nur eins (Test), beschreibungen = Texte der hochgeladenen erneuern, aus = nicht hochladen"
         default: alle
   schedule:
     - cron: "30 3 * * *"
@@ -43,4 +43,4 @@ jobs:
           YOUTUBE_ZDT_REFRESH_TOKEN: ${{ secrets.YOUTUBE_ZDT_REFRESH_TOKEN }}
           MODUS: ${{ github.event.inputs.youtube || 'alle' }}
         run: |
-          if [ "$MODUS" = eins ]; then python youtube_upload.py --eins; else python youtube_upload.py; fi
+          case "$MODUS" in eins) python youtube_upload.py --eins ;; beschreibungen) python youtube_upload.py --beschreibungen ;; *) python youtube_upload.py ;; esac

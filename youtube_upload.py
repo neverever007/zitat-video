@@ -4,7 +4,8 @@ Quelle: R2 (wortdestages-media, youtube/liste.json + youtube/<Titel>.mp4/.json),
 Bereits hochgeladene Titel stehen in Supabase (Bucket youtube-videos, _youtube_gepostet.json).
 Das Tageskontingent der API reicht für etwa 6 Uploads; der Rest folgt beim nächsten Lauf (täglich 03:30 UTC).
 
-Aufruf: python youtube_upload.py [--eins]
+Aufruf: python youtube_upload.py [--eins | --beschreibungen]
+  --beschreibungen  Titel, Beschreibung und Tags der schon hochgeladenen Videos aus den .json-Dateien erneuern
 Umgebung: SUPABASE_URL, SUPABASE_SERVICE_KEY, YOUTUBE_ZDT_CLIENT_ID, YOUTUBE_ZDT_CLIENT_SECRET,
           YOUTUBE_ZDT_REFRESH_TOKEN (einmalig angelegt mit youtube_freigabe.py)
 """
@@ -46,15 +47,32 @@ def client():
     return build("youtube", "v3", credentials=creds, cache_discovery=False)
 
 
-def upload(yt, title, meta):
+def snippet(meta):
     tags, total = [], 0
     for t in meta.get("tags", []):  # YouTube erlaubt insgesamt 500 Zeichen
         if total + len(t) + 1 > 480:
             break
         tags.append(t)
         total += len(t) + 1
-    body = {"snippet": {"title": meta["title"][:100], "description": meta["description"][:4900],
-                        "tags": tags, "categoryId": "27", "defaultLanguage": "de", "defaultAudioLanguage": "de"},
+    return {"title": meta["title"][:100], "description": meta["description"][:4900],
+            "tags": tags, "categoryId": "27", "defaultLanguage": "de", "defaultAudioLanguage": "de"}
+
+
+def update_descriptions(yt, done):
+    fehler = 0
+    for title, info in done.items():
+        try:
+            meta = json.loads(media(f"youtube/{title}.json"))
+            yt.videos().update(part="snippet", body={"id": info["id"], "snippet": snippet(meta)}).execute()
+            log(f"✓ Beschreibung erneuert: {title}")
+        except Exception as e:
+            log(f"✗ {title}: {e}")
+            fehler += 1
+    return fehler
+
+
+def upload(yt, title, meta):
+    body = {"snippet": snippet(meta),
             "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}
     with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as f:
         f.write(media(f"youtube/{title}.mp4"))
@@ -78,6 +96,8 @@ def main():
     yt = client()
     titles = json.loads(media("youtube/liste.json"))
     done = load_done()
+    if "--beschreibungen" in sys.argv:
+        sys.exit(1 if update_descriptions(yt, done) else 0)
     todo = [t for t in titles if t not in done]
     log(f"{len(titles)} Fassungen, {len(done)} schon auf YouTube, {len(todo)} offen.")
     fehler = 0

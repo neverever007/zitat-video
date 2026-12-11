@@ -21,7 +21,8 @@ from googleapiclient.discovery import build
 
 REPO = "neverever007/zitat-video"
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
-          "https://www.googleapis.com/auth/youtube.readonly"]
+          "https://www.googleapis.com/auth/youtube.readonly",
+          "https://www.googleapis.com/auth/youtube.force-ssl"]  # Beschreibungen nachträglich ändern
 
 
 def client_file():
