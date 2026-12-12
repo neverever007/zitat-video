@@ -1,0 +1,43 @@
+name: YouTube-Vorschaubilder der Zitat-Shorts
+
+# Buffer veröffentlicht die Shorts um 8:00 Uhr; danach bekommt das neue Video sein eigenes Vorschaubild
+# (siehe youtube_vorschaubilder.py). Manuell: neu, alle (alle neu setzen) oder probe (nur Testbild).
+on:
+  schedule:
+    - cron: "40 8 * * *"
+  workflow_dispatch:
+    inputs:
+      modus:
+        description: "neu, alle oder probe"
+        default: neu
+
+concurrency:
+  group: youtube-vorschaubild
+  cancel-in-progress: false
+
+jobs:
+  vorschaubild:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Schriften
+        uses: awalsh128/cache-apt-pkgs-action@v1
+        with:
+          packages: fonts-noto-core fonts-roboto-unhinted
+          version: "1.0"
+      - run: fc-cache -f > /dev/null
+      - run: pip install -r requirements.txt google-api-python-client google-auth
+      - name: Vorschaubilder setzen
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          YOUTUBE_ZDT_CLIENT_ID: ${{ secrets.YOUTUBE_ZDT_CLIENT_ID }}
+          YOUTUBE_ZDT_CLIENT_SECRET: ${{ secrets.YOUTUBE_ZDT_CLIENT_SECRET }}
+          YOUTUBE_ZDT_REFRESH_TOKEN: ${{ secrets.YOUTUBE_ZDT_REFRESH_TOKEN }}
+          MODUS: ${{ github.event.inputs.modus || 'neu' }}
+        run: python youtube_vorschaubilder.py

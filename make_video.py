@@ -573,6 +573,40 @@ def store_hint(fonts: Fonts, text: str = ""):
 
 # ---------------------------------------------------------------- Video
 
+def static_frame(card: "Card", fonts: "Fonts", ads: bool, outro: str, bg=None):
+    """Alles, was sich im Video nicht bewegt: Hintergrund, Überschrift, Karte, Autor, App-Hinweis.
+    bg=None: Farbverlauf; sonst die übergebene Fläche (z. B. transparent fürs Vorschaubild)."""
+    bg = gradient_bg() if bg is None else bg
+    title_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    td = ImageDraw.Draw(title_layer)
+    tfont = fonts.get(fonts.serif, 84)
+    title = "Zitat des Tages"
+    td.text(((W - tfont.getlength(title)) / 2, 118), title, font=tfont, fill=CREAM + (255,))
+    td.rounded_rectangle([W / 2 - 60, 252, W / 2 + 60, 262], radius=5, fill=ACCENT_BRIGHT + (255,))
+    bg_title = bg.copy()
+    bg_title.paste(title_layer, (0, 0), title_layer)
+
+    shadow = Image.new("RGBA", (CARD_W + 80, card.height + 80), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle([40, 52, CARD_W + 40, card.height + 52], radius=58, fill=(0, 0, 0, 110))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(22))
+
+    hint = app_hint(fonts) if ads else store_hint(fonts, outro)
+    hint_x = (W - hint.width) // 2
+    hint_y = min(CARD_TOP + card.height + 64, H - hint.height - 320)
+
+    static = bg_title.copy()
+    static.paste(shadow, (CARD_X - 40, CARD_TOP - 40), shadow)
+    static.paste(card.image, (CARD_X, CARD_TOP), card.image)
+    static.paste(hint, (hint_x, hint_y), hint)
+    # Autor und Quelle stehen von Anfang an da – jedes Bild (auch das Vorschaubild) zeigt das ganze Zitat
+    sd = ImageDraw.Draw(static)
+    for i, line in enumerate(card.author_lines):
+        sd.text((CARD_X + PAD, CARD_TOP + card.author_y + i * 58), line, font=card.author_font, fill=ACCENT)
+    for i, line in enumerate(card.source_lines):
+        sd.text((CARD_X + PAD, CARD_TOP + card.source_y + i * 46), line, font=card.source_font, fill=CARD_MUTED)
+    return static
+
+
 THUMB_MS = 3000  # wird in render() auf das passende Bild gesetzt
 
 
@@ -630,35 +664,7 @@ def render(quote: dict, day: dt.date, ads: bool = True) -> Path:
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", ";".join(filters),
                     "-map", "[aout]", "-t", f"{total:.2f}", "-c:a", "aac", "-b:a", "192k", str(audio)], check=True)
 
-    # --- Statische Ebenen
-    bg = gradient_bg()
-    title_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    td = ImageDraw.Draw(title_layer)
-    tfont = fonts.get(fonts.serif, 84)
-    title = "Zitat des Tages"
-    td.text(((W - tfont.getlength(title)) / 2, 118), title, font=tfont, fill=CREAM + (255,))
-    td.rounded_rectangle([W / 2 - 60, 252, W / 2 + 60, 262], radius=5, fill=ACCENT_BRIGHT + (255,))
-    bg_title = bg.copy()
-    bg_title.paste(title_layer, (0, 0), title_layer)
-
-    shadow = Image.new("RGBA", (CARD_W + 80, card.height + 80), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).rounded_rectangle([40, 52, CARD_W + 40, card.height + 52], radius=58, fill=(0, 0, 0, 110))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(22))
-
-    hint = app_hint(fonts) if ads else store_hint(fonts, clips["outro"])
-    hint_x = (W - hint.width) // 2
-    hint_y = min(CARD_TOP + card.height + 64, H - hint.height - 320)
-
-    static = bg_title.copy()
-    static.paste(shadow, (CARD_X - 40, CARD_TOP - 40), shadow)
-    static.paste(card.image, (CARD_X, CARD_TOP), card.image)
-    static.paste(hint, (hint_x, hint_y), hint)
-    # Autor und Quelle stehen von Anfang an da – jedes Bild (auch das Vorschaubild) zeigt das ganze Zitat
-    sd = ImageDraw.Draw(static)
-    for i, line in enumerate(card.author_lines):
-        sd.text((CARD_X + PAD, CARD_TOP + card.author_y + i * 58), line, font=card.author_font, fill=ACCENT)
-    for i, line in enumerate(card.source_lines):
-        sd.text((CARD_X + PAD, CARD_TOP + card.source_y + i * 46), line, font=card.source_font, fill=CARD_MUTED)
+    static = static_frame(card, fonts, ads, clips["outro"])
     # Ende des gesprochenen Worts = Beginn des nächsten
     w_ends = w_times[1:] + [w_times[-1] + 0.45] if w_times else []
 
@@ -742,6 +748,27 @@ HASHTAG_POOL = [
 # Anzahl Hashtags je Plattform (Threads erlaubt nur ein Thema, bei X kosten sie Zeichen)
 HASHTAG_COUNT = {"instagram": 8, "facebook": 3, "threads": 1, "twitter": 2, "youtube": 3, "tiktok": 4}
 SERVICE_OFFSET = {"instagram": 0, "facebook": 3, "threads": 6, "twitter": 9, "youtube": 12, "tiktok": 15}
+
+
+def youtube_thumbnail(quote: dict, day: dt.date) -> Image.Image:
+    """Vorschaubild für YouTube (ohne Ton/Video): ruhiges Bild mit dem ganzen Zitat. Überschrift, Karte und
+    App-Hinweis rücken in die Mitte, weil YouTube die Shorts-Kacheln oben und unten abschneidet."""
+    apply_palette(day)
+    fonts = Fonts()
+    card = Card(quote, day, fonts)
+    layer = static_frame(card, fonts, True, "", bg=Image.new("RGBA", (W, H), (0, 0, 0, 0)))
+    d = ImageDraw.Draw(layer)
+    for w, (x, y) in zip(card.words, card.positions):
+        d.text((CARD_X + x, CARD_TOP + y), w, font=card.q_font, fill=CARD_TEXT + (255,))
+    box = layer.getbbox()
+    content = layer.crop(box)
+    safe_w, safe_h = W - 90, 1360
+    f = min(1.0, safe_w / content.width, safe_h / content.height)
+    if f < 1:
+        content = content.resize((int(content.width * f), int(content.height * f)), Image.LANCZOS)
+    out = gradient_bg().convert("RGBA")
+    out.alpha_composite(content, ((W - content.width) // 2, (H - content.height) // 2))
+    return out.convert("RGB")
 
 
 def hashtag(author: str) -> str:
