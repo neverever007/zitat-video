@@ -80,6 +80,7 @@ def main():
         except BaseException:
             continue
         if title.strip() != mv.youtube_title(quote).strip():
+            print(f"≠ {day} {vid} | {title} | erwartet: {mv.youtube_title(quote)}")
             continue
         try:
             api.thumbnails().set(videoId=vid, media_body=MediaIoBaseUpload(io.BytesIO(jpeg(day, quote)),
