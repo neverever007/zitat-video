@@ -14,6 +14,7 @@ import datetime as dt
 import io
 import json
 import os
+import re
 
 import requests
 from google.oauth2.credentials import Credentials
@@ -54,6 +55,18 @@ def uploads(api):
             return out
 
 
+_BLOCKED = None
+
+
+def blocked():
+    """Gesperrte Autoren (Tabelle blocked_authors) – für die gibt es kein neues Bild."""
+    global _BLOCKED
+    if _BLOCKED is None:
+        r = requests.get(f"{mv.sb_url()}/rest/v1/blocked_authors", params={"select": "*"}, headers=mv.sb_headers(), timeout=30)
+        _BLOCKED = {str(v).strip() for row in (r.json() if r.ok else []) for v in row.values() if isinstance(v, str)}
+    return _BLOCKED
+
+
 def load_done():
     r = requests.get(f"{mv.sb_url()}/storage/v1/object/{mv.BUCKET}/{MARKER}", headers=mv.sb_headers(), timeout=30)
     return set(r.json()) if r.ok else set()
@@ -80,8 +93,13 @@ def main():
         except BaseException:
             continue
         if title.strip() != mv.youtube_title(quote).strip():
-            print(f"≠ {day} {vid} | {title} | erwartet: {mv.youtube_title(quote)}")
-            continue
+            # Zitat wurde nach dem Posten in der Datenbank korrigiert oder ersetzt: Bild aus dem Videotitel bauen,
+            # damit es zum Video passt (nur wenn der Titel das ganze Zitat enthält)
+            m = re.fullmatch(r"„(.+)“ – (.+) #shorts", title.strip())
+            if not m or "…" in m.group(1) or m.group(2).strip() in blocked():
+                print(f"≠ {day} {vid} übersprungen | {title}")
+                continue
+            quote = {"text": m.group(1), "author": m.group(2), "source": ""}
         try:
             api.thumbnails().set(videoId=vid, media_body=MediaIoBaseUpload(io.BytesIO(jpeg(day, quote)),
                                                                             mimetype="image/jpeg")).execute()
