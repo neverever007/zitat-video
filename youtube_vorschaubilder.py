@@ -55,16 +55,13 @@ def uploads(api):
             return out
 
 
-_BLOCKED = None
 
-
-def blocked():
-    """Gesperrte Autoren (Tabelle blocked_authors) – für die gibt es kein neues Bild."""
-    global _BLOCKED
-    if _BLOCKED is None:
-        r = requests.get(f"{mv.sb_url()}/rest/v1/blocked_authors", params={"select": "*"}, headers=mv.sb_headers(), timeout=30)
-        _BLOCKED = {str(v).strip() for row in (r.json() if r.ok else []) for v in row.values() if isinstance(v, str)}
-    return _BLOCKED
+def voll(anfang: str, author: str):
+    """Ganzer Zitattext zu einem gekürzten Videotitel."""
+    r = requests.get(f"{mv.sb_url()}/rest/v1/quotes", headers=mv.sb_headers(), timeout=30,
+                     params={"select": "text", "author": f"eq.{author}", "text": f"like.{anfang}*"})
+    rows = r.json() if r.ok else []
+    return rows[0]["text"] if rows else None
 
 
 def load_done():
@@ -96,10 +93,17 @@ def main():
             # Zitat wurde nach dem Posten in der Datenbank korrigiert oder ersetzt: Bild aus dem Videotitel bauen,
             # damit es zum Video passt (nur wenn der Titel das ganze Zitat enthält)
             m = re.fullmatch(r"„(.+)“ – (.+) #shorts", title.strip())
-            if not m or "…" in m.group(1) or m.group(2).strip() in blocked():
+            if not m:
                 print(f"≠ {day} {vid} übersprungen | {title}")
                 continue
-            quote = {"text": m.group(1), "author": m.group(2), "source": ""}
+            text, author = m.group(1), m.group(2).strip()
+            if text.endswith("…"):  # Titel gekürzt: ganzes Zitat über den Anfang in der Datenbank suchen
+                full = voll(text[:-1].rstrip(" ,;:"), author)
+                if not full:
+                    print(f"≠ {day} {vid} übersprungen (Zitat nicht gefunden) | {title}")
+                    continue
+                text = full
+            quote = {"text": text, "author": author, "source": ""}
         try:
             api.thumbnails().set(videoId=vid, media_body=MediaIoBaseUpload(io.BytesIO(jpeg(day, quote)),
                                                                             mimetype="image/jpeg")).execute()
