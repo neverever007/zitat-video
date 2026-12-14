@@ -58,10 +58,14 @@ def uploads(api):
 
 def voll(anfang: str, author: str):
     """Ganzer Zitattext zu einem gekürzten Videotitel."""
-    r = requests.get(f"{mv.sb_url()}/rest/v1/quotes", headers=mv.sb_headers(), timeout=30,
-                     params={"select": "text", "author": f"eq.{author}", "text": f"like.{anfang}*"})
-    rows = r.json() if r.ok else []
-    return rows[0]["text"] if rows else None
+    kern = " ".join(anfang.split()[2:]) or anfang  # Anfang später leicht umformuliert („Ich bin ein Teil …“)
+    for muster in (f"like.{anfang}*", f"ilike.*{kern}*"):
+        r = requests.get(f"{mv.sb_url()}/rest/v1/quotes", headers=mv.sb_headers(), timeout=30,
+                         params={"select": "text", "author": f"eq.{author}", "text": muster})
+        rows = r.json() if r.ok else []
+        if rows:
+            return rows[0]["text"]
+    return None
 
 
 def load_done():
@@ -98,11 +102,8 @@ def main():
                 continue
             text, author = m.group(1), m.group(2).strip()
             if text.endswith("…"):  # Titel gekürzt: ganzes Zitat über den Anfang in der Datenbank suchen
-                full = voll(text[:-1].rstrip(" ,;:"), author)
-                if not full:
-                    print(f"≠ {day} {vid} übersprungen (Zitat nicht gefunden) | {title}")
-                    continue
-                text = full
+                # nicht mehr in der Datenbank: gekürzter Titeltext mit Auslassungszeichen
+                text = voll(text[:-1].rstrip(" ,;:"), author) or text[:-1].rstrip(" ,;:") + " …"
             quote = {"text": text, "author": author, "source": ""}
         try:
             api.thumbnails().set(videoId=vid, media_body=MediaIoBaseUpload(io.BytesIO(jpeg(day, quote)),
