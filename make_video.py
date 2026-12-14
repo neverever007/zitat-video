@@ -47,6 +47,15 @@ STORE_LINK = "https://play.google.com/store/apps/details?id=zitat.des.tages"
 SITE_LINK = "https://wortdestages.eu"
 BUFFER_API = "https://api.buffer.com"
 SERVICES = ("instagram", "threads", "facebook", "twitter", "youtube", "tiktok")
+# TikTok-Pause (Shadow-Ban): bis zu diesem Zeitpunkt (UTC) wird auf TikTok nichts veröffentlicht.
+# Zum Beenden leeren oder in der Vergangenheit lassen.
+TIKTOK_PAUSE_BIS = "2026-12-17T04:20:00+00:00"
+
+
+def tiktok_paused():
+    if not TIKTOK_PAUSE_BIS:
+        return False
+    return dt.datetime.now(dt.timezone.utc) < dt.datetime.fromisoformat(TIKTOK_PAUSE_BIS)
 # Auf X und Threads immer nur Text, ohne Video
 TEXT_ONLY = ("twitter", "threads")
 POST_HOUR = 8
@@ -1016,6 +1025,9 @@ def run(mode: str, day: dt.date, now: dt.datetime):
     channels, posted = [], {}
     if mode in ("scheduled", "now", "draft"):
         channels = [c for c in buffer_channels() if c["service"] in SERVICES and not c.get("isDisconnected")]
+        if tiktok_paused():
+            channels = [c for c in channels if c["service"] != "tiktok"]
+            log(f"TikTok-Pause bis {TIKTOK_PAUSE_BIS} – heute kein TikTok-Video.")
         log("Buffer-Kanäle:", ", ".join(f"{c['service']} ({c.get('displayName') or c['name']}, Konto {c['_account']})"
                                         for c in channels) or "keine")
         missing = set(SERVICES) - {c["service"] for c in channels}
