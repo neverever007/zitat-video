@@ -1,0 +1,30 @@
+name: Ein Video auf YouTube hochladen
+
+# Lädt genau eine YouTube-Fassung (aus R2: youtube/<Titel>.mp4/.json/.jpg) auf den Kanal „Zitat des Tages“.
+# Nur von Hand – die automatischen YouTube-Uploads sind seit 2026-12-12 abgeschaltet.
+on:
+  workflow_dispatch:
+    inputs:
+      titel:
+        description: "Titel des Videos (wie der Dateiname in youtube/, ohne .mp4)"
+        required: true
+
+jobs:
+  hochladen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests google-api-python-client google-auth
+      - name: Hochladen
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          YOUTUBE_ZDT_CLIENT_ID: ${{ secrets.YOUTUBE_ZDT_CLIENT_ID }}
+          YOUTUBE_ZDT_CLIENT_SECRET: ${{ secrets.YOUTUBE_ZDT_CLIENT_SECRET }}
+          YOUTUBE_ZDT_REFRESH_TOKEN: ${{ secrets.YOUTUBE_ZDT_REFRESH_TOKEN }}
+          TITEL: ${{ github.event.inputs.titel }}
+        run: python youtube_upload.py --nur "$TITEL"

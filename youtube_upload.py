@@ -4,7 +4,8 @@ Quelle: R2 (wortdestages-media, youtube/liste.json + youtube/<Titel>.mp4/.json),
 Bereits hochgeladene Titel stehen in Supabase (Bucket youtube-videos, _youtube_gepostet.json).
 Das Tageskontingent der API reicht für etwa 6 Uploads; der Rest folgt beim nächsten Lauf (täglich 03:30 UTC).
 
-Aufruf: python youtube_upload.py [--eins | --beschreibungen | --ersetzen]
+Aufruf: python youtube_upload.py [--eins | --beschreibungen | --ersetzen | --nur <Titel>]
+  --nur <Titel>     genau dieses eine Video hochladen (braucht keinen Eintrag in liste.json)
   --beschreibungen  Titel, Beschreibung, Tags und Vorschaubild der schon hochgeladenen Videos erneuern
   --ersetzen        Videos, deren Fassung sich geändert hat (andere Dateigröße in R2), neu hochladen und das
                     alte YouTube-Video danach LÖSCHEN (Aufrufe/Kommentare des alten gehen verloren)
@@ -125,8 +126,21 @@ def main():
         log("Noch kein YouTube-Zugang für „Zitat des Tages“ (python youtube_freigabe.py ausführen) – übersprungen.")
         return
     yt = client()
-    titles = json.loads(media("youtube/liste.json"))
     done = load_done()
+    if "--nur" in sys.argv:
+        title = sys.argv[sys.argv.index("--nur") + 1].strip()
+        if title in done:
+            log(f"{title} ist schon auf YouTube: https://youtu.be/{done[title]['id']} – nichts zu tun.")
+            return
+        meta = json.loads(media(f"youtube/{title}.json"))
+        res = upload(yt, title, meta)
+        vid = res["id"]
+        log(f"✓ {title}: https://youtu.be/{vid} ({res.get('status', {}).get('privacyStatus')})")
+        done[title] = {"id": vid, "size": r2_size(title), "zeit": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
+        save_done(done)
+        set_thumbnail(yt, vid, title)
+        return
+    titles = json.loads(media("youtube/liste.json"))
     if "--beschreibungen" in sys.argv:
         sys.exit(1 if update_descriptions(yt, done) else 0)
     todo = [t for t in titles if t not in done]
