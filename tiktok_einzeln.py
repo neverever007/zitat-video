@@ -12,7 +12,18 @@ import requests
 import make_video as mv
 
 
+def status(post_id):
+    for key in mv.buffer_keys():
+        try:
+            print(mv.gql(key, mv.POST_STATUS, {"id": post_id})["post"])
+            return
+        except Exception as e:
+            print("Konto:", e)
+
+
 def main():
+    if os.environ.get("POST_ID"):
+        return status(os.environ["POST_ID"].strip())
     url, text, mode = os.environ["VIDEO_URL"].strip(), os.environ["TEXT"].strip(), os.environ.get("MODE", "now")
     mv.THUMB_MS = int(float(os.environ.get("THUMB_SEK") or 3) * 1000)
     head = requests.head(url, timeout=30, allow_redirects=True)

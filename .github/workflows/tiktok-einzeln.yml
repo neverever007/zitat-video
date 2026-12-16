@@ -6,10 +6,13 @@ on:
     inputs:
       video_url:
         description: "Direkte URL der MP4-Datei"
-        required: true
+        default: ""
       text:
         description: "Beschreibung inkl. Hashtags"
-        required: true
+        default: ""
+      post_id:
+        description: "Nur Status eines Buffer-Posts abfragen (dann wird nichts gepostet)"
+        default: ""
       mode:
         description: "now = sofort posten, draft = nur Entwurf in Buffer"
         default: "now"
@@ -37,4 +40,5 @@ jobs:
           TEXT: ${{ github.event.inputs.text }}
           MODE: ${{ github.event.inputs.mode }}
           THUMB_SEK: ${{ github.event.inputs.thumb_sek }}
+          POST_ID: ${{ github.event.inputs.post_id }}
         run: python tiktok_einzeln.py
