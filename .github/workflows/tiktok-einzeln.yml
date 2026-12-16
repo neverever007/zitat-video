@@ -1,0 +1,40 @@
+name: Einzelvideo auf TikTok
+
+# Nur manuell: postet ein fertiges Video (z. B. Erkunden-Video aus R2) über Buffer auf TikTok.
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: "Direkte URL der MP4-Datei"
+        required: true
+      text:
+        description: "Beschreibung inkl. Hashtags"
+        required: true
+      mode:
+        description: "now = sofort posten, draft = nur Entwurf in Buffer"
+        default: "now"
+      thumb_sek:
+        description: "Sekunde für das Vorschaubild"
+        default: "3"
+
+jobs:
+  posten:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Posten
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          BUFFER_API_KEY_2: ${{ secrets.BUFFER_API_KEY_2 }}
+          VIDEO_URL: ${{ github.event.inputs.video_url }}
+          TEXT: ${{ github.event.inputs.text }}
+          MODE: ${{ github.event.inputs.mode }}
+          THUMB_SEK: ${{ github.event.inputs.thumb_sek }}
+        run: python tiktok_einzeln.py
