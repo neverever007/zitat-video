@@ -27,6 +27,18 @@ BERLIN = ZoneInfo("Europe/Berlin")
 APP = (os.environ.get("APP") or "zitat").strip().lower()
 OTHER = {"zitat": "wort", "wort": "zitat"}[APP]
 PLATFORM = {"twitter": "x"}
+# TikTok-Kanäle, auf denen nicht täglich, sondern die App-Videos laufen – eigene Spalte im Dashboard
+VIDEO_CHANNELS = {"zdt.social"}
+
+
+def owner(cname: str):
+    """Zu welcher App ein Kanal gehört: zitat/zdt… → zitat, wort/wdt… → wort, sonst unbekannt (beide)."""
+    c = (cname or "").lower().lstrip("@")
+    if "zitat" in c or c.startswith("zdt"):
+        return "zitat"
+    if "wort" in c or c.startswith("wdt"):
+        return "wort"
+    return None
 
 POSTS = """query P($org: OrganizationId!, $after: String) {
   posts(input: { organizationId: $org, filter: { status: [sent] } }, first: 50, after: $after) {
@@ -95,12 +107,13 @@ def collect(key, n):
                     continue
                 sent = dt.datetime.fromisoformat(p["sentAt"].replace("Z", "+00:00"))
                 cname = names.get(p["channelId"], "")
-                if OTHER in cname.lower() and APP not in cname.lower():
+                if owner(cname) == OTHER:
                     continue  # Kanal gehört eindeutig zur anderen App
                 ms = p.get("metrics") or []
                 rows.append({
                     "post_id": p["id"],
-                    "platform": PLATFORM.get(p["channelService"], p["channelService"]),
+                    "platform": "tiktok-videos" if p["channelService"] == "tiktok" and cname.lower().lstrip("@") in VIDEO_CHANNELS
+                                else PLATFORM.get(p["channelService"], p["channelService"]),
                     "channel_name": cname,
                     "sent_at": p["sentAt"],
                     "day": sent.astimezone(BERLIN).date().isoformat(),
@@ -176,7 +189,8 @@ def youtube_feed(channel_id):
 
 
 def main():
-    keys = [k for k in (os.environ.get("BUFFER_API_KEY"), os.environ.get("BUFFER_API_KEY_2"), os.environ.get("BUFFER_API_KEY_3")) if k and k.strip()]
+    keys = [k for k in (os.environ.get("BUFFER_API_KEY"), os.environ.get("BUFFER_API_KEY_2"), os.environ.get("BUFFER_API_KEY_3"),
+                              os.environ.get("BUFFER_API_KEY_4")) if k and k.strip()]
     rows = {}
     for n, key in enumerate(keys, start=1):
         try:

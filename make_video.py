@@ -1050,6 +1050,9 @@ def run(mode: str, day: dt.date, now: dt.datetime):
                     if (c["service"] == "tiktok" and c["_key"] == konto3
                         and TIKTOK_KANAL in ((c.get("name") or "").lower(), (c.get("displayName") or "").lower().lstrip("@")))
                     or (c["service"] != "tiktok" and c["_key"] != konto3)]
+        nur = (os.environ.get("NUR") or "").strip().lower()
+        if nur:  # nur diese Plattform (z. B. TikTok nachholen), alle anderen unangetastet
+            channels = [c for c in channels if c["service"] == nur]
         if tiktok_paused():
             channels = [c for c in channels if c["service"] != "tiktok"]
             log(f"TikTok-Pause bis {TIKTOK_PAUSE_BIS} – heute kein TikTok-Video.")

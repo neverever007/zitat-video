@@ -35,6 +35,11 @@ on:
       day:
         description: "Datum (YYYY-MM-DD), leer = heute"
         required: false
+      nur:
+        description: "Nur diese Plattform posten (leer = alle)"
+        type: choice
+        options: ["", tiktok, instagram, facebook, threads, twitter, youtube]
+        default: ""
       force:
         description: "Erneut posten, auch wenn heute schon gepostet wurde"
         type: boolean
@@ -86,6 +91,7 @@ jobs:
           MODE: ${{ github.event.schedule == '45 7 * * *' && 'status' || github.event_name == 'push' && (github.ref_name == 'post-now' && 'now' || github.ref_name == 'status' && 'status' || 'preview') || github.event.inputs.mode || 'now' }}
           DAY: ${{ github.event.inputs.day }}
           FORCE: ${{ github.event.inputs.force == 'true' && '1' || '' }}
+          NUR: ${{ github.event.inputs.nur }}
         run: python make_video.py
 
       - name: Video als Download anhängen
