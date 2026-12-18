@@ -40,6 +40,7 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_API_KEY_2: ${{ secrets.BUFFER_API_KEY_2 }}
+          BUFFER_API_KEY_3: ${{ secrets.BUFFER_API_KEY_3 }}
           TIKTOK_KANAL: ${{ github.event.inputs.kanal }}
           VIDEO_URL: ${{ github.event.inputs.video_url }}
           TEXT: ${{ github.event.inputs.text }}

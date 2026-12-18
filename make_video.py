@@ -11,7 +11,8 @@ Ablauf (läuft jeden Morgen in GitHub Actions):
 
 Umgebungsvariablen (GitHub Secrets):
   SUPABASE_URL, SUPABASE_SERVICE_KEY,
-  BUFFER_API_KEY (Konto 1: Instagram, Threads, Facebook), BUFFER_API_KEY_2 (Konto 2: X, YouTube, TikTok)
+  BUFFER_API_KEY (Konto 1: Instagram, Threads, Facebook), BUFFER_API_KEY_2 (Konto 2: X, YouTube),
+  BUFFER_API_KEY_3 (Konto 3: TikTok @zdt.social.daily – nur von dort wird TikTok gepostet)
 Optional:
   MODE   = scheduled (Standard) | now | draft | render | preview
            render  = nur Video bauen
@@ -50,6 +51,18 @@ SERVICES = ("instagram", "threads", "facebook", "twitter", "youtube", "tiktok")
 # TikTok-Pause (Shadow-Ban): bis zu diesem Zeitpunkt (UTC) wird auf TikTok nichts veröffentlicht.
 # Zum Beenden leeren oder in der Vergangenheit lassen.
 TIKTOK_PAUSE_BIS = "2026-12-17T04:20:00+00:00"
+
+
+# Tägliches Zitat auf TikTok nur auf diesem Kanal (Buffer-Konto 3). Alte bzw. andere TikTok-Kanäle
+# (zitatdestagesde, zdt.social für App-Videos, wdt.social für Wort des Tages) bekommen das Tagesvideo nie.
+TIKTOK_KANAL = "zdt.social.daily"
+
+
+def tiktok_due(day: dt.date) -> dt.datetime:
+    """Gegen Shadowbans: TikTok nicht jeden Tag auf die Minute gleich (wirkt automatisiert),
+    sondern zwischen 7:35 und 9:05 Uhr – je Tag fest, damit Wiederholungsläufe dieselbe Zeit nehmen."""
+    rng = random.Random(f"tiktok-{day.isoformat()}")
+    return dt.datetime(day.year, day.month, day.day, 7, 35, tzinfo=BERLIN) + dt.timedelta(minutes=rng.randint(0, 90))
 
 
 def tiktok_paused():
@@ -755,7 +768,9 @@ HASHTAG_POOL = [
 ]
 
 # Anzahl Hashtags je Plattform (Threads erlaubt nur ein Thema, bei X kosten sie Zeichen)
-HASHTAG_COUNT = {"instagram": 8, "facebook": 3, "threads": 1, "twitter": 2, "youtube": 3, "tiktok": 4}
+HASHTAG_COUNT = {"instagram": 8, "facebook": 3, "threads": 1, "twitter": 2, "youtube": 3, "tiktok": 3}
+# TikTok: wenige, zum Inhalt passende Hashtags (Massen-Tags wie #motivation/#mindset wirken wie Spam)
+TIKTOK_TAGS = ["#zitate", "#weisheit", "#philosophie", "#gedanken", "#literatur", "#lebensweisheit"]
 SERVICE_OFFSET = {"instagram": 0, "facebook": 3, "threads": 6, "twitter": 9, "youtube": 12, "tiktok": 15}
 
 
@@ -799,6 +814,9 @@ def hashtags(quote: dict, day: dt.date, service: str) -> str:
     author_tag = hashtag(quote["author"].strip())
     if author_tag and service != "threads":
         tags.append(author_tag)
+    if service == "tiktok":
+        tags = ["#zitate"] + [author_tag] if author_tag else ["#zitate"]
+        tags += [t for t in rng.sample(TIKTOK_TAGS, len(TIKTOK_TAGS)) if t not in tags]
     tags += [t for t in rng.sample(HASHTAG_POOL, len(HASHTAG_POOL)) if t not in tags]
     tags = tags[:n]
     if service == "youtube":
@@ -867,7 +885,8 @@ def youtube_title(quote: dict) -> str:
 
 def buffer_keys():
     """Ein Schlüssel pro Buffer-Konto (Konto 1: Instagram, Threads, Facebook – Konto 2: X, YouTube, TikTok)."""
-    return [k.strip() for k in (os.environ.get("BUFFER_API_KEY"), os.environ.get("BUFFER_API_KEY_2")) if k and k.strip()]
+    return [k.strip() for k in (os.environ.get("BUFFER_API_KEY"), os.environ.get("BUFFER_API_KEY_2"),
+                                os.environ.get("BUFFER_API_KEY_3")) if k and k.strip()]
 
 
 def gql(key: str, query: str, variables=None):
@@ -1025,6 +1044,12 @@ def run(mode: str, day: dt.date, now: dt.datetime):
     channels, posted = [], {}
     if mode in ("scheduled", "now", "draft"):
         channels = [c for c in buffer_channels() if c["service"] in SERVICES and not c.get("isDisconnected")]
+        konto3 = (os.environ.get("BUFFER_API_KEY_3") or "").strip()
+        # TikTok nur auf dem Tageskanal aus Konto 3, alle anderen Plattformen nur aus Konto 1 und 2
+        channels = [c for c in channels
+                    if (c["service"] == "tiktok" and c["_key"] == konto3
+                        and TIKTOK_KANAL in ((c.get("name") or "").lower(), (c.get("displayName") or "").lower().lstrip("@")))
+                    or (c["service"] != "tiktok" and c["_key"] != konto3)]
         if tiktok_paused():
             channels = [c for c in channels if c["service"] != "tiktok"]
             log(f"TikTok-Pause bis {TIKTOK_PAUSE_BIS} – heute kein TikTok-Video.")
@@ -1079,7 +1104,11 @@ def run(mode: str, day: dt.date, now: dt.datetime):
     results, failed, history = {}, [], []
     for ch in channels:
         try:
-            post = create_post(ch, caption(quote, ch["service"], day), url_tiktok if ch["service"] == "tiktok" else url, mode, due, quote)
+            m, d = mode, due
+            if ch["service"] == "tiktok" and mode in ("now", "scheduled"):
+                d = tiktok_due(day)
+                m = "scheduled" if d > dt.datetime.now(BERLIN) + dt.timedelta(minutes=5) else "now"
+            post = create_post(ch, caption(quote, ch["service"], day), url_tiktok if ch["service"] == "tiktok" else url, m, d, quote)
             results[ch["id"]] = {"service": ch["service"], **post}
             log(f"✓ {ch['service']}: {post.get('status')} {post.get('dueAt') or ''}")
             history.append({"platform": ch["service"], "status": "scheduled", "post_id": post.get("id"),

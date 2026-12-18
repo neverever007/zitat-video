@@ -6,7 +6,7 @@ samt Kennzahlen (Aufrufe, Reichweite, Likes, Kommentare, Shares …) und schreib
 Läuft täglich, weil die Zahlen eines Beitrags noch Tage nach dem Posten wachsen.
 
 Umgebungsvariablen:
-  BUFFER_API_KEY, BUFFER_API_KEY_2              Buffer-Konten
+  BUFFER_API_KEY, BUFFER_API_KEY_2, _3          Buffer-Konten
   SUPABASE_URL, SUPABASE_SERVICE_KEY            (oder SUPABASE_SERVICE_ROLE_KEY)
   APP                                           zitat | wort – Beiträge, deren Kanalname eindeutig zur anderen App gehört, werden übersprungen
   YOUTUBE_CHANNEL_ID                            optional: Kanal, dessen Videos nicht über Buffer laufen – Aufrufe und Likes
@@ -176,7 +176,7 @@ def youtube_feed(channel_id):
 
 
 def main():
-    keys = [k for k in (os.environ.get("BUFFER_API_KEY"), os.environ.get("BUFFER_API_KEY_2")) if k and k.strip()]
+    keys = [k for k in (os.environ.get("BUFFER_API_KEY"), os.environ.get("BUFFER_API_KEY_2"), os.environ.get("BUFFER_API_KEY_3")) if k and k.strip()]
     rows = {}
     for n, key in enumerate(keys, start=1):
         try:
