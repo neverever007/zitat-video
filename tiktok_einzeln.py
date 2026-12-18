@@ -1,6 +1,7 @@
 """Ein einzelnes fertiges Video (z. B. ein Erkunden-Video) über Buffer auf TikTok veröffentlichen.
 
-Umgebung: BUFFER_API_KEY_2 (Konto mit TikTok), VIDEO_URL, TEXT, MODE (now | draft), THUMB_SEK (optional)
+Umgebung: BUFFER_API_KEY / BUFFER_API_KEY_2 (beide Buffer-Konten), VIDEO_URL, TEXT, MODE (now | draft | liste), THUMB_SEK (optional),
+         TIKTOK_KANAL (Benutzername des Ziel-Kanals, Standard zdt.social; leer = alle verbundenen TikTok-Kanäle)
 Unabhängig von der TikTok-Pause des täglichen Videos – nur für bewusst ausgelöste Einzel-Posts.
 """
 import datetime as dt
@@ -24,15 +25,23 @@ def status(post_id):
 def main():
     if os.environ.get("POST_ID"):
         return status(os.environ["POST_ID"].strip())
-    url, text, mode = os.environ["VIDEO_URL"].strip(), os.environ["TEXT"].strip(), os.environ.get("MODE", "now")
+    mode = os.environ.get("MODE", "now")
+    alle = [c for c in mv.buffer_channels() if c["service"] == "tiktok"]
+    if mode == "liste":
+        for c in alle:
+            print(f"Konto {c['_account']}: {c['name']} / {c.get('displayName')} – {'getrennt' if c.get('isDisconnected') else 'verbunden'}")
+        return
+    url, text = os.environ["VIDEO_URL"].strip(), os.environ["TEXT"].strip()
     mv.THUMB_MS = int(float(os.environ.get("THUMB_SEK") or 3) * 1000)
     head = requests.head(url, timeout=30, allow_redirects=True)
     print(f"Video: HTTP {head.status_code}, {int(head.headers.get('content-length', 0)) / 1e6:.0f} MB")
     if not head.ok:
         sys.exit("Video-URL nicht erreichbar")
-    channels = [c for c in mv.buffer_channels() if c["service"] == "tiktok" and not c.get("isDisconnected")]
+    ziel = os.environ.get("TIKTOK_KANAL", "zdt.social").strip().lstrip("@").lower()
+    channels = [c for c in alle if not c.get("isDisconnected")
+                and (not ziel or ziel in ((c.get("name") or "").lower(), (c.get("displayName") or "").lower().lstrip("@")))]
     if not channels:
-        sys.exit("Kein verbundener TikTok-Kanal bei Buffer gefunden")
+        sys.exit(f"Kein verbundener TikTok-Kanal „{ziel or 'beliebig'}“ bei Buffer gefunden")
     for ch in channels:
         post = mv.create_post(ch, text, url, mode, dt.datetime.now(dt.timezone.utc), {})
         print(f"TikTok {ch.get('displayName') or ch['name']}: {post}")

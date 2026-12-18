@@ -14,8 +14,11 @@ on:
         description: "Nur Status eines Buffer-Posts abfragen (dann wird nichts gepostet)"
         default: ""
       mode:
-        description: "now = sofort posten, draft = nur Entwurf in Buffer"
+        description: "now = sofort posten, draft = nur Entwurf in Buffer, liste = nur TikTok-Kanäle anzeigen"
         default: "now"
+      kanal:
+        description: "TikTok-Benutzername (leer = alle verbundenen TikTok-Kanäle)"
+        default: "zdt.social"
       thumb_sek:
         description: "Sekunde für das Vorschaubild"
         default: "3"
@@ -35,7 +38,9 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_API_KEY_2: ${{ secrets.BUFFER_API_KEY_2 }}
+          TIKTOK_KANAL: ${{ github.event.inputs.kanal }}
           VIDEO_URL: ${{ github.event.inputs.video_url }}
           TEXT: ${{ github.event.inputs.text }}
           MODE: ${{ github.event.inputs.mode }}
