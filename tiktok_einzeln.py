@@ -22,6 +22,18 @@ def status(post_id):
             print("Konto:", e)
 
 
+def details(c):
+    """Alle einfachen Felder eines Kanals ausgeben (zur Kontrolle, welches Konto dahintersteckt)."""
+    try:
+        typ = mv.gql(c["_key"], '{ __type(name: "Channel") { fields { name type { kind ofType { kind } } } } }')["__type"]["fields"]
+        felder = [f["name"] for f in typ if "SCALAR" in (f["type"]["kind"], (f["type"].get("ofType") or {}).get("kind"))
+                  or "ENUM" in (f["type"]["kind"], (f["type"].get("ofType") or {}).get("kind"))]
+        q = "query C($id: ChannelId!) { channel(input: { id: $id }) { " + " ".join(felder) + " } }"
+        print("   ", mv.gql(c["_key"], q, {"id": c["id"]})["channel"])
+    except Exception as e:
+        print("    Details nicht abrufbar:", e)
+
+
 def main():
     if os.environ.get("POST_ID"):
         return status(os.environ["POST_ID"].strip())
@@ -30,6 +42,7 @@ def main():
     if mode == "liste":
         for c in alle:
             print(f"Konto {c['_account']}: {c['name']} / {c.get('displayName')} – {'getrennt' if c.get('isDisconnected') else 'verbunden'}")
+            details(c)
         return
     url, text = os.environ["VIDEO_URL"].strip(), os.environ["TEXT"].strip()
     mv.THUMB_MS = int(float(os.environ.get("THUMB_SEK") or 3) * 1000)
