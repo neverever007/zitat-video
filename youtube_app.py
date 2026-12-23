@@ -92,6 +92,34 @@ def trailer_setzen(yt, vid):
     log("  als Kanaltrailer eingestellt")
 
 
+def bild_setzen(yt, vid, name):
+    from googleapiclient.http import MediaFileUpload
+    pfad = laden(f"youtube/{name}.jpg", ".jpg")
+    try:
+        yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(pfad, mimetype="image/jpeg")).execute()
+    finally:
+        os.remove(pfad)
+
+
+def merken(done):
+    put(MARKER, json.dumps(done, ensure_ascii=False, indent=1).encode(), "application/json")
+
+
+def bilder_nachholen(yt, done):
+    """Vorschaubilder nachsetzen, die beim Upload abgelehnt wurden (Kanal war noch nicht per Telefon bestätigt)."""
+    for e, d in done.items():
+        if d.get("bild"):
+            continue
+        try:
+            bild_setzen(yt, d["id"], e.split("|", 1)[1])
+        except Exception as f:
+            log(f"✗ Vorschaubilder gehen noch nicht (youtube.com/verify): {str(f)[-220:]}")
+            return
+        d["bild"] = True
+        merken(done)
+        log(f"✓ Vorschaubild nachgeholt: {d['titel']}")
+
+
 def titel_von(eintrag, meta, alle):
     fmt, titel = eintrag.split("|", 1)
     t = meta["title"]
@@ -119,7 +147,7 @@ def main():
     done = fertig()
     offen = [e for e in offen if e not in done]
     log(f"{len(alle)} Videos in der Liste, {len(done)} schon auf YouTube, {len(offen)} offen.")
-    if not offen:
+    if not offen and all(d.get("bild") for d in done.values()):
         return
     if TRAILER not in done:  # ohne Trailer geht nichts anderes online
         offen = [TRAILER] + [e for e in offen if e != TRAILER]
@@ -128,6 +156,7 @@ def main():
     from googleapiclient.http import MediaFileUpload
     from youtube_upload import snippet
     yt, uploads = client()
+    bilder_nachholen(yt, done)
     # Zusätzliche Sicherung: was schon mit gleichem Titel auf dem Kanal ist, nicht noch einmal hochladen
     vorhanden, seite = {}, None
     while True:
@@ -165,10 +194,11 @@ def main():
                 vid = res["id"]
                 log(f"✓ {titel}: https://youtu.be/{vid} ({res['status'].get('privacyStatus')})")
             done[e] = {"id": vid, "titel": titel, "zeit": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
-            put(MARKER, json.dumps(done, ensure_ascii=False, indent=1).encode(), "application/json")
+            merken(done)
             try:
-                pfade.append(laden(f"youtube/{name}.jpg", ".jpg"))
-                yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(pfade[-1], mimetype="image/jpeg")).execute()
+                bild_setzen(yt, vid, name)
+                done[e]["bild"] = True
+                merken(done)
                 log("  Vorschaubild gesetzt")
             except Exception as f:  # Kanal evtl. noch nicht per Telefon bestätigt
                 log(f"  ✗ Vorschaubild: {str(f)[:200]}")
