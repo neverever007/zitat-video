@@ -28,6 +28,7 @@ from youtube_ablage import BUCKET, MEDIA, put, sb_headers, sb_url
 
 KANAL = "UCLG5ESCrAukZZx99YHLMfew"  # @zitatdestages-app
 MARKER = "_youtube_app_gepostet.json"
+TRAILER = "quer|Zitat des Tages – so funktioniert die App"  # Kanaltrailer: immer das erste Video des Kanals
 LIMIT = (b"quotaexceeded", b"uploadlimitexceeded", b"ratelimitexceeded", b"dailylimitexceeded")
 
 
@@ -82,6 +83,15 @@ def client():
     return yt, ch["contentDetails"]["relatedPlaylists"]["uploads"]
 
 
+def trailer_setzen(yt, vid):
+    """Das Video oben auf der Kanalseite als Trailer einstellen; die übrigen Kanalangaben bleiben, wie sie sind."""
+    b = yt.channels().list(part="brandingSettings", id=KANAL).execute()["items"][0]["brandingSettings"]
+    if b.setdefault("channel", {}).get("unsubscribedTrailer") != vid:
+        b["channel"]["unsubscribedTrailer"] = vid
+        yt.channels().update(part="brandingSettings", body={"id": KANAL, "brandingSettings": {"channel": b["channel"]}}).execute()
+    log("  als Kanaltrailer eingestellt")
+
+
 def titel_von(eintrag, meta, alle):
     fmt, titel = eintrag.split("|", 1)
     t = meta["title"]
@@ -111,6 +121,8 @@ def main():
     log(f"{len(alle)} Videos in der Liste, {len(done)} schon auf YouTube, {len(offen)} offen.")
     if not offen:
         return
+    if TRAILER not in done:  # ohne Trailer geht nichts anderes online
+        offen = [TRAILER] + [e for e in offen if e != TRAILER]
 
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
@@ -160,6 +172,11 @@ def main():
                 log("  Vorschaubild gesetzt")
             except Exception as f:  # Kanal evtl. noch nicht per Telefon bestätigt
                 log(f"  ✗ Vorschaubild: {str(f)[:200]}")
+            if e == TRAILER:
+                try:
+                    trailer_setzen(yt, vid)
+                except Exception as f:
+                    log(f"  ✗ Kanaltrailer (bitte im Studio einstellen): {str(f)[:200]}")
         except HttpError as f:
             if any(k in (f.content or b"").lower() for k in LIMIT):
                 log(f"Tageslimit erreicht – „{name}“ und der Rest folgen beim nächsten Lauf.")
@@ -172,6 +189,9 @@ def main():
         finally:
             for p in pfade:
                 os.remove(p)
+        if e == TRAILER and TRAILER not in done:
+            log("Der Kanaltrailer muss zuerst online sein – Rest folgt beim nächsten Lauf.")
+            break
     sys.exit(1 if fehler else 0)
 
 
