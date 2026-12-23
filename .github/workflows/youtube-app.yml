@@ -1,0 +1,38 @@
+name: App-Videos auf YouTube (@zitatdestages-app)
+
+# Lädt die Videos aus app_kanal.json auf den Kanal der App hoch (Videos und Shorts).
+# Der bisherige Kanal bekommt nur noch das tägliche Zitat (daily-video.yml).
+# Täglich, falls wegen des Tageslimits von YouTube noch etwas offen ist; ist alles oben, passiert nichts.
+on:
+  workflow_dispatch:
+    inputs:
+      nur:
+        description: "Nur dieses Video: quer|<Titel> oder hoch|<Titel> (leer = alles Offene aus app_kanal.json)"
+        default: ""
+  schedule:
+    - cron: "15 10 * * *"
+
+concurrency:
+  group: youtube-app
+  cancel-in-progress: false
+
+jobs:
+  hochladen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests google-api-python-client google-auth
+      - name: Hochladen
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          YOUTUBE_APP_CLIENT_ID: ${{ secrets.YOUTUBE_APP_CLIENT_ID }}
+          YOUTUBE_APP_CLIENT_SECRET: ${{ secrets.YOUTUBE_APP_CLIENT_SECRET }}
+          YOUTUBE_APP_REFRESH_TOKEN: ${{ secrets.YOUTUBE_APP_REFRESH_TOKEN }}
+          NUR: ${{ github.event.inputs.nur }}
+        run: |
+          if [ -n "$NUR" ]; then python youtube_app.py --nur "$NUR"; else python youtube_app.py; fi

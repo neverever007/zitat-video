@@ -188,6 +188,48 @@ def youtube_feed(channel_id):
     return rows
 
 
+def youtube_app_kanal():
+    """Alle Videos des App-Kanals @zitatdestages-app über die YouTube-API (eigene Spalte, nicht täglich)."""
+    env = lambda n: (os.environ.get(f"YOUTUBE_APP_{n}") or "").strip()
+    if not env("REFRESH_TOKEN"):
+        return []
+    r = requests.post("https://oauth2.googleapis.com/token", timeout=30, data={
+        "client_id": env("CLIENT_ID"), "client_secret": env("CLIENT_SECRET"),
+        "refresh_token": env("REFRESH_TOKEN"), "grant_type": "refresh_token"})
+    r.raise_for_status()
+    h = {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+    def yt(pfad, **p):
+        a = requests.get(f"https://www.googleapis.com/youtube/v3/{pfad}", params=p, headers=h, timeout=30)
+        a.raise_for_status()
+        return a.json()
+
+    liste = yt("channels", part="contentDetails", mine="true")["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    ids, seite = [], None
+    while True:
+        a = yt("playlistItems", part="contentDetails", playlistId=liste, maxResults=50, **({"pageToken": seite} if seite else {}))
+        ids += [i["contentDetails"]["videoId"] for i in a["items"]]
+        seite = a.get("nextPageToken")
+        if not seite:
+            break
+    rows, zahl = [], lambda s, k: int(s[k]) if k in s else None
+    for i in range(0, len(ids), 50):
+        for v in yt("videos", part="snippet,statistics", id=",".join(ids[i:i + 50]))["items"]:
+            s, sent = v["statistics"], dt.datetime.fromisoformat(v["snippet"]["publishedAt"].replace("Z", "+00:00"))
+            views, likes, comments = zahl(s, "viewCount"), zahl(s, "likeCount"), zahl(s, "commentCount")
+            rows.append({
+                "post_id": f"yt:{v['id']}", "platform": "youtube-videos", "channel_name": "zitatdestages-app",
+                "sent_at": sent.isoformat(), "day": sent.astimezone(BERLIN).date().isoformat(),
+                "link": f"https://www.youtube.com/watch?v={v['id']}", "text_snippet": v["snippet"]["title"][:160],
+                "views": views, "reach": None, "impressions": None, "likes": likes, "comments": comments, "shares": None,
+                "saves": None, "clicks": None, "follows": None, "watch_time_min": None, "avg_watch_sec": None, "eng_rate": None,
+                "metrics": [{"type": "views", "value": views}, {"type": "likes", "value": likes}, {"type": "comments", "value": comments}],
+                "metrics_updated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+            })
+    log(f"YouTube App-Kanal: {len(rows)} Videos, {sum(r['views'] or 0 for r in rows)} Aufrufe")
+    return rows
+
+
 def main():
     keys = [k for k in (os.environ.get("BUFFER_API_KEY"), os.environ.get("BUFFER_API_KEY_2"), os.environ.get("BUFFER_API_KEY_3"),
                               os.environ.get("BUFFER_API_KEY_4")) if k and k.strip()]
@@ -213,6 +255,10 @@ def main():
                     rows[r["post_id"]] = r
         except Exception as e:
             log(f"YouTube-Feed fehlgeschlagen: {e}")
+    try:
+        rows.update({r["post_id"]: r for r in youtube_app_kanal()})
+    except Exception as e:
+        log(f"YouTube App-Kanal fehlgeschlagen: {e}")
     if not rows:
         log("Keine Beiträge gefunden.")
         return
