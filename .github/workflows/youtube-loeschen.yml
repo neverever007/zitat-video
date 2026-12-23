@@ -22,6 +22,6 @@ jobs:
       - run: python youtube_loeschen.py
         env:
           LOESCHEN: ${{ github.event.inputs.loeschen }}
-          YOUTUBE_ZDT_CLIENT_ID: ${{ secrets.YOUTUBE_ZDT_CLIENT_ID }}
-          YOUTUBE_ZDT_CLIENT_SECRET: ${{ secrets.YOUTUBE_ZDT_CLIENT_SECRET }}
-          YOUTUBE_ZDT_REFRESH_TOKEN: ${{ secrets.YOUTUBE_ZDT_REFRESH_TOKEN }}
+          YOUTUBE_APP_CLIENT_ID: ${{ secrets.YOUTUBE_APP_CLIENT_ID }}
+          YOUTUBE_APP_CLIENT_SECRET: ${{ secrets.YOUTUBE_APP_CLIENT_SECRET }}
+          YOUTUBE_APP_REFRESH_TOKEN: ${{ secrets.YOUTUBE_APP_REFRESH_TOKEN }}

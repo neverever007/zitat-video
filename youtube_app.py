@@ -3,10 +3,11 @@
 Aufteilung seit 24.12.2026: @zitatdestages-app bekommt alle Videos und Shorts der App, der bisherige Kanal
 (@ZitatdesTagesDE, YOUTUBE_ZDT_*) nur noch die täglichen Zitate (make_video.py / youtube_tag.py).
 
-Warteschlange: app_kanal.json im Repo, Einträge „quer|<Titel>“ oder „hoch|<Titel>“ in der Reihenfolge des Uploads.
+Warteschlange: app_kanal.json im Repo, Einträge „quer|<Titel>“ oder „short|<Titel> – Teil 1“ in der Reihenfolge des Uploads.
+Hochkantvideos über 3 Minuten macht YouTube nicht zu Shorts, deshalb gehen sie in Teilen hoch (medien/shorts/).
 Nur was dort steht, wird hochgeladen. Quellen in R2:
-  quer: youtube/quer/<Titel>.mp4, sonst youtube/<Titel>.mp4      hoch: videos/<Titel>.mp4 (wie auf der Webseite)
-  Texte und Vorschaubild: youtube/<Titel>.json und .jpg
+  quer: youtube/quer/<Titel>.mp4, sonst youtube/<Titel>.mp4
+  Texte und Vorschaubild: youtube/<Titel>.json und .jpg      Shorts komplett: youtube/shorts/<Titel>.mp4/.json/.jpg
 Schon Hochgeladenes steht in Supabase (Bucket youtube-videos, _youtube_app_gepostet.json) – nie doppelt.
 Ist das Tageslimit erreicht, geht es beim nächsten Lauf weiter (täglich, siehe youtube-app.yml).
 
@@ -46,9 +47,14 @@ def da(key):
 
 def quelle(eintrag):
     fmt, titel = eintrag.split("|", 1)
-    if fmt == "hoch":
-        return f"videos/{titel}.mp4"
+    if fmt == "short":
+        return f"youtube/shorts/{titel}.mp4"
     return next((k for k in (f"youtube/quer/{titel}.mp4", f"youtube/{titel}.mp4") if da(k)), f"youtube/{titel}.mp4")
+
+
+def beilage(eintrag, endung):  # Texte (.json) und Vorschaubild (.jpg)
+    fmt, titel = eintrag.split("|", 1)
+    return f"youtube/{'shorts/' if fmt == 'short' else ''}{titel}{endung}"
 
 
 def laden(key, endung):
@@ -92,9 +98,9 @@ def trailer_setzen(yt, vid):
     log("  als Kanaltrailer eingestellt")
 
 
-def bild_setzen(yt, vid, name):
+def bild_setzen(yt, vid, eintrag):
     from googleapiclient.http import MediaFileUpload
-    pfad = laden(f"youtube/{name}.jpg", ".jpg")
+    pfad = laden(beilage(eintrag, ".jpg"), ".jpg")
     try:
         yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(pfad, mimetype="image/jpeg")).execute()
     finally:
@@ -111,7 +117,7 @@ def bilder_nachholen(yt, done):
         if d.get("bild"):
             continue
         try:
-            bild_setzen(yt, d["id"], e.split("|", 1)[1])
+            bild_setzen(yt, d["id"], e)
         except Exception as f:
             log(f"✗ Vorschaubilder gehen noch nicht (youtube.com/verify): {str(f)[-220:]}")
             return
@@ -120,25 +126,16 @@ def bilder_nachholen(yt, done):
         log(f"✓ Vorschaubild nachgeholt: {d['titel']}")
 
 
-def titel_von(eintrag, meta, alle):
-    fmt, titel = eintrag.split("|", 1)
-    t = meta["title"]
-    if fmt == "hoch" and f"quer|{titel}" in alle:  # gleiches Video gibt es auch quer
-        zusatz = " (Hochkant)"
-        t = t[:100 - len(zusatz)].rstrip() + zusatz
-    return t[:100]
-
-
 def main():
     alle = json.loads(Path(__file__).with_name("app_kanal.json").read_text(encoding="utf-8"))
     if "--nur" in sys.argv:
         offen = [sys.argv[sys.argv.index("--nur") + 1].strip()]
-        if offen[0].split("|")[0] not in ("quer", "hoch"):
-            sys.exit("--nur braucht „quer|<Titel>“ oder „hoch|<Titel>“.")
+        if offen[0].split("|")[0] not in ("quer", "short"):
+            sys.exit("--nur braucht „quer|<Titel>“ oder „short|<Titel>“.")
     else:
         offen = list(alle)
     if "--pruefen" in sys.argv:
-        fehlt = [k for e in offen for k in (quelle(e), *(f"youtube/{e.split('|', 1)[1]}.{x}" for x in ("json", "jpg"))) if not da(k)]
+        fehlt = [k for e in offen for k in (quelle(e), beilage(e, ".json"), beilage(e, ".jpg")) if not da(k)]
         log(f"{len(offen)} Videos in der Liste, fehlende Dateien: {fehlt or 'keine'}")
         sys.exit(1 if fehlt else 0)
     if not (os.environ.get("YOUTUBE_APP_REFRESH_TOKEN") or "").strip():
@@ -176,10 +173,10 @@ def main():
         name = e.split("|", 1)[1]
         pfade = []
         try:
-            meta = requests.get(adresse(f"youtube/{name}.json"), timeout=60)
+            meta = requests.get(adresse(beilage(e, ".json")), timeout=60)
             meta.raise_for_status()
             meta = json.loads(meta.content)
-            titel = titel_von(e, meta, alle)
+            titel = meta["title"][:100]
             vid = vorhanden.get(titel.strip())
             if not vid:
                 pfade.append(laden(quelle(e), ".mp4"))
@@ -196,7 +193,7 @@ def main():
             done[e] = {"id": vid, "titel": titel, "zeit": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
             merken(done)
             try:
-                bild_setzen(yt, vid, name)
+                bild_setzen(yt, vid, e)
                 done[e]["bild"] = True
                 merken(done)
                 log("  Vorschaubild gesetzt")

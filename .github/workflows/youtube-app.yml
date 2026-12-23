@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       nur:
-        description: "Nur dieses Video: quer|<Titel> oder hoch|<Titel> (leer = alles Offene aus app_kanal.json)"
+        description: "Nur dieses Video: quer|<Titel> oder short|<Titel> – Teil 1 (leer = alles Offene aus app_kanal.json)"
         default: ""
   schedule:
     - cron: "15 10 * * *"
