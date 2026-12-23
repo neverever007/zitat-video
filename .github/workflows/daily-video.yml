@@ -88,6 +88,9 @@ jobs:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_API_KEY_2: ${{ secrets.BUFFER_API_KEY_2 }}
           BUFFER_API_KEY_3: ${{ secrets.BUFFER_API_KEY_3 }}
+          YOUTUBE_ZDT_CLIENT_ID: ${{ secrets.YOUTUBE_ZDT_CLIENT_ID }}
+          YOUTUBE_ZDT_CLIENT_SECRET: ${{ secrets.YOUTUBE_ZDT_CLIENT_SECRET }}
+          YOUTUBE_ZDT_REFRESH_TOKEN: ${{ secrets.YOUTUBE_ZDT_REFRESH_TOKEN }}
           MODE: ${{ github.event.schedule == '45 7 * * *' && 'status' || github.event_name == 'push' && (github.ref_name == 'post-now' && 'now' || github.ref_name == 'status' && 'status' || 'preview') || github.event.inputs.mode || 'now' }}
           DAY: ${{ github.event.inputs.day }}
           FORCE: ${{ github.event.inputs.force == 'true' && '1' || '' }}

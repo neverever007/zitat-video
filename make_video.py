@@ -11,8 +11,9 @@ Ablauf (läuft jeden Morgen in GitHub Actions):
 
 Umgebungsvariablen (GitHub Secrets):
   SUPABASE_URL, SUPABASE_SERVICE_KEY,
-  BUFFER_API_KEY (Konto 1: Instagram, Threads, Facebook), BUFFER_API_KEY_2 (Konto 2: X, YouTube),
-  BUFFER_API_KEY_3 (Konto 3: TikTok @zdt.social.daily – nur von dort wird TikTok gepostet)
+  BUFFER_API_KEY (Konto 1: Instagram, Threads, Facebook), BUFFER_API_KEY_2 (Konto 2: X),
+  BUFFER_API_KEY_3 (Konto 3: TikTok @zdt.social.daily – nur von dort wird TikTok gepostet),
+  YOUTUBE_ZDT_CLIENT_ID, YOUTUBE_ZDT_CLIENT_SECRET, YOUTUBE_ZDT_REFRESH_TOKEN (YouTube direkt, siehe youtube_tag.py)
 Optional:
   MODE   = scheduled (Standard) | now | draft | render | preview
            render  = nur Video bauen
@@ -39,6 +40,8 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import requests
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+import youtube_tag
 
 BERLIN = ZoneInfo("Europe/Berlin")
 ROOT = Path(__file__).resolve().parent
@@ -1019,6 +1022,16 @@ def report_status(day: dt.date):
     rows = []
     for channel_id, info in posts.items():
         service = info.get("service") or "?"
+        if channel_id == youtube_tag.ID:
+            try:
+                status, url, err = youtube_tag.status(info["id"])
+                log(f"{service}: {status} {url or ''}" + (f" – Fehler: {err}" if err else ""))
+                rows.append({"platform": service, "status": status, "link": url, "message": err, "post_id": info["id"]})
+            except Exception as e:
+                log(f"{service}: Status nicht abrufbar ({e})")
+            continue
+        if service == "youtube" and youtube_tag.ID in posts:
+            continue  # abgelehnter Buffer-Beitrag, inzwischen direkt hochgeladen
         key = keys.get(channel_id)
         if not key:
             log(f"{service}: Kanal nicht mehr gefunden")
@@ -1050,6 +1063,8 @@ def run(mode: str, day: dt.date, now: dt.datetime):
                     if (c["service"] == "tiktok" and c["_key"] == konto3
                         and TIKTOK_KANAL in ((c.get("name") or "").lower(), (c.get("displayName") or "").lower().lstrip("@")))
                     or (c["service"] != "tiktok" and c["_key"] != konto3)]
+        if mode == "now" and youtube_tag.verfuegbar():  # YouTube ohne Buffer (dort nur 1 Beitrag je 24 Stunden)
+            channels = [c for c in channels if c["service"] != "youtube"] + [youtube_tag.kanal()]
         nur = (os.environ.get("NUR") or "").strip().lower()
         if nur:  # nur diese Plattform (z. B. TikTok nachholen), alle anderen unangetastet
             channels = [c for c in channels if c["service"] == nur]
@@ -1107,6 +1122,12 @@ def run(mode: str, day: dt.date, now: dt.datetime):
     results, failed, history = {}, [], []
     for ch in channels:
         try:
+            if ch["id"] == youtube_tag.ID:
+                post = youtube_tag.hochladen(video, youtube_title(quote), caption(quote, "youtube", day))
+                results[ch["id"]] = {"service": "youtube", **post}
+                log(f"✓ youtube: direkt hochgeladen {post['link']}")
+                history.append({"platform": "youtube", "status": "sent", "post_id": post["id"], "link": post["link"]})
+                continue
             m, d = mode, due
             if ch["service"] == "tiktok" and mode in ("now", "scheduled"):
                 d = tiktok_due(day)
