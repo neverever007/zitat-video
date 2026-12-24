@@ -1,0 +1,29 @@
+Länge 83.2 Szenen 28 kürzeste/längste 1.4 7.18
+bauen 30 s
+{'musik_unter_stimme': np.float64(22.4), 'musik_in_pausen': np.float64(-22.8), 'geraeusche': np.float64(-27.0)}
+Länge 83.2 Szenen 28 kürzeste/längste 1.4 7.18
+bogen 18 s
+Länge 83.2 Szenen 28 kürzeste/längste 1.4 7.18
+film 668 s
+Länge 83.2 Szenen 28 kürzeste/längste 1.4 7.18
+fertig 237 s
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 83.2,
+ "szenen": 28,
+ "lautheit": -17.2,
+ "spitze": -1.4,
+ "video": [
+  40318264,
+  1798089917924600423
+ ],
+ "musik_unter_stimme": 22.4,
+ "musik_in_pausen": -22.8,
+ "geraeusche": -27.0
+}
+Die letzte Nacht der Welt – der Mann, der zum Vesuv fuhr: 40 MB, geplant für 2026-12-24 17:00:00+00:00
+✓ tiktok: {'buffer': '6b2cacd6b187c1e57c9d548b', 'zeit': '2026-12-24T17:00:00.000Z'}
+… youtube: Tageslimit erreicht, wird beim nächsten Lauf nachgeholt
+Webseite übersprungen: Zugang CLOUDFLARE_API_TOKEN fehlt
