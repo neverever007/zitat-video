@@ -1,12 +1,12 @@
 Länge 79.9 Szenen 25 kürzeste/längste 1.76 6.7
-bauen 19 s
+bauen 23 s
 {'musik_unter_stimme': np.float64(22.0), 'musik_in_pausen': np.float64(-19.2), 'geraeusche': np.float64(-26.0)}
 Länge 79.9 Szenen 25 kürzeste/längste 1.76 6.7
-bogen 13 s
+bogen 17 s
 Länge 79.9 Szenen 25 kürzeste/längste 1.76 6.7
-film 511 s
+film 630 s
 Länge 79.9 Szenen 25 kürzeste/längste 1.76 6.7
-fertig 171 s
+fertig 216 s
 {
  "bestanden": true,
  "fehler": [],
@@ -16,10 +16,14 @@ fertig 171 s
  "lautheit": -16.8,
  "spitze": -1.2,
  "video": [
-  37754521,
-  1798086938828419347
+  37796926,
+  1798088153816622843
  ],
  "musik_unter_stimme": 22.0,
  "musik_in_pausen": -19.2,
  "geraeusche": -26.0
 }
+Die Leichensynode – der Papst, der einen Toten verurteilte: 38 MB, geplant für 2026-12-24 11:00:00+00:00
+✓ tiktok: {'buffer': '6b2ca5f119ced2050a91ea72', 'zeit': '2026-12-24T11:00:00.000Z'}
+✗ youtube: <HttpError 400 when requesting None returned "The user has exceeded the number of videos they may upload.". Details: "[{'message': 'The user has exceeded the number of videos they may upload.', 'domain': 'youtube.video', 'reason': 'uploadLimitExceeded'}]">
+Webseite übersprungen: Zugang CLOUDFLARE_API_TOKEN fehlt
