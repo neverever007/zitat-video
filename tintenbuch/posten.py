@@ -1,5 +1,5 @@
 """Ein geprüftes Tintenbuch-Video veröffentlichen (läuft nur in GitHub Actions, tintenbuch.yml).
-TikTok @zitatdestages.animation über Buffer, YouTube-Short auf @zitatdestages-app, Webseite (R2) nur wenn CLOUDFLARE_API_TOKEN hinterlegt ist.
+TikTok @zitatdestages.animation über Buffer, YouTube-Short auf @zitatdestages-app, Webseite und App über webseite.json (der media-worker holt die Videos selbst ab).
 Der Nutzer hat am 24.12.2026 das automatische Hochladen dieser Reihe ohne Einzelfreigabe gewünscht.
 app_kanal.json und deren Merkliste bleiben unberührt. Merker je Video im Bucket tintenbuch: Jeder Kanal wird VOR dem Posten vermerkt, damit nie doppelt gepostet wird."""
 import datetime as dt, json, os, re, subprocess, sys, unicodedata
@@ -8,15 +8,19 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import make_video as mv
 O = Path(sys.argv[1]).resolve(); ZEIT = sys.argv[2] if len(sys.argv) > 2 else ""; V = O / "fertig.mp4"; BUCKET, KANAL = "tintenbuch", "zitatdestages.animation"
-M = json.load(open(O / "video.json", encoding="utf8")); P = json.load(open(O / "pruefung.json", encoding="utf8")); T = M["titel"]
-if not P["bestanden"]: sys.exit("Endkontrolle nicht bestanden")
-if P["video"] != [V.stat().st_size, V.stat().st_mtime_ns]: sys.exit("Video nach der Endkontrolle geändert")
+NUR_NACHHOLEN = O.name == "nachholen"   # python posten.py tintenbuch/nachholen: kein neues Video, nur Liegengebliebenes (YouTube, Webseite, App)
+if NUR_NACHHOLEN: O.mkdir(exist_ok=True); M = P = T = None
+else: M = json.load(open(O / "video.json", encoding="utf8")); P = json.load(open(O / "pruefung.json", encoding="utf8")); T = M["titel"]
+if NUR_NACHHOLEN: pass
+elif not P["bestanden"]: sys.exit("Endkontrolle nicht bestanden")
+if not NUR_NACHHOLEN and P["video"] != [V.stat().st_size, V.stat().st_mtime_ns]: sys.exit("Video nach der Endkontrolle geändert")
 due = dt.datetime.fromisoformat(ZEIT).astimezone(dt.timezone.utc) if ZEIT else None
 if due and due < dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=10): due = None
-SB = f"{mv.sb_url()}/storage/v1"; mb = V.stat().st_size / 1e6
+SB = f"{mv.sb_url()}/storage/v1"; mb = 0 if NUR_NACHHOLEN else V.stat().st_size / 1e6
 if mb > 50: sys.exit(f"Video zu groß für den Zwischenspeicher: {mb:.0f} MB")
-if not requests.get(f"{SB}/bucket/{BUCKET}", headers=mv.sb_headers(), timeout=30).ok:
-    mv.check(requests.post(f"{SB}/bucket", headers=mv.sb_headers(), json={"id": BUCKET, "name": BUCKET, "public": True, "file_size_limit": 52428800, "allowed_mime_types": ["video/mp4", "application/json"]}, timeout=30), "Bucket anlegen")
+EIMER = {"id": BUCKET, "name": BUCKET, "public": True, "file_size_limit": 52428800, "allowed_mime_types": ["video/mp4", "application/json", "image/jpeg"]}; b = requests.get(f"{SB}/bucket/{BUCKET}", headers=mv.sb_headers(), timeout=30)
+if not b.ok: mv.check(requests.post(f"{SB}/bucket", headers=mv.sb_headers(), json=EIMER, timeout=30), "Bucket anlegen")
+elif "image/jpeg" not in (b.json().get("allowed_mime_types") or []): mv.check(requests.put(f"{SB}/bucket/{BUCKET}", headers=mv.sb_headers(), json=EIMER, timeout=30), "Bucket anpassen")
 def lege(name, daten, typ): mv.check(requests.post(f"{SB}/object/{BUCKET}/{name}", headers=mv.sb_headers({"Content-Type": typ, "x-upsert": "true", "Cache-Control": "max-age=300"}), data=daten, timeout=300), f"Hochladen von {name}")
 r = requests.get(f"{SB}/object/{BUCKET}/{O.name}.json", headers=mv.sb_headers(), timeout=30)
 if not r.ok and r.status_code not in (400, 404): sys.exit(f"Merker nicht lesbar ({r.status_code}), Abbruch, damit nichts doppelt gepostet wird")
@@ -63,15 +67,30 @@ def nachholen():
             m(f"Fehler, vor einem neuen Versuch prüfen: {str(x)[:200]}"); fehler.append(f"nachholen {n}"); print(f"✗ nachholen {n}: {str(x)[:300]}")
         finally: z.unlink(missing_ok=True)
 def webseite():
-    if due and due > dt.datetime.now(dt.timezone.utc): print("Hinweis: Webseite zeigt das Video sofort, nicht erst zur geplanten Zeit")
-    q = O / "quellen.json"; json.dump({"titel": "Quellen", "eintraege": [], "infos": [{"symbol": "📜", "titel": "Belege", "text": "; ".join(M["quellen"])}, {"symbol": "🖼️", "titel": "Bilder", "text": "Mit KI erstellt (programmierte Animation, Claude)"}, {"symbol": "🎵", "titel": "Musik", "text": "Mit KI erstellt (Klangsynthese, Claude)"}, {"symbol": "🎙️", "titel": "Stimme", "text": "KI-Sprachausgabe (ElevenLabs)"}], "autoren": M["autoren"]}, open(q, "w", encoding="utf8"), ensure_ascii=False)
-    import imageio_ffmpeg; b = O / "bild.jpg"; subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-v", "error", "-ss", str(M["bild_sekunde"]), "-i", str(V), "-frames:v", "1", "-q:v", "3", str(b)], check=True)
-    for d, k, t in ((q, f"quellen/{T}.json", "application/json; charset=utf-8"), (b, f"vorschau/{T}.jpg", "image/jpeg"), (V, f"videos/animation/{T}.mp4", "video/mp4")): subprocess.run(["npx", "--yes", "wrangler@4", "r2", "object", "put", f"wortdestages-media/{k}", "--file", str(d), "--content-type", t, "--cache-control", "public, max-age=86400", "--remote"], check=True, capture_output=True)
-    return "online"
+    """Webseite und App: Vorschaubild und Quellen ablegen und das Video in webseite.json eintragen. Der Cloudflare-Dienst media-worker holt es sich von dort (alle 10 Minuten, frühestens zur Zeit "ab")."""
+    import imageio_ffmpeg
+    a = requests.get(f"{SB}/object/{BUCKET}/webseite.json", headers=mv.sb_headers(), timeout=30)
+    if not a.ok and a.status_code not in (400, 404): raise RuntimeError(f"webseite.json nicht lesbar ({a.status_code})")
+    liste = a.json() if a.ok else []; drin = {x["ordner"] for x in liste}
+    for n in [v["ordner"] for v in json.load(open(O.parent / "verlauf.json", encoding="utf8"))]:
+        if n in drin or not (O.parent / n / "video.json").exists(): continue
+        d = done if n == O.name else (lambda q: q.json() if q.ok else {})(requests.get(f"{SB}/object/{BUCKET}/{n}.json", headers=mv.sb_headers(), timeout=30))
+        if not isinstance(d.get("tiktok"), dict): continue   # nur, was auch auf TikTok ist
+        q = requests.get(f"{SB}/object/{BUCKET}/{n}.mp4", headers=mv.sb_headers(), timeout=300)
+        if not q.ok: print(f"… {n}: Video nicht mehr im Zwischenspeicher"); continue
+        m = json.load(open(O.parent / n / "video.json", encoding="utf8")); z, b = O / "webseite.mp4", O / "bild.jpg"; z.write_bytes(q.content)
+        try: subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-v", "error", "-ss", str(m["bild_sekunde"]), "-i", str(z), "-frames:v", "1", "-q:v", "3", str(b)], check=True); lege(f"{n}.jpg", b.read_bytes(), "image/jpeg")
+        finally: z.unlink(missing_ok=True); b.unlink(missing_ok=True)
+        i = {"titel": "Quellen", "eintraege": [], "infos": [{"symbol": "📜", "titel": "Belege", "text": "; ".join(m["quellen"])}, {"symbol": "🖼️", "titel": "Bilder", "text": "Mit KI erstellt (programmierte Animation, Claude)"}, {"symbol": "🎵", "titel": "Musik", "text": "Mit KI erstellt (Klangsynthese, Claude)"}, {"symbol": "🎙️", "titel": "Stimme", "text": "KI-Sprachausgabe (ElevenLabs)"}], "autoren": m["autoren"]}
+        lege(f"{n}-quellen.json", json.dumps(i, ensure_ascii=False).encode(), "application/json")
+        liste.append({"ordner": n, "titel": m["titel"], "ab": d["tiktok"].get("zeit") or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}); lege("webseite.json", json.dumps(liste, ensure_ascii=False).encode(), "application/json"); print(f"✓ Webseite und App: {n} bereitgelegt")
+def webseite_sicher():
+    try: webseite()
+    except Exception as x: fehler.append("webseite"); print(f"✗ webseite: {str(x)[:300]}")
+if NUR_NACHHOLEN: nachholen(); webseite_sicher(); sys.exit(1 if fehler else 0)
 print(f"{T}: {mb:.0f} MB, " + (f"geplant für {due}" if due else "sofort")); versuche("tiktok", tiktok); versuche("youtube", youtube)
 if not wartet(done.get("youtube")): nachholen()
-if os.environ.get("CLOUDFLARE_API_TOKEN", "").strip(): versuche("webseite", webseite)
-else: print("Webseite übersprungen: Zugang CLOUDFLARE_API_TOKEN fehlt")
+webseite_sicher()
 # eigene Zwischenspeicher-Videos nach 14 Tagen entfernen, Merker bleiben
 r = requests.post(f"{SB}/object/list/{BUCKET}", headers=mv.sb_headers(), json={"prefix": "", "limit": 1000}, timeout=30)
 alt = [o["name"] for o in (r.json() if r.ok else []) if o["name"].endswith(".mp4") and dt.datetime.fromisoformat(o["created_at"].replace("Z", "+00:00")) < dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=14)]
