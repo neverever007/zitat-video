@@ -27,8 +27,11 @@ BERLIN = ZoneInfo("Europe/Berlin")
 APP = (os.environ.get("APP") or "zitat").strip().lower()
 OTHER = {"zitat": "wort", "wort": "zitat"}[APP]
 PLATFORM = {"twitter": "x"}
-# TikTok-Kanäle, auf denen nicht täglich, sondern die App-Videos laufen – eigene Spalte im Dashboard
-VIDEO_CHANNELS = {"zdt.social"}
+# TikTok-Kanäle ohne tägliches Zitat – eigene Spalte im Dashboard (admin.js: PLATFORM_NAMES, NOT_DAILY)
+TIKTOK_EXTRA = {"zdt.social": "tiktok-videos", "zitatdestages.animation": "tiktok-animation"}
+# Zitat-Kanäle, die nur am Buffer-Konto von Wort des Tages hängen: Der Wort-Lauf speichert sie mit app = zitat in seiner
+# Datenbank, das Dashboard holt sie von dort dazu.
+MITNEHMEN = {"wort": {"zdt.social"}}.get(APP, set())
 
 
 def owner(cname: str):
@@ -107,12 +110,17 @@ def collect(key, n):
                     continue
                 sent = dt.datetime.fromisoformat(p["sentAt"].replace("Z", "+00:00"))
                 cname = names.get(p["channelId"], "")
-                if owner(cname) == OTHER:
+                kanal = cname.lower().lstrip("@")
+                app = owner(cname) or APP
+                if app == OTHER and kanal not in MITNEHMEN:
                     continue  # Kanal gehört eindeutig zur anderen App
+                if kanal == "zitatdestages.animation" and "Wort des Tages:" in (p.get("text") or ""):
+                    continue  # hieß bis Dezember 2026 @wortdestagesde – die alten Beiträge stehen schon bei Wort des Tages
                 ms = p.get("metrics") or []
                 rows.append({
                     "post_id": p["id"],
-                    "platform": "tiktok-videos" if p["channelService"] == "tiktok" and cname.lower().lstrip("@") in VIDEO_CHANNELS
+                    "app": app,
+                    "platform": TIKTOK_EXTRA[kanal] if p["channelService"] == "tiktok" and app == "zitat" and kanal in TIKTOK_EXTRA
                                 else PLATFORM.get(p["channelService"], p["channelService"]),
                     "channel_name": cname,
                     "sent_at": p["sentAt"],
@@ -267,7 +275,7 @@ def main():
     if skey.startswith("eyJ"):
         headers["Authorization"] = f"Bearer {skey}"
     now = dt.datetime.now(dt.timezone.utc).isoformat()
-    body = [{**r, "app": APP, "updated_at": now} for r in rows.values()]
+    body = [{"app": APP, **r, "updated_at": now} for r in rows.values()]
     res = requests.post(f"{os.environ['SUPABASE_URL'].rstrip('/')}/rest/v1/social_metrics", headers=headers, json=body, timeout=60)
     if not res.ok:
         raise SystemExit(f"Speichern fehlgeschlagen: HTTP {res.status_code} {res.text[:300]}")
