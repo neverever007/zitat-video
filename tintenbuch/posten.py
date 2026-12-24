@@ -36,7 +36,7 @@ def tiktok():
     ch = [c for c in mv.buffer_channels() if c["service"] == "tiktok" and not c.get("isDisconnected") and KANAL in ((c.get("name") or "").lower(), (c.get("displayName") or "").lower().lstrip("@"))]
     if not ch: raise RuntimeError(f"{KANAL} ist bei Buffer nicht verbunden")
     lege(f"{O.name}.mp4", V.read_bytes(), "video/mp4"); mv.THUMB_MS = int(M["bild_sekunde"] * 1000)
-    p = mv.create_post(ch[0], M["tiktok"], f"{SB}/object/public/{BUCKET}/{O.name}.mp4", "scheduled" if due else "now", due or dt.datetime.now(dt.timezone.utc), {}); return {"buffer": p["id"], "zeit": p.get("dueAt")}
+    p = mv.create_post(ch[0], M["tiktok"], f"{SB}/object/public/{BUCKET}/{O.name}.mp4", "scheduled" if due else "now", due or dt.datetime.now(dt.timezone.utc), {}); return {"buffer": p["id"], "zeit": p.get("dueAt") or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
 def youtube(M=M, V=V, due=due):
     from googleapiclient.http import MediaFileUpload
     from youtube_app import client
