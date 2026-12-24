@@ -20,6 +20,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 import urllib.parse
 from pathlib import Path
 
@@ -114,7 +115,7 @@ def merken(done):
 def bilder_nachholen(yt, done):
     """Vorschaubilder nachsetzen, die beim Upload abgelehnt wurden (Kanal war noch nicht per Telefon bestätigt)."""
     for e, d in done.items():
-        if d.get("bild"):
+        if d.get("bild") or d.get("privat"):  # private Shorts bekommen ihr Bild nach der Verarbeitung
             continue
         try:
             bild_setzen(yt, d["id"], e)
@@ -124,6 +125,67 @@ def bilder_nachholen(yt, done):
         d["bild"] = True
         merken(done)
         log(f"✓ Vorschaubild nachgeholt: {d['titel']}")
+
+
+def veroeffentlichen(yt, done, warten=900):
+    """Shorts gehen erst privat hoch und werden öffentlich, wenn YouTube sie fertig verarbeitet hat. Sonst stehen sie
+    anfangs unter „Videos“ statt unter „Shorts“. Was noch nicht fertig ist, folgt beim nächsten Lauf."""
+    ende = time.time() + warten
+    while True:
+        offen = [e for e, d in done.items() if d.get("privat")]
+        if not offen:
+            return
+        ids = [done[e]["id"] for e in offen][:50]
+        antwort = yt.videos().list(part="status,processingDetails", id=",".join(ids)).execute()["items"]
+        fertig_ids = {v["id"] for v in antwort if v["status"]["uploadStatus"] == "processed"
+                      and v.get("processingDetails", {}).get("processingStatus") == "succeeded"}
+        for e in offen:  # in der Reihenfolge der Teile
+            if done[e]["id"] not in fertig_ids:
+                break
+            try:  # erst nach der Verarbeitung, sonst nimmt YouTube in der Shorts-Übersicht ein eigenes Bild
+                bild_setzen(yt, done[e]["id"], e)
+                done[e].update(bild=True, bild_neu=True)
+            except Exception as f:
+                log(f"  ✗ Vorschaubild {done[e]['titel']}: {str(f)[:160]}")
+            yt.videos().update(part="status", body={"id": done[e]["id"], "status": {
+                "privacyStatus": "public", "selfDeclaredMadeForKids": False}}).execute()
+            del done[e]["privat"]
+            merken(done)
+            log(f"✓ öffentlich: {done[e]['titel']}")
+        if time.time() > ende:
+            log("Noch nicht alle Shorts verarbeitet – der Rest wird beim nächsten Lauf öffentlich.")
+            return
+        if any(d.get("privat") for d in done.values()):
+            time.sleep(20)
+
+
+def bilder_erneuern(yt, done):
+    """Shorts vom 24.12.2026: Vorschaubild nach der Verarbeitung noch einmal setzen."""
+    for e, d in done.items():
+        if e.startswith("short|") and not d.get("privat") and not d.get("bild_neu"):
+            bild_setzen(yt, d["id"], e)
+            d.update(bild=True, bild_neu=True)
+            merken(done)
+            log(f"✓ Vorschaubild erneuert: {d['titel']}")
+
+
+def titel_nachziehen(yt, done):
+    """Geänderte Titel (youtube/shorts/<Titel>.json) bei schon hochgeladenen Shorts übernehmen."""
+    from youtube_upload import snippet
+    for e, d in done.items():
+        if not e.startswith("short|"):
+            continue
+        r = requests.get(adresse(beilage(e, ".json")), timeout=60)
+        if not r.ok:
+            continue
+        meta = json.loads(r.content)
+        titel = meta["title"][:100]
+        if titel == d["titel"]:
+            continue
+        yt.videos().update(part="snippet", body={"id": d["id"], "snippet": snippet({**meta, "title": titel})}).execute()
+        d["titel"] = titel
+        merken(done)
+        log(f"✓ Titel: {titel}")
 
 
 def main():
@@ -144,7 +206,8 @@ def main():
     done = fertig()
     offen = [e for e in offen if e not in done]
     log(f"{len(alle)} Videos in der Liste, {len(done)} schon auf YouTube, {len(offen)} offen.")
-    if not offen and all(d.get("bild") for d in done.values()):
+    if not offen and all(d.get("bild") and not d.get("privat") and (not e.startswith("short|") or (d.get("bild_neu") and d["titel"].startswith("Teil ")))
+                         for e, d in done.items()):
         return
     if TRAILER not in done:  # ohne Trailer geht nichts anderes online
         offen = [TRAILER] + [e for e in offen if e != TRAILER]
@@ -172,31 +235,34 @@ def main():
     for e in offen:
         name = e.split("|", 1)[1]
         pfade = []
+        short, neu = e.startswith("short|"), False
         try:
             meta = requests.get(adresse(beilage(e, ".json")), timeout=60)
             meta.raise_for_status()
             meta = json.loads(meta.content)
             titel = meta["title"][:100]
-            vid = vorhanden.get(titel.strip())
+            vid = vorhanden.get(titel.strip()) or vorhanden.get(meta.get("alt_title", "").strip())
             if not vid:
                 pfade.append(laden(quelle(e), ".mp4"))
                 req = yt.videos().insert(
                     part="snippet,status", notifySubscribers=True,
                     body={"snippet": snippet({**meta, "title": titel}),
-                          "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}},
+                          "status": {"privacyStatus": "private" if short else "public", "selfDeclaredMadeForKids": False}},
                     media_body=MediaFileUpload(pfade[0], mimetype="video/mp4", chunksize=16 << 20, resumable=True))
                 res = None
                 while res is None:
                     _, res = req.next_chunk(num_retries=5)
-                vid = res["id"]
+                vid, neu = res["id"], True
                 log(f"✓ {titel}: https://youtu.be/{vid} ({res['status'].get('privacyStatus')})")
-            done[e] = {"id": vid, "titel": titel, "zeit": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
+            done[e] = {"id": vid, "titel": titel if neu or vid == vorhanden.get(titel.strip()) else meta["alt_title"], "zeit": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                       **({"privat": True} if short and neu else {})}
             merken(done)
             try:
-                bild_setzen(yt, vid, e)
-                done[e]["bild"] = True
-                merken(done)
-                log("  Vorschaubild gesetzt")
+                if not done[e].get("privat"):
+                    bild_setzen(yt, vid, e)
+                    done[e]["bild"] = True
+                    merken(done)
+                    log("  Vorschaubild gesetzt")
             except Exception as f:  # Kanal evtl. noch nicht per Telefon bestätigt
                 log(f"  ✗ Vorschaubild: {str(f)[:200]}")
             if e == TRAILER:
@@ -219,6 +285,16 @@ def main():
         if e == TRAILER and TRAILER not in done:
             log("Der Kanaltrailer muss zuerst online sein – Rest folgt beim nächsten Lauf.")
             break
+    try:
+        veroeffentlichen(yt, done)
+    except Exception as f:
+        log(f"✗ Veröffentlichen: {str(f)[:300]}")
+        fehler += 1
+    try:
+        titel_nachziehen(yt, done)
+        bilder_erneuern(yt, done)
+    except Exception as f:  # z. B. Tageskontingent – beim nächsten Lauf weiter
+        log(f"Restliche Titel und Vorschaubilder folgen beim nächsten Lauf: {str(f)[:200]}")
     sys.exit(1 if fehler else 0)
 
 
