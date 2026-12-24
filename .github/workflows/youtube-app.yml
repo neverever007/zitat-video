@@ -36,3 +36,11 @@ jobs:
           NUR: ${{ github.event.inputs.nur }}
         run: |
           if [ -n "$NUR" ]; then python youtube_app.py --nur "$NUR"; else python youtube_app.py; fi
+      - name: Lange Hochkantvideos löschen, deren Shorts alle online sind
+        if: always()
+        env:
+          LOESCHEN: ja
+          YOUTUBE_APP_CLIENT_ID: ${{ secrets.YOUTUBE_APP_CLIENT_ID }}
+          YOUTUBE_APP_CLIENT_SECRET: ${{ secrets.YOUTUBE_APP_CLIENT_SECRET }}
+          YOUTUBE_APP_REFRESH_TOKEN: ${{ secrets.YOUTUBE_APP_REFRESH_TOKEN }}
+        run: python youtube_loeschen.py
