@@ -1,0 +1,25 @@
+Länge 79.9 Szenen 25 kürzeste/längste 1.76 6.7
+bauen 19 s
+{'musik_unter_stimme': np.float64(22.0), 'musik_in_pausen': np.float64(-19.2), 'geraeusche': np.float64(-26.0)}
+Länge 79.9 Szenen 25 kürzeste/längste 1.76 6.7
+bogen 13 s
+Länge 79.9 Szenen 25 kürzeste/längste 1.76 6.7
+film 511 s
+Länge 79.9 Szenen 25 kürzeste/längste 1.76 6.7
+fertig 171 s
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 79.9,
+ "szenen": 25,
+ "lautheit": -16.8,
+ "spitze": -1.2,
+ "video": [
+  37754521,
+  1798086938828419347
+ ],
+ "musik_unter_stimme": 22.0,
+ "musik_in_pausen": -19.2,
+ "geraeusche": -26.0
+}
