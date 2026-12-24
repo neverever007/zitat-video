@@ -23,18 +23,21 @@ if not r.ok and r.status_code not in (400, 404): sys.exit(f"Merker nicht lesbar 
 done = r.json() if r.ok else {}
 def merke(k, v): done[k] = v; lege(f"{O.name}.json", json.dumps(done, ensure_ascii=False).encode(), "application/json"); json.dump(done, open(O / "veroeffentlicht.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
 fehler = []
+def limit(x): return any(k in str(x).lower() for k in ("exceeded the number of videos", "uploadlimitexceeded", "quotaexceeded"))
+def wartet(v): return (isinstance(v, dict) and "wartet" in v) or (isinstance(v, str) and v.startswith("Fehler") and limit(v))   # abgelehnt, also sicher nicht online
 def versuche(k, f):
-    if k in done: print(f"{k}: schon erledigt ({done[k]})"); return
+    if k in done and not wartet(done[k]): print(f"{k}: schon erledigt ({done[k]})"); return
     try:
         merke(k, "begonnen"); e = f(); merke(k, e); print(f"✓ {k}: {e}")
     except Exception as x:
+        if k == "youtube" and limit(x): merke(k, {"wartet": "YouTube-Tageslimit", "zeit": due.isoformat() if due else None}); print("… youtube: Tageslimit erreicht, wird beim nächsten Lauf nachgeholt"); return
         merke(k, f"Fehler, vor einem neuen Versuch prüfen: {str(x)[:200]}"); fehler.append(k); print(f"✗ {k}: {str(x)[:400]}")
 def tiktok():
     ch = [c for c in mv.buffer_channels() if c["service"] == "tiktok" and not c.get("isDisconnected") and KANAL in ((c.get("name") or "").lower(), (c.get("displayName") or "").lower().lstrip("@"))]
     if not ch: raise RuntimeError(f"{KANAL} ist bei Buffer nicht verbunden")
     lege(f"{O.name}.mp4", V.read_bytes(), "video/mp4"); mv.THUMB_MS = int(M["bild_sekunde"] * 1000)
     p = mv.create_post(ch[0], M["tiktok"], f"{SB}/object/public/{BUCKET}/{O.name}.mp4", "scheduled" if due else "now", due or dt.datetime.now(dt.timezone.utc), {}); return {"buffer": p["id"], "zeit": p.get("dueAt")}
-def youtube():
+def youtube(M=M, V=V, due=due):
     from googleapiclient.http import MediaFileUpload
     from youtube_app import client
     from youtube_upload import snippet
@@ -42,6 +45,23 @@ def youtube():
     q = yt.videos().insert(part="snippet,status", notifySubscribers=True, body={"snippet": snippet(M["youtube"]), "status": st}, media_body=MediaFileUpload(str(V), mimetype="video/mp4", chunksize=16 << 20, resumable=True)); a = None
     while a is None: _, a = q.next_chunk(num_retries=5)
     return {"youtube": f"https://youtube.com/shorts/{a['id']}", "zeit": st.get("publishAt")}
+def nachholen():
+    """Frühere Videos, die nur am YouTube-Tageslimit hingen, nachträglich hochladen (ältestes zuerst, Video aus dem Zwischenspeicher)"""
+    namen = [v["ordner"] for v in json.load(open(O.parent / "verlauf.json", encoding="utf8"))]
+    for n in namen:
+        if n == O.name or not (O.parent / n / "video.json").exists(): continue
+        a = requests.get(f"{SB}/object/{BUCKET}/{n}.json", headers=mv.sb_headers(), timeout=30); d = a.json() if a.ok else {}
+        if not wartet(d.get("youtube")): continue
+        def m(v): d["youtube"] = v; lege(f"{n}.json", json.dumps(d, ensure_ascii=False).encode(), "application/json"); json.dump(d, open(O.parent / n / "veroeffentlicht.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
+        q = requests.get(f"{SB}/object/{BUCKET}/{n}.mp4", headers=mv.sb_headers(), timeout=300)
+        if not q.ok: print(f"… {n}: Video nicht mehr im Zwischenspeicher, YouTube bleibt offen"); continue
+        z = O / "nachholen.mp4"; z.write_bytes(q.content); zeit = d["youtube"].get("zeit") if isinstance(d["youtube"], dict) else None; dz = dt.datetime.fromisoformat(zeit) if zeit else None
+        if dz and dz < dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=10): dz = None
+        try: m("begonnen"); e = youtube(json.load(open(O.parent / n / "video.json", encoding="utf8")), z, dz); m(e); print(f"✓ youtube nachgeholt, {n}: {e}")
+        except Exception as x:
+            if limit(x): m({"wartet": "YouTube-Tageslimit", "zeit": zeit}); print("… nachholen: Tageslimit weiter erreicht"); break
+            m(f"Fehler, vor einem neuen Versuch prüfen: {str(x)[:200]}"); fehler.append(f"nachholen {n}"); print(f"✗ nachholen {n}: {str(x)[:300]}")
+        finally: z.unlink(missing_ok=True)
 def webseite():
     if due and due > dt.datetime.now(dt.timezone.utc): print("Hinweis: Webseite zeigt das Video sofort, nicht erst zur geplanten Zeit")
     q = O / "quellen.json"; json.dump({"titel": "Quellen", "eintraege": [], "infos": [{"symbol": "📜", "titel": "Belege", "text": "; ".join(M["quellen"])}, {"symbol": "🖼️", "titel": "Bilder", "text": "Mit KI erstellt (programmierte Animation, Claude)"}, {"symbol": "🎵", "titel": "Musik", "text": "Mit KI erstellt (Klangsynthese, Claude)"}, {"symbol": "🎙️", "titel": "Stimme", "text": "KI-Sprachausgabe (ElevenLabs)"}], "autoren": M["autoren"]}, open(q, "w", encoding="utf8"), ensure_ascii=False)
@@ -49,6 +69,7 @@ def webseite():
     for d, k, t in ((q, f"quellen/{T}.json", "application/json; charset=utf-8"), (b, f"vorschau/{T}.jpg", "image/jpeg"), (V, f"videos/animation/{T}.mp4", "video/mp4")): subprocess.run(["npx", "--yes", "wrangler@4", "r2", "object", "put", f"wortdestages-media/{k}", "--file", str(d), "--content-type", t, "--cache-control", "public, max-age=86400", "--remote"], check=True, capture_output=True)
     return "online"
 print(f"{T}: {mb:.0f} MB, " + (f"geplant für {due}" if due else "sofort")); versuche("tiktok", tiktok); versuche("youtube", youtube)
+if not wartet(done.get("youtube")): nachholen()
 if os.environ.get("CLOUDFLARE_API_TOKEN", "").strip(): versuche("webseite", webseite)
 else: print("Webseite übersprungen: Zugang CLOUDFLARE_API_TOKEN fehlt")
 # eigene Zwischenspeicher-Videos nach 14 Tagen entfernen, Merker bleiben

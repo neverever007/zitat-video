@@ -22,6 +22,7 @@ Ziel: ein düsteres, wahres Geschichtsvideo im Hochformat mit echten Zitaten, 65
 10. **Abschluss vorbereiten:** Eintrag in `verlauf.json` (Ordner, Thema, Palette, Klang, Einstieg, Epoche, Motive wie in `video.json`), Thema in `themen.md` abhaken.
 11. **Rechnen und veröffentlichen:** `AUFTRAG.json` = `{"ordner": "<ordner>", "stufe": "film"}`, committen, pushen. GitHub rechnet, prüft, veröffentlicht und legt `stand.json`, `pruefung.json`, `ablauf.txt` und `veroeffentlicht.json` in den Zweig (rund 15 bis 25 Minuten, alle 2 Minuten `git pull`, höchstens 50 Minuten).
     - Endkontrolle nicht bestanden: Ursache beheben, erneut pushen (dafür `AUFTRAG.json` ändern, zum Beispiel ein Feld `"versuch": 2`). Höchstens drei Versuche.
+    - Steht bei YouTube `"wartet"`, war nur das Tageslimit des Kanals erreicht. Das ist kein Fehler: Der nächste Lauf holt es selbst nach. Nichts unternehmen, nur melden.
     - Erfolg: Der Ablauf legt alles selbst nach `master`. Selbst nie nach `master` pushen.
 
 ## Abwechslung (die Endkontrolle vergleicht mit dem letzten Video)
