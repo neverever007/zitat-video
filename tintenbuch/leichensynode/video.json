@@ -1,0 +1,14 @@
+{
+ "titel": "Die Leichensynode – der Papst, der einen Toten verurteilte",
+ "thema": "Leichensynode", "palette": "Blutrot und Gold", "klang": "Kriegstrommeln, Tiefblech, Chor", "einstieg": "Widerspruch", "epoche": "Mittelalter",
+ "motive": ["Papst", "Schädel", "Thron", "Mond", "Fluss", "Kerker", "Fackeln", "Heiligenbilder"],
+ "bild_sekunde": 4.0,
+ "tiktok": "Ein Papst stellt einen Toten vor Gericht. Und das ist wirklich passiert. Wer war hier der Schuldige? #geschichte #mittelalter #rom #papst #zitate",
+ "youtube": {
+  "title": "Der Papst, der einen Toten verurteilte (Rom, 897) #shorts",
+  "description": "Rom im Jahr 897: Papst Stephan VI. lässt seinen Vorgänger Formosus ausgraben, in Papstgewänder kleiden und vor Gericht stellen. Zitate nach Liutprand von Cremona, Antapodosis. Das zweite Zitat gibt eine Erzählung der Römer wieder.\n\nBild und Musik: Mit KI erstellt (Animation und Klangsynthese: Claude). Stimme: KI-Sprachausgabe (ElevenLabs).\n\n#geschichte #mittelalter #shorts",
+  "tags": ["Leichensynode", "Formosus", "Papst Stephan VI", "Mittelalter", "Rom", "Geschichte", "Zitate"]
+ },
+ "quellen": ["Liutprand von Cremona, Antapodosis I 30", "Wikipedia: Cadaver Synod", "JSTOR Daily, A. Soth, 2019"],
+ "autoren": [{"name": "Liutprand von Cremona", "ab": 0}]
+}
