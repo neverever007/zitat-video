@@ -1,0 +1,38 @@
+# Vorgeprüfte Belege (Stand 24.12.2026)
+
+Diese Wortlaute sind bereits geprüft und dürfen ohne erneutes Öffnen der Seiten verwendet werden. Nur Angaben von hier oder selbst belegte Angaben in den Sprechtext nehmen. Übersetzungen selbst anfertigen.
+
+## Vesuv, 79 n. Chr. (vollständig, Empfehlung für das nächste Video)
+Quelle: Plinius der Jüngere, Briefe VI 16 und VI 20 an Tacitus, lateinischer Text: https://www.thelatinlibrary.com/pliny.ep6.html (geöffnet und gelesen)
+- VI 16,11: „Fortes“ inquit „fortuna iuvat: Pomponianum pete.“ Der Steuermann rät zur Umkehr, Plinius der Ältere fährt weiter.
+- VI 20,14: „Audires ululatus feminarum, infantum quiritatus, clamores virorum“
+- VI 20,15: „plures nusquam iam deos ullos aeternamque illam et novissimam noctem mundo interpretabantur“
+- VI 16,16: „Cervicalia capitibus imposita linteis constringunt“ (Kissen gegen die herabfallenden Steine auf den Kopf gebunden)
+- Ablauf: Der Ältere befehligt die Flotte in Misenum (16,4); lässt Vierruderer zu Wasser, um Rectina und anderen zu helfen (16,9); Asche und Bims fallen auf die Schiffe (16,11); in Stabiae badet und isst er und beruhigt die anderen (16,12); er schläft fest, sein lautes Atmen ist zu hören (16,13); am Strand trinkt er kaltes Wasser, steht auf zwei Sklaven gestützt auf und bricht zusammen (16,18 bis 19); sein Körper wird unversehrt gefunden, eher einem Schlafenden als einem Toten ähnlich (16,20).
+- Nicht behaupten: genaues Datum (überliefert Ende August, umstritten), sichere Todesursache.
+
+## Scotts Rückweg vom Südpol, 1912
+Quellen: Scotts Tagebuch (gemeinfrei, Scott's Last Expedition; auch beim Scott Polar Research Institute, spri.cam.ac.uk), Wikipedia Terra Nova Expedition und Lawrence Oates
+- 17. Januar 1912, am Pol: „Great God! this is an awful place“
+- Oates, nach Scotts Tagebuch, 16. oder 17. März 1912: „I am just going outside and may be some time.“
+- 29. März 1912, letzter Eintrag: „It seems a pity, but I do not think I can write more.“ und „For God's sake look after our people.“
+- Amundsen war schon am 14. Dezember 1911 am Pol; Zelt und Nachricht gefunden. Edgar Evans stirbt am 17. Februar 1912. Letztes Lager 11 Meilen (18 km) vor dem Vorratslager. Fund am 12. November 1912. Oates wurde nie gefunden.
+- Nicht behaupten: genauer Todestag der letzten drei, Schuldzuweisungen. Oates' Gang nicht als Selbsttötung ausschlachten, sondern als Opfer für die anderen erzählen, ohne Haken darauf.
+
+## Anne Boleyn, London, Mai 1536
+Quellen: Wikipedia Anne Boleyn (Wortlaut gelesen), Brief von William Kingston an Cromwell (Ellis, Letters, Brief CXXIII)
+- „I heard say the executioner was very good, and I have a little neck“, dabei legt sie die Hände um den Hals und lacht herzlich.
+- Rede auf dem Schafott (Fassung bei Foxe): „I am come hither to accuse no man“ und „if any person will meddle of my cause, I require them to judge the best“
+- Verhaftet 2. Mai, Urteil 15. Mai, Hinrichtung 19. Mai 1536 im Tower mit einem einzigen Schwertstreich; Schwertkämpfer aus Frankreich geholt. Tochter: die spätere Elisabeth I.
+- Nicht behaupten: Tag des Briefs (18. oder 19. Mai umstritten), Herkunft des Schwertkämpfers (Calais oder Saint-Omer).
+
+## Die Pest in Siena, 1348
+Quellen: Chronik des Agnolo di Tura (Wikipedia Agnolo di Tura; Macmillan „A Town Chronicler Describes the Black Death“)
+- „And I, Agnolo di Tura, called the Fat, buried my five children with my own hands.“ (mehrfach belegt)
+- „And so many died that all believed it was the end of the world.“ (Wikipedia und PBS)
+- „In many places in Siena great pits were dug and piled deep with the multitude of dead.“ (Wikipedia, zweite Stelle noch suchen)
+- Nicht behaupten: Tod der Ehefrau (widersprüchlich), Hunde, Gesamtzahlen.
+
+## Giordano Bruno, Rom 1600 (noch unvollständig)
+- „Maiori forsan cum timore sententiam in me fertis quam ego accipiam“, überliefert durch Kaspar Schoppe. Ein zweites Zitat mit Fundstelle fehlt noch.
+- Verbrannt am 17. Februar 1600 auf dem Campo de' Fiori. Warum genau er verurteilt wurde, ist umstritten.

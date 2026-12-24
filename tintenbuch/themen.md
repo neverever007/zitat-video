@@ -10,3 +10,5 @@ Regel: Vor dem Sprechtext den genauen Wortlaut an einer Quelle prüfen. Legenden
 | Inês de Castro, Portugal um 1361 | „Er soll eine Tote zur Königin gekrönt haben.“ | noch offen | Umbettung überliefert, Krönung der Leiche ist Legende |
 
 Zurückgestellt: Danton („Zeig dem Volk meinen Kopf“), Quelle in der Suche nur schwach belegt.
+
+Vorgeprüfte Wortlaute stehen in `belege.md` (Vesuv, Scott, Anne Boleyn, Siena).
