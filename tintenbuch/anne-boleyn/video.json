@@ -1,0 +1,14 @@
+{
+ "titel": "Der kleine Hals – warum Anne Boleyn vor ihrer Hinrichtung lachte",
+ "thema": "Anne Boleyn", "palette": "Violett, Mondsilber und Gold", "klang": "Laute, Kirchenorgel, geriebenes Glas, Totenglocke", "einstieg": "Widerspruch", "epoche": "Tudorzeit",
+ "motive": ["Königin", "Henker", "Tower", "Richtschwert", "Heinrich VIII.", "Wiege", "Anklageschrift", "Schafott", "Augenbinde", "Perlen", "Pfeilkiste", "Ring", "Kind", "Krone"],
+ "bild_sekunde": 2.2,
+ "tiktok": "Sie wartet auf den Henker und lacht. Anne Boleyn, London 1536. Wer hat am Ende gewonnen: Heinrich oder sie? #geschichte #anneboleyn #tudor #london #zitate",
+ "youtube": {
+  "title": "Kurz vor ihrer Hinrichtung lacht die Königin (Anne Boleyn, 1536) #shorts",
+  "description": "Im Mai 1536 wartet Anne Boleyn, zweite Frau Heinrichs des Achten, im Tower von London auf den Schwertkämpfer aus Frankreich. Was sie dort sagt, hält ihr Bewacher William Kingston in einem Brief an Thomas Cromwell fest. Die Rede auf dem Schafott ist bei John Foxe überliefert (gekürzt). Eigene Übersetzung aus dem Englischen. Die meisten Historiker halten die Vorwürfe gegen sie für haltlos.\n\nBild und Musik: Mit KI erstellt (Animation und Klangsynthese: Claude). Stimme: KI-Sprachausgabe (ElevenLabs).\n\n#geschichte #anneboleyn #shorts",
+  "tags": ["Anne Boleyn", "Heinrich VIII.", "Tudor", "Tower of London", "Elisabeth I.", "England", "Geschichte", "Zitate"]
+ },
+ "quellen": ["Brief von William Kingston an Thomas Cromwell, Mai 1536 (Ellis, Original Letters)", "Rede auf dem Schafott nach John Foxe (Wikipedia: Anne Boleyn)", "History.com und The Anne Boleyn Files zu Prozess und Verlobung"],
+ "autoren": [{"name": "Anne Boleyn", "ab": 0}]
+}

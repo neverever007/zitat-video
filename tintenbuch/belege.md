@@ -19,7 +19,7 @@ Quellen: Scotts Tagebuch (gemeinfrei, Scott's Last Expedition; auch beim Scott P
 - Amundsen war schon am 14. Dezember 1911 am Pol; Zelt und Nachricht gefunden. Edgar Evans stirbt am 17. Februar 1912. Letztes Lager 11 Meilen (18 km) vor dem Vorratslager. Fund am 12. November 1912. Oates wurde nie gefunden.
 - Nicht behaupten: genauer Todestag der letzten drei, Schuldzuweisungen. Oates' Gang nicht als Selbsttötung ausschlachten, sondern als Opfer für die anderen erzählen, ohne Haken darauf.
 
-## Anne Boleyn, London, Mai 1536
+## Anne Boleyn, London, Mai 1536 (verwendet: Ordner anne-boleyn)
 Quellen: Wikipedia Anne Boleyn (Wortlaut gelesen), Brief von William Kingston an Cromwell (Ellis, Letters, Brief CXXIII)
 - „I heard say the executioner was very good, and I have a little neck“, dabei legt sie die Hände um den Hals und lacht herzlich.
 - Rede auf dem Schafott (Fassung bei Foxe): „I am come hither to accuse no man“ und „if any person will meddle of my cause, I require them to judge the best“
