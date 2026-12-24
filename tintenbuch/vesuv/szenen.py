@@ -59,20 +59,20 @@ def steine(L, n=4, v=1500, gr=1.0, seed=1, von=0.0, quer=-.16, k=7):
 
 def kissen(e, f, band=True):
     """Kissen, mit Leinen auf dem Kopf festgebunden (Kopfmaße wie gesicht)"""
-    p = e.f(f([(-226, -262), (-120, -286), (0, -300), (120, -286), (226, -262), (206, -190), (228, -108), (110, -122), (0, -128), (-110, -122), (-228, -108), (-206, -190)]), LEINEN)
-    e.in_(p, f([(-260, -150), (0, -166), (260, -150), (260, -80), (-260, -80)]), LEINEN2); e.in_(p, f([(120, -320), (150, -200), (120, -80), (280, -80), (280, -320)]), (92, 80, 58))
-    for x in (-160, -80, 80, 160): e.in_(p, f([(x - 11, -330), (x + 11, -330), (x * 1.04 + 11, -80), (x * 1.04 - 11, -80)]), MANTEL, False)
-    for v in (-1, 1): e.s(f([(v * 222, -258), (v * 170, -240)]), 7 * f.s, SCHWARZ); e.s(f([(v * 222, -112), (v * 176, -138)]), 7 * f.s, SCHWARZ)
+    p = e.f(f([(-262, -306), (-130, -338), (0, -346), (130, -338), (262, -306), (254, -214), (268, -112), (130, -92), (0, -88), (-130, -92), (-268, -112), (-254, -214)]), LEINEN)
+    e.in_(p, f([(-300, -150), (0, -132), (300, -150), (300, -60), (-300, -60)]), LEINEN2); e.in_(p, f([(150, -380), (186, -210), (150, -60), (320, -60), (320, -380)]), (92, 80, 58))
+    for x in (-196, 196): [e.in_(p, f([(x + d - 7, -360), (x + d + 7, -360), (x + d + 7, -60), (x + d - 7, -60)]), MANTEL, False) for d in (-16, 16)]
+    for v in (-1, 1): e.f(f(kreis(v * 262, -308, 15)), MANTEL); e.f(f(kreis(v * 268, -110, 15)), MANTEL); [e.s(f([(v * 34, y), (v * 84, y - 6), (v * 118, y + 10)]), 7 * f.s, LEINEN2) for y in (-290, -226, -160)]
     if band:
-        e.f(f([(-32, -306), (32, -306), (36, -120), (-36, -120)]), (240, 232, 206), False)
-        for v in (-1, 1): e.f(f([(v * 30, -304), (v * 6, -304), (v * 118, -120), (v * 134, 20), (v * 104, 132), (v * 26, 214), (v * 34, 238), (v * 128, 150), (v * 158, 20), (v * 142, -130)]), (240, 232, 206) if v < 0 else LEINEN2)
+        e.f(f([(-34, -350), (34, -350), (30, -84), (-30, -84)]), (240, 232, 206), False)
+        for v in (-1, 1): e.f(f([(v * 100, -96), (v * 112, -60), (v * 122, -20), (v * 134, 20), (v * 104, 132), (v * 26, 214), (v * 34, 238), (v * 128, 150), (v * 158, 20), (v * 148, -96)]), (240, 232, 206) if v < 0 else LEINEN2)
         e.f(f(kreis(0, 226, 26, 20)), (240, 232, 206)); e.f(f([(-8, 234), (-46, 300), (-20, 304), (6, 240)]), (240, 232, 206)); e.f(f([(4, 234), (40, 290), (18, 302), (-4, 240)]), LEINEN2)
 
 
 def gesicht(e, f, seite=1, blick="angst", haar="jung", haut=HAUT_, haut2=HAUT_2, haarfarbe=(38, 28, 22), mund=None):
     """Kopf von vorn. blick: angst ruhig zu; haar: jung alt frau keins"""
     if haar == "frau": e.f(f(sp([(0, -196), (110, -176), (164, -80), (166, 60), (178, 200), (150, 290), (84, 250), (70, 0)])), haarfarbe)
-    e.f(f([(-58, 120), (58, 120), (74, 300), (-74, 300)]), haut2, False); e.f(f([(seite * 4, 190), (seite * 58, 150), (seite * 74, 300), (seite * 4, 300)]), SCHWARZ, False)
+    n = e.f(f([(-58, 120), (58, 120), (64, 220), (78, 254), (40, 290), (0, 304), (-40, 290), (-78, 254), (-64, 220)]), haut2); e.in_(n, f([(-90, 120), (90, 120), (90, 214), (0, 236), (-90, 196)]), mal(haut2, .4)); e.in_(n, f([(seite * 30, 100), (seite * 26, 320), (seite * 120, 320), (seite * 120, 100)]), SCHWARZ)
     if haar != "frau": [e.f(f([(v * 112, -24), (v * 146, -40), (v * 150, 6), (v * 128, 52), (v * 108, 40)]), haut if v != seite else haut2) for v in (-1, 1)]
     p = e.f(f(sp([(0, -160), (80, -150), (120, -90), (126, 0), (114, 84), (80, 158), (36, 200), (0, 206)])), haut)
     e.in_(p, f([(seite * 34, -200), (seite * 44, -60), (seite * 30, 30), (seite * 50, 90), (seite * 24, 240), (seite * 260, 240), (seite * 260, -200)]), haut2); e.in_(p, f([(seite * 92, -200), (seite * 100, -20), (seite * 80, 80), (seite * 58, 240), (seite * 260, 240), (seite * 260, -200)]), SCHWARZ)
@@ -170,7 +170,7 @@ def raum(L, seed, wand=(70, 34, 22), fenster=None):
 # ── Einstellungen ──
 def a01():  # das Kissen auf dem Kopf
     L = [himmel(1.5), E(.2, True, flacker=.1).schein(540, 520, 820, (230, 170, 50), .55)]; b = E(.4); berg(b, 860, 1180, 560, 560, (40, 34, 24), SCHWEFEL2); L.append(b)
-    e = E(1.0, mitte=(540, 900)); f = form(540, 690, 1.42); brust(e, form(540, 640, 1.25)); gesicht(e, f, 1, "angst", "keins"); kissen(e, f); L.append(e); steine(L, 2, 1300, .8, 5, k=5); return L
+    e = E(1.0, mitte=(540, 900)); f = form(540, 720, 1.42); brust(e, form(540, 670, 1.25)); gesicht(e, f, 1, "angst", "keins"); kissen(e, f); L.append(e); steine(L, 2, 1300, .8, 5, k=5); return L
 
 
 def a02():  # Steine vom Himmel
@@ -185,18 +185,13 @@ def a03():  # der Golf, Titel
     s = E(1.0, weg=lambda t: (14 * t, 5 * math.sin(1.6 * t), 1, .015 * math.sin(1.3 * t), 1), mitte=(330, 1090)); schiff(s, form(330, 1110, .42)); L.append(s); return L
 
 
-def a04():  # Ausbruch
+def a04(t0=1.6):  # Ausbruch, dann laufen vorn die Fliehenden durchs Bild
     L = [grund((110, 74, 22), (16, 10, 7), 11, .7), E(.2, True, flacker=.3).schein(540, 700, 900, (255, 130, 40), .8)]; w = E(.45, weg=lambda t: (0, -26 * t, 1 + .05 * t, 0, 1), mitte=(540, 700)); pinie(w, 540, 740, 1.12, 5, (52, 42, 32), (190, 122, 44), 380); L.append(w)
     f = E(.6, weg=lambda t: (0, 0, .75 + .3 * weich(t / .5) + .03 * math.sin(9 * t), 0, 1), mitte=(540, 760)); r = np.random.default_rng(3)
     for i in range(26): a = r.uniform(-1.0, 1.0); l = r.uniform(180, 520); f.s([(540 + 60 * a, 750), (540 + math.sin(a) * l * .6, 750 - math.cos(a) * l * .8), (540 + math.sin(a) * l * 1.1, 750 - math.cos(a) * l * .78 + 60)], r.uniform(9, 22), LAVA if i % 3 else (255, 220, 120))
-    L.append(f); b = E(.8); berg(b, 540, 1330, 900, 580, (30, 22, 18), (190, 96, 32), 120, True); L.append(b); L.append(E(.9, True, flacker=.35).schein(540, 740, 420, (255, 170, 70), .7)); return L
-
-
-def a05():  # alle fliehen, von links nach rechts
-    L = [himmel(1.6, 13), E(.2, True, flacker=.2).schein(160, 640, 760, (255, 150, 50), .7)]; b = E(.35); pinie(b, 170, 500, .55, 4, (56, 48, 36), SCHWEFEL2, 240); berg(b, 170, 1000, 420, 520, lava=True); L.append(b)
-    h = E(.6); [h.f([(x, 1000), (x, 1000 - y), (x + w / 2, 960 - y), (x + w, 1000 - y), (x + w, 1000)], c, False) for x, y, w, c in ((560, 150, 170, (70, 58, 34)), (730, 210, 190, (56, 46, 30)), (920, 170, 200, (76, 62, 36)))]; h.f([(-60, 1000), (1140, 1000), (1140, 1990), (-60, 1990)], (36, 31, 22), False); L.append(h)
-    e = E(1.0, weg=lambda t: (30 * t, 8 * abs(math.sin(8 * t)), 1, 0, 1)); [rennt(e, form(x, y, s), c, 1, mund=i % 2 == 0, licht=None) for i, (x, y, s, c) in enumerate(((100, 880, 1.15, (120, 122, 92)), (330, 900, 1.3, MANTEL), (590, 880, 1.2, TUNIKA), (840, 910, 1.35, (150, 110, 40))))]; L.append(e)
-    v = E(1.4, weg=lambda t: (70 * t, 10 * abs(math.sin(7 * t)), 1, 0, 1)); v.f([(-200, 1990), (-200, 1180), (0, 1130), (240, 1170), (500, 1120), (760, 1180), (1000, 1130), (1300, 1180), (1300, 1990)], SCHWARZ); L.append(v); return L
+    L.append(f); b = E(.8); berg(b, 540, 1330, 900, 580, (30, 22, 18), (190, 96, 32), 120, True); L.append(b); L.append(E(.9, True, flacker=.35).schein(540, 740, 420, (255, 170, 70), .7))
+    h = E(.95); h.f([(-60, 1130), (300, 1110), (800, 1125), (1140, 1105), (1140, 1990), (-60, 1990)], (22, 17, 14), False); L.append(h)
+    e = E(1.1, weg=lambda t: (1000 * (weich((t - t0 + .35) / .7) - 1) + 60 * max(0, t - t0), 9 * abs(math.sin(8 * t)), 1, 0, 1)); [rennt(e, form(x, y, z), c, 1, mund=i % 2 == 0) for i, (x, y, z, c) in enumerate(((120, 930, 1.2, (120, 122, 92)), (350, 950, 1.35, MANTEL), (610, 930, 1.25, TUNIKA), (860, 955, 1.4, (150, 110, 40))))]; L.append(e); return L
 
 
 def a06():  # ein Schiff fährt auf den Berg zu
@@ -219,28 +214,23 @@ def a08():  # Rectina ruft am Fuß des Berges
     e = E(1.05); f = form(540, 930, 1.75); mensch(e, f, (176, 150, 70), kopf=(0, -120), hals=(0, -72), arm1=((-66, -110), (-84, -196)), arm2=((66, -110), (88, -200)), robe=True, haar=(60, 30, 16), mund=True); L.append(e); return L
 
 
-def a09(t0=2.0):  # Vogelblick auf die Flotte, erst Asche, dann Steine
-    L = [grund((44, 50, 44), (18, 22, 20), 21, .5)]; m = E(.3); r = np.random.default_rng(6)
-    for i in range(70): x, y = r.uniform(-40, 1080), r.uniform(0, 1900); m.s([(x, y), (x + 40, y - 9), (x + 90, y)], 5, (92, 94, 74))
-    L.append(m)
-    for i, (x, y, s) in enumerate(((300, 480, 1.0), (770, 330, .8), (690, 860, 1.12))):
-        e = E(.8 + .1 * i, weg=lambda t, i=i: (3 * math.sin(t + i), -26 * t, 1, .012 * math.sin(1.4 * t + i), 1), mitte=(x, y)); f = form(x, y, s)
-        for v in (-1, 1): [e.s(f([(v * 50, q), (v * 150, q + 40)]), 9 * s, (170, 140, 86), False, False) for q in range(-130, 170, 34)]
-        for v in (-1, 1): e.s(f([(v * 30, 250), (v * 90, 360), (v * 170, 470)]), 9 * s, (120, 124, 104))
-        p = e.f(f([(0, -300), (40, -210), (66, -80), (66, 120), (40, 230), (0, 262), (-40, 230), (-66, 120), (-66, -80), (-40, -210)]), (84, 60, 38)); e.rillen(p, 1.57, 17 * s, 5 * s, SCHWARZ, 0, 1, 4); e.in_(p, f([(20, -320), (30, 280), (120, 280), (120, -320)]), (44, 31, 21), False)
-        e.f(f([(-128, -60), (0, -100), (128, -60), (120, -10), (0, -40), (-120, -10)]), LEINEN); e.f(f([(0, -100), (128, -60), (120, -10), (0, -40)]), LEINEN2, False); [e.f(f(kreis(a, b, 12)), ASCHE) for a, b in ((-28, 60), (22, 100), (-20, 150), (18, 190), (0, -180), (-26, 10))]; L.append(e)
+def a09(t0=2.0):  # Asche, dann Steine auf die Schiffe
+    L = [himmel(1.1, 21), E(.2, True).schein(300, 420, 800, (190, 160, 90), .5)]; w = E(.3); r = np.random.default_rng(6); [puff(w, r.uniform(-20, 1100), r.uniform(-30, 190), r.uniform(110, 180), (46, 42, 34), ASCHE3) for _ in range(20)]; L.append(w)
+    k = E(.5, weg=lambda t: (10 * t, 5 * math.sin(1.5 * t), 1, 0, 1)); schiff(k, form(860, 690, .42)); L.append(k); m = E(.6); meer(m, 730, (32, 36, 32), (128, 118, 84)); L.append(m)
+    e = E(1.05, weg=lambda t: (16 * t, 9 * math.sin(1.7 * t), 1, .025 * math.sin(1.5 * t), 1), mitte=(470, 1000)); f = form(480, 980, 1.18); schiff(e, f, segel=(200, 64, 40))
+    e.f(f([(-330, -66), (-240, -92), (-150, -72), (-60, -98), (50, -76), (150, -96), (250, -74), (330, -60), (300, -34), (-290, -34)]), ASCHE); e.f(f([(-186, -392), (-90, -416), (40, -410), (184, -392), (170, -376), (-170, -376)]), ASCHE); L.append(e)
     steine(L, 5, 1500, 1.5, 12, von=t0); return L
 
 
 def a11():  # der Steuermann
     L = [himmel(1.2, 23), E(.2, True, flacker=.2).schein(860, 420, 700, (240, 140, 44), .6)]; m = E(.4); meer(m, 940, (24, 28, 26), (120, 98, 44)); L.append(m); s = E(.7); s.f([(-60, 1990), (-60, 930), (240, 990), (1140, 1010), (1140, 1990)], (56, 40, 27), False); s.s([(-60, 930), (240, 990), (1140, 1010)], 16, SCHWEFEL2, False, False); L.append(s)
     r = E(.95, weg=lambda t: (0, 0, 1, -.05 + .06 * math.sin(2.2 * t), 1), mitte=(880, 1100)); r.s([(790, 420), (960, 1500)], 42, (120, 88, 52), False, False); r.s([(778, 420), (948, 1500)], 12, (190, 150, 92), False, False); L.append(r)
-    e = E(1.05); brust(e, form(440, 640, 1.05), (110, 112, 84), (58, 58, 44), -1); gesicht(e, form(440, 630, 1.22), -1, "angst", "jung", mund=.6); e.s([(700, 1090), (800, 960), (826, 800)], 92, HAUT_2); [e.f(kreis(836 + q * 5, 712 + q * 32, 62, 21), HAUT_ if q < 3 else HAUT_2) for q in range(4)]; L.append(e); steine(L, 2, 1500, .9, 15, k=5); return L
+    e = E(1.05); brust(e, form(440, 640, 1.05), (110, 112, 84), (58, 58, 44), -1); gesicht(e, form(440, 630, 1.22), -1, "angst", "jung", mund=.6); e.s([(660, 1010), (800, 1010), (838, 740)], 96, HAUT_2, True, False); e.f([(560, 940), (680, 930), (770, 990), (760, 1080), (640, 1120), (540, 1100)], (58, 58, 44)); [e.f(kreis(836 + q * 5, 712 + q * 32, 62, 21), HAUT_ if q < 3 else HAUT_2) for q in range(4)]; L.append(e); steine(L, 2, 1500, .9, 15, k=5); return L
 
 
 def a12():  # Plinius am Bug: Zitat 1
     L = [himmel(1.8, 25), E(.2, True, flacker=.2).schein(800, 420, 760, (255, 150, 50), .85)]; b = E(.3); pinie(b, 820, 330, .52, 9, (58, 48, 34), (190, 130, 48), 200); berg(b, 820, 760, 420, 430, lava=True); L.append(b); m = E(.5); meer(m, 750, (28, 30, 26), (150, 116, 48)); L.append(m)
-    e = E(1.05, weg=lambda t: (0, 8 * math.sin(1.7 * t), 1, .012 * math.sin(1.4 * t), 1), mitte=(300, 1000)); e.f([(-60, 1990), (-60, 850), (380, 830), (560, 740), (620, 700), (600, 800), (480, 1000), (420, 1990)], (52, 38, 26)); e.s([(-60, 850), (380, 830), (560, 740), (620, 700)], 18, SCHWEFEL2)
+    e = E(1.05, weg=lambda t: (0, 8 * math.sin(1.7 * t), 1, .012 * math.sin(1.4 * t), 1), mitte=(300, 1000)); e.f([(-60, 1990), (-60, 850), (380, 830), (560, 740), (620, 700), (600, 800), (480, 1000), (420, 1990)], (104, 72, 42)); e.s([(-60, 850), (380, 830), (560, 740), (620, 700)], 18, SCHWEFEL2)
     f = form(270, 580, 1.55); e.f(f([(-10, -150), (-50, -120), (-100, 0), (-130, 160), (-30, 172), (10, 0)]), MANTEL); mensch(e, f, TUNIKA, arm1=((-38, -80), (-34, -14)), arm2=((66, -130), (142, -146)), haar=(170, 164, 148), haut=(214, 164, 124)); L.append(e); steine(L, 2, 1500, .8, 17, k=4); return L
 
 
@@ -320,8 +310,8 @@ def a21():  # kaltes Wasser
 
 
 def a22(t0=2.0):  # gestützt, dann der Zusammenbruch
-    L = []; strand(L, 43, .85, 1060); L.append(E(.5, True, flacker=.25).schein(540, 640, 760, (240, 130, 50), .5)); b = E(.45); berg(b, 540, 900, 460, 420, lava=True); L.insert(2, b); fall = lambda t: weich((t - t0) / .75) ** 1.5
-    p = E(1.0, weg=lambda t: (150 * fall(t), 200 * fall(t), 1, 1.45 * fall(t), 1), mitte=(540, 960)); f = form(540, 800, 1.75); p.f(f([(-20, -150), (-54, -110), (-66, 60), (-50, 130), (20, 120), (0, -60)]), MANTEL); mensch(p, f, TUNIKA, kopf=(10, -178), hals=(0, -136), arm1=((-60, -116), (-108, -112)), arm2=((60, -116), (108, -112)), bein1=((-26, 76), (-20, 150)), bein2=((24, 78), (36, 150)), haar=(170, 164, 148), haut=(206, 160, 126), mund=True)
+    L = []; strand(L, 43, .85, 1060); L.append(E(.5, True, flacker=.25).schein(540, 640, 760, (220, 170, 80), .5)); fall = lambda t: weich((t - t0) / .75) ** 1.5
+    p = E(1.0, weg=lambda t: (-190 * fall(t), 90 * fall(t), 1, 1.5 * fall(t), 1), mitte=(540, 960)); f = form(540, 800, 1.75); p.f(f([(-20, -150), (-54, -110), (-66, 60), (-50, 130), (20, 120), (0, -60)]), MANTEL); mensch(p, f, TUNIKA, kopf=(10, -178), hals=(0, -136), arm1=((-60, -116), (-108, -112)), arm2=((60, -116), (108, -112)), bein1=((-26, 76), (-20, 150)), bein2=((24, 78), (36, 150)), haar=(170, 164, 148), haut=(206, 160, 126), mund=True)
     h = E(1.05, weg=lambda t: (-26 * fall(t), 0, 1, -.05 * fall(t), 1), mitte=(280, 1050)); mensch(h, form(290, 820, 1.65), (120, 122, 92), kopf=(10, -188), arm1=((40, -100), (84, -112)), arm2=((52, -80), (104, -72)), blick=1); g = E(1.05, weg=lambda t: (26 * fall(t), 0, 1, .05 * fall(t), 1), mitte=(800, 1050)); mensch(g, form(800, 820, 1.65), (150, 110, 40), kopf=(-10, -188), arm1=((-40, -100), (-84, -112)), arm2=((-52, -80), (-104, -72)), blick=-1); return L + [h, g, p]
 
 
@@ -356,10 +346,10 @@ def a28(t0=3.0):  # Zitat 2: Götterbilder, danach verlischt das letzte Licht
 
 
 def a30():  # das Licht kehrt zurück
-    L = [grund((196, 160, 74), (60, 54, 38), 55, .35), E(.15, True).schein(540, 560, 900, (255, 220, 120), .7)]; s = E(.15); s.f(kreis(540, 560, 104, n=40), (255, 240, 190)); L.append(s); b = E(.3); berg(b, 540, 960, 700, 300, (96, 86, 62), (190, 160, 86), 130); L.append(b); m = E(.5); meer(m, 950, (92, 92, 74), (226, 200, 120)); L.append(m)
+    L = [grund((196, 160, 74), (60, 54, 38), 55, .35), E(.15, True).schein(540, 400, 900, (255, 220, 120), .7)]; s = E(.15); s.f(kreis(540, 390, 118, n=40), (255, 240, 190)); L.append(s); b = E(.3); berg(b, 300, 960, 620, 230, (96, 86, 62), (150, 126, 70), 130); L.append(b); m = E(.5); meer(m, 950, (92, 92, 74), (226, 200, 120)); L.append(m)
     for v in (-1, 1):
         w = E(.8, weg=lambda t, v=v: (v * 190 * weich(t / 2.6), 0, 1, 0, 1)); r = np.random.default_rng(5 + v); [puff(w, 540 + v * r.uniform(150, 660), r.uniform(100, 860), r.uniform(100, 170), (74, 70, 60), (176, 150, 84), -v * .35, .1) for _ in range(20)]; L.append(w)
-    L.append(E(.9, True).strahl([(500, 560), (580, 560), (900, 1300), (180, 1300)], (255, 220, 130), .4)); return L
+    L.append(E(.9, True).strahl([(480, 390), (600, 390), (900, 1300), (180, 1300)], (255, 220, 130), .4)); return L
 
 
 def a31():  # Fund am Strand, Männer mit Blick auf den Liegenden
@@ -372,15 +362,15 @@ def a32():  # das Gesicht
 
 
 def a33():  # wie schlafend, unter dem stillen Berg
-    L = [grund((170, 140, 66), (30, 27, 20), 61, .4), E(.15, True).schein(540, 640, 800, (255, 214, 110), .55)]; b = E(.3); berg(b, 540, 880, 640, 290, (74, 66, 48), (150, 126, 70), 150); b.s([(540, 590), (560, 520), (520, 440), (560, 340), (530, 260)], 26, (110, 98, 70)); L.append(b); m = E(.5); meer(m, 870, (72, 74, 60), (220, 190, 104)); L.append(m); s = E(.8); s.f([(-60, 970), (300, 950), (700, 966), (1140, 944), (1140, 1990), (-60, 1990)], (120, 110, 84)); L.append(s)
+    L = [grund((170, 140, 66), (30, 27, 20), 61, .4), E(.15, True).schein(540, 640, 800, (255, 214, 110), .55)]; b = E(.3); berg(b, 540, 880, 640, 290, (74, 66, 48), (150, 126, 70), 150); b.s([(540, 590), (556, 540), (526, 480), (554, 420), (536, 370)], 26, (110, 98, 70)); L.append(b); m = E(.5); meer(m, 870, (72, 74, 60), (220, 190, 104)); L.append(m); s = E(.8); s.f([(-60, 970), (300, 950), (700, 966), (1140, 944), (1140, 1990), (-60, 1990)], (120, 110, 84)); L.append(s)
     e = E(1.05); f = form(490, 1080, 1.18); e.f(f([(-320, 16), (0, 2), (440, 14), (400, 40), (0, 52), (-300, 42)]), (62, 57, 44)); liegend(e, f, kissen_=True); L.append(e); return L
 
 
-PLAN = [("a01", None, "schnee", ""), ("a02", "Denn vom Himmel", "schnee", "schlag"), ("a03", "Der Golf", "", "blende"), ("a04", "Der Vesuv bricht", "funken", "schlag"), ("a05", "Alle fliehen", "funken", "hart"), ("a06", "Nur ein Mann", "staub", "tinte"), ("a07", "Plinius der Ältere", "staub", "hart"), ("a08", "Eine Frau am", "funken", "hart"),
+PLAN = [("a01", None, "schnee", ""), ("a02", "Denn vom Himmel", "schnee", "schlag"), ("a03", "Der Golf", "", "blende"), ("a04", "Der Vesuv bricht", "funken", "schlag"), ("a06", "Nur ein Mann", "staub", "tinte"), ("a07", "Plinius der Ältere", "staub", "hart"), ("a08", "Eine Frau am", "funken", "hart"),
         ("a09", "Asche fällt", "schnee", "blende"), ("a11", "Der Steuermann", "schnee", "hart"), ("a12", "Doch Plinius", "funken", "hart"), ("a13", "Er landet", "schnee", "tinte"), ("a15", "Er nimmt", "", "hart"), ("a16", "Er isst", "staub", "hart"), ("a17", "Dann schläft", "staub", "blende"), ("a18", "Man hört", "staub", "hart"),
         ("a19", "Draußen brennt", "glut", "schlag"), ("a20", "Am Morgen", "schnee", "blende"), ("a21", "Am Strand bittet", "schnee", "hart"), ("a22", "Zwei Sklaven", "schnee", "hart"), ("a24", "Auf der anderen", "schnee", "blende"), ("a25", "Er ist siebzehn", "schnee", "hart"), ("a26", "Um ihn herum", "schnee", "hart"), ("a27", "Später schreibt", "staub", "blende"),
-        ("a28", "Viele glaubten", "schnee", "tinte"), ("a30", "Doch das Licht", "gold", "blende"), ("a31", "Am Strand findet", "gold", "hart"), ("a32", "Er sieht nicht", "staub", "hart"), ("a33", "Er sieht aus als", "gold", "blende")]
+        ("a28", "glaubten es gebe", "schnee", "tinte"), ("a30", "Doch das Licht", "gold", "blende"), ("a31", "Am Strand findet", "gold", "hart"), ("a32", "Er sieht nicht", "staub", "hart"), ("a33", "Er sieht aus als", "gold", "blende")]
 ZITATE = [("Den Mutigen", "Glück", "Plinius der Ältere auf See", "Plinius der Jüngere, Briefe VI 16"), ("Viele glaubten", "Welt", "Plinius der Jüngere", "Briefe VI 20, an Tacitus")]
-TITEL = ("a03", [("VESUV", 236, "GARABD.TTF", 120, 26, False), ("79 NACH CHRISTUS", 328, "GARABD.TTF", 44, 9, True)]); SCHLUSS = [("Wärst du umgekehrt?", 470, "GARAIT.TTF", 78, 0, False)]
-ZEITEN = {"a09": ("Dann fallen", 1, 0), "a22": ("bricht er zusammen", 0, .05), "a28": ("Und dies sei", 0, 0)}
-STOESSE = [("Dann fallen", 1, .1), ("bricht er zusammen", 0, .7)]; ERSETZEN = {"neunundsiebzig": "79"}; STICH = (1.02, 1.0, .90)
+TITEL = ("a03", [("VESUV", 236, "GARABD.TTF", 120, 26, False), ("79 NACH CHRISTUS", 328, "GARABD.TTF", 44, 9, True)]); SCHLUSS = [("Wärst du umgekehrt?", 270, "GARAIT.TTF", 78, 0, False)]
+ZEITEN = {"a04": ("Alle fliehen", 0, 0), "a09": ("Dann fallen", 1, 0), "a22": ("Dann bricht", 0, .1), "a28": ("Und dies sei", 0, 0)}
+STOESSE = [("Dann fallen", 1, .1), ("Dann bricht", 0, .85)]; ERSETZEN = {"neunundsiebzig": "79"}; STICH = (1.02, 1.0, .90)

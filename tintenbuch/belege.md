@@ -2,7 +2,7 @@
 
 Diese Wortlaute sind bereits geprüft und dürfen ohne erneutes Öffnen der Seiten verwendet werden. Nur Angaben von hier oder selbst belegte Angaben in den Sprechtext nehmen. Übersetzungen selbst anfertigen.
 
-## Vesuv, 79 n. Chr. (vollständig, Empfehlung für das nächste Video)
+## Vesuv, 79 n. Chr. (verwendet: Ordner vesuv)
 Quelle: Plinius der Jüngere, Briefe VI 16 und VI 20 an Tacitus, lateinischer Text: https://www.thelatinlibrary.com/pliny.ep6.html (geöffnet und gelesen)
 - VI 16,11: „Fortes“ inquit „fortuna iuvat: Pomponianum pete.“ Der Steuermann rät zur Umkehr, Plinius der Ältere fährt weiter.
 - VI 20,14: „Audires ululatus feminarum, infantum quiritatus, clamores virorum“
