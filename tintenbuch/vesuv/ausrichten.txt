@@ -1,0 +1,6 @@
+geschätzt: ['neunundsiebzig.'] gehört: ['79']
+geschätzt: ['Vesuv'] gehört: ['wesuf']
+geschätzt: ['isst'] gehört: ['ist']
+geschätzt: ['Tür', 'schnarchen.'] gehört: ['türschnarchen']
+geschätzt: ['siebzehn.'] gehört: ['17']
+183/189 Wörter erkannt, Ende 79.8s
