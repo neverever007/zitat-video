@@ -5,14 +5,23 @@ import math
 
 import cv2
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 W, H = 1080, 1920
+class Fett(ImageFont.FreeTypeFont):
+    """Fetter Schnitt aus dem normalen: Der mitgelieferte fette Schnitt der freien EB Garamond hat keine Umlaute."""
+    def getmask2(self, text, mode="", direction=None, features=None, language=None, stroke_width=0, *a, **k): return super().getmask2(text, mode, direction, features, language, stroke_width + self.size * .010, *a, **k)
+
+
 def schrift(name, gr):
     """Garamond der Reihe: EB Garamond (freie Lizenz, Ordner schriften/), überall gleich"""
-    from PIL import ImageFont
-    f = {"GARABD.TTF": "EBGaramond12-Bold.otf", "GARAIT.TTF": "EBGaramond12-Italic.otf", "GARA.TTF": "EBGaramond12-Regular.otf"}.get(name, name)
-    return ImageFont.truetype(str(Path(__file__).resolve().parent / "schriften" / f), int(gr * .96))
+    f = {"GARABD.TTF": "EBGaramond12-Regular.otf", "GARAIT.TTF": "EBGaramond12-Italic.otf", "GARA.TTF": "EBGaramond12-Regular.otf"}.get(name, name)
+    return (Fett if name == "GARABD.TTF" else ImageFont.truetype)(str(Path(__file__).resolve().parent / "schriften" / f), int(gr * .96))
+
+
+def fehlende(text, f):
+    """Zeichen, die die Schrift nicht kennt (sie erscheinen im Bild als leeres Kästchen)"""
+    leer = bytes(f.getmask("\uffff")); return sorted({c for c in text if not c.isspace() and bytes(f.getmask(c)) == leer})
 
 
 SCHWARZ, NACHT, BLAU, HELLBLAU = (7, 7, 10), (14, 19, 28), (36, 54, 72), (112, 146, 166)

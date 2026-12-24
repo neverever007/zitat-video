@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 O = Path(sys.argv[1]).resolve(); os.environ["TINTE_ORDNER"] = str(O); WERK = Path(__file__).resolve().parent; sys.path.insert(0, str(WERK))
 import numpy as np, film as R
+from nacht import fehlende
 V = O / "fertig.mp4"; F, H = [], []; fehler = lambda ok, s: None if ok else F.append(s); hinweis = lambda ok, s: None if ok else H.append(s)
 M = json.load(open(O / "video.json", encoding="utf8")); sk = open(O / "skript.md", encoding="utf8").read()
 ff = lambda *a: subprocess.run([R.FF, "-hide_banner", *a], capture_output=True)
@@ -25,6 +26,9 @@ for a_, e_, p in R.PH:
 for _, _, p, _, s1, s2 in R.QU: fehler(len(R.zeilen(p, R.FQ, R.CAP_W)) <= 6, f"Zitat zu lang: {p[0][0]}…"); fehler(all(R._d.textlength("— " + s, font=R.FQ_S) <= 720 for s in (s1, s2)), f"Quellenzeile zu breit: {s1} / {s2}"); fehler(s1.strip() and s2.strip(), "Zitat ohne Quelle")
 for zeil in ([R.szenen.TITEL[1]] if R.X("TITEL", None) else []) + ([R.szenen.SCHLUSS] if R.X("SCHLUSS", None) else []):
     for txt, y, fo, gr, sp, _ in zeil: br = sum(R._d.textlength(x, font=R.schrift(fo, gr)) for x in txt) + sp * (len(txt) - 1); fehler(br <= 900, f"Titelzeile zu breit: {txt}")
+texte = [(x[0], R.FONT) for _, _, p, *_ in [(0, 0, q[2]) for q in R.PH] for x in p] + [(x[0], R.FQ) for q in R.QU for x in q[2]] + [("— " + s, R.FQ_S) for q in R.QU for s in q[4:6]]
+texte += [(z_[0], R.schrift(z_[2], z_[3])) for zeil in ([R.szenen.TITEL[1]] if R.X("TITEL", None) else []) + ([R.szenen.SCHLUSS] if R.X("SCHLUSS", None) else []) for z_ in zeil]
+for f_ in {id(f): f for _, f in texte}.values(): weg = fehlende("".join(s for s, f in texte if f is f_), f_); fehler(not weg, f"Schrift kennt diese Zeichen nicht (leere Kästchen im Bild): {weg}")
 # Text und Belege
 fehler("## Belege" in sk, "skript.md ohne Belege"); bel = sk.split("## Belege")[-1]; fehler(len(re.findall(r"^- Zitat", bel, re.M)) >= len(R.Q), "nicht jedes Zitat ist belegt"); fehler(not re.search(r"\[[^\]]+\]", sk.split("## Belege")[0]), "Regieanweisung in eckigen Klammern im Sprechtext")
 offen = re.findall(r"^- (?=.*(?:OFFEN|UNGEPRÜFT)).*$", bel, re.M); fehler(not offen, f"ungeprüfte Belege: {offen}")
