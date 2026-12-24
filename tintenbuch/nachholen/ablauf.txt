@@ -2,3 +2,6 @@
 ✓ Webseite und App: leichensynode bereitgelegt
 ✓ Webseite und App: vesuv bereitgelegt
 ✓ Webseite und App: anne-boleyn bereitgelegt
+✓ youtube nachgeholt, leichensynode: {'youtube': 'https://youtube.com/shorts/dM2dXGm_WUo', 'zeit': None}
+✓ youtube nachgeholt, vesuv: {'youtube': 'https://youtube.com/shorts/DAeiwi8Grh0', 'zeit': '2026-12-24T17:00:00Z'}
+✓ youtube nachgeholt, anne-boleyn: {'youtube': 'https://youtube.com/shorts/jz5hxNCJULY', 'zeit': None}
