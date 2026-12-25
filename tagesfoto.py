@@ -32,9 +32,9 @@ KANAELE = {"zdt.social.daily": ("zitat", (17, 0)),
            "wdt.social": ("wort", (17, 30)),
            "zitatdestages.animation": ("zitat", (20, 0))}
 # TikTok schneidet 9:16 auf hohen Handys oben und unten ab und legt Suchleiste (bis y 280), Knöpfe rechts (ab x 945)
-# und Beschreibung (unten) darüber. Aller Text bleibt deshalb in x 150–930 und y 300–1500.
-mv.TITLE_Y, mv.CARD_X, mv.CARD_W, mv.PAD, mv.CARD_TOP, mv.CARD_MAX_BOTTOM, mv.HINT_W, mv.MIN_QUOTE = 296, 90, 900, 60, 480, 1330, 760, 30
-UNTEN = 1500
+# und Beschreibung (unten) darüber. Aller Text bleibt deshalb in x 150–930 und y 300–1620.
+mv.TITLE_Y, mv.CARD_X, mv.CARD_W, mv.PAD, mv.CARD_TOP, mv.CARD_MAX_BOTTOM, mv.HINT_W, mv.MIN_QUOTE = 296, 90, 900, 60, 480, 1450, 760, 30
+UNTEN = 1620
 CYAN, HELL, GRAU, KARTE = (34, 211, 216), (250, 250, 250), (163, 163, 163), (24, 25, 28)
 WORT_FRAGEN = ["Kanntest du dieses Wort schon?", "Wann hast du es zuletzt benutzt?", "Wem würdest du dieses Wort schenken?",
                "Bilde einen Satz damit!", "Welches Wort fehlt dir im Alltag?"]
