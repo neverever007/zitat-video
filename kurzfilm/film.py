@@ -252,7 +252,7 @@ class Abschnitt:
         f, z, lh = passend(w, "serif", 108, 54, X1 - X0, 560, 1.2)
         a = self.aktiv(t + .1)
         # der ganze Satz steht vom ersten Bild an da: Er muss beim Scrollen sofort lesbar sein
-        lege(ziel, block((id(self), a), w, f, z, lh, [self.farbe if i == a else WEISS for i in range(len(w))], 350), 1, .97 + .03 * sanft(t))
+        lege(ziel, block((id(self), a), w, f, z, lh, [self.farbe if i == a else WEISS for i in range(len(w))], 410), 1, .97 + .03 * sanft(t))
 
     z_frage = z_haken
 
@@ -261,15 +261,15 @@ class Abschnitt:
         if self.d.get("wort"):
             w = [self.d["wort"]]
             f, z, lh = passend(w, "serif", 104, 40, X1 - X0, 170)
-            lege(ziel, block((id(self), "w"), w, f, z, lh, [self.farbe], 350), sanft(t / .3))
+            lege(ziel, block((id(self), "w"), w, f, z, lh, [self.farbe], 410), sanft(t / .3))
 
     z_beispiel = z_erklaerung
 
     def z_autor(self, ziel, ctx, t):
         w = self.d["name"].split()
         f, z, lh = passend(w, "serif", 112, 50, X1 - X0, 330, 1.12)
-        lege(ziel, block((id(self), "n"), w, f, z, lh, [WEISS] * len(w), 330), min(1, t / .15), .8 + .2 * federn(t / .35))
-        y = 330 + len(z) * lh + 26
+        lege(ziel, block((id(self), "n"), w, f, z, lh, [WEISS] * len(w), 390), min(1, t / .15), .8 + .2 * federn(t / .35))
+        y = 390 + len(z) * lh + 26
         if self.d["leben"]:
             lege(ziel, block((id(self), "l"), [self.d["leben"]], schrift("fett", 46), [[0]], 60, [self.farbe], y), sanft((t - .35) / .3))
         n = len(w)
@@ -284,8 +284,8 @@ class Abschnitt:
         f, z, lh = passend(w, "serif", 92, 38, X1 - X0, 740, 1.3)
         a = self.aktiv(t)
         farben = [self.farbe if i == a and t < self.zeiten[a] + 1 else WEISS if self.erster or i <= a else (150, 150, 160) for i in range(len(w))]
-        lege(ziel, block((id(self), a if self.farbe in farben else -1), w, f, z, lh, farben, 350), da(0, .25))
-        y = 350 + len(z) * lh + 34
+        lege(ziel, block((id(self), a if self.farbe in farben else -1), w, f, z, lh, farben, 410), da(0, .25))
+        y = 410 + len(z) * lh + 34
         if self.d.get("autor"):
             q = f"— {self.d['autor']}".split()
             g, zz, l2 = passend(q, "fett", 48, 34, X1 - X0, 130, 1.2)
@@ -299,8 +299,8 @@ class Abschnitt:
     def z_wort(self, ziel, ctx, t):
         w = [self.d["wort"]]
         f, z, lh = passend(w, "serif", 150, 44, X1 - X0, 240, 1.2)
-        lege(ziel, block((id(self), "w"), w, f, z, lh, [self.farbe], 350), 1 if self.erster else min(1, t / .12), 1 if self.erster else .75 + .25 * federn(t / .4))
-        y = 350 + lh + 16
+        lege(ziel, block((id(self), "w"), w, f, z, lh, [self.farbe], 410), 1 if self.erster else min(1, t / .12), 1 if self.erster else .75 + .25 * federn(t / .4))
+        y = 410 + lh + 16
         for i, (q, art, gr, c) in enumerate(((self.d.get("laut"), "sans", 44, WEISS), (self.d.get("wortart"), "kursiv", 42, (220, 214, 206)))):
             if q:
                 lege(ziel, block((id(self), "x", i), [q], schrift(art, gr), [[0]], 60, [c], y + 64 * i), 1 if self.erster else sanft((t - .3 - .15 * i) / .3))
@@ -328,7 +328,7 @@ class Abschnitt:
         wahl, pos, geloest = self.d["wahl"], 0 if self.d.get("stumm") else len(self.d["frage"].split()), t > self.ende - 1.0
         w = self.d["frage"].split()
         f, z, lh = passend(w, "serif", 68, 40, X1 - X0, 90, 1.2)
-        lege(ziel, block((id(self), "f"), w, f, z, lh, [WEISS] * len(w), 330), sanft(t / .2))
+        lege(ziel, block((id(self), "f"), w, f, z, lh, [WEISS] * len(w), 390), sanft(t / .2))
         start = []
         for w in wahl:
             start.append(self.zeiten[min(pos, len(self.zeiten) - 1)])
@@ -337,7 +337,7 @@ class Abschnitt:
             u = (t - start[i] + .08) / .3
             if u <= 0:
                 continue
-            y, r = 460 + 158 * i, i == self.d["richtig"]
+            y, r = 520 + 158 * i, i == self.d["richtig"]
             dx = (1 - sanft(u)) * -60
             f = GRUEN if geloest and r else (16, 18, 34)
             pille(ctx, X0 + dx, y, X1 - X0, 126, f, (.92 if r or not geloest else .45) * sanft(u), self.farbe if not geloest else None)
@@ -354,7 +354,7 @@ class Abschnitt:
             ctx.get_target().flush()
             lege(ziel, self.klar((i, "abc", geloest and r), [b], schrift("fett", 44), [[0]], 54, (14, 14, 24) if not (geloest and r) else WEISS, y + 60, X0 + 64), a)
         if not geloest:
-            self.zaehler(ziel, ctx, t, 460 + 158 * 3 + 80)
+            self.zaehler(ziel, ctx, t, 520 + 158 * 3 + 80)
 
     def klar(self, k, w, f, z, lh, c, y, mitte=MITTE + 40):
         """Text ohne Schatten (auf hellen Flächen)"""
@@ -536,6 +536,8 @@ def drehe(teile, day, name, ziel, sprich, make_music, titel=""):
                 bild = cv2.addWeighted(bild, u, v, 1 - u, 0)
         elif alt is not None:
             alt.szene, alt = None, None
+        bild = np.ascontiguousarray(bild)
+        schriftzug(bild, "Zitat des Tages" if name == "zitat" else "Wort des Tages", farbe)
         enc.stdin.write(cv2.add(bild, korn[fi % 3]).tobytes())
     enc.stdin.close()
     if enc.wait():
@@ -543,6 +545,13 @@ def drehe(teile, day, name, ziel, sprich, make_music, titel=""):
     for p in (musik, ger, audio):
         p.unlink(missing_ok=True)
     return Path(ziel), abschnitte
+
+
+def schriftzug(ziel, text, farbe):
+    """„Zitat des Tages“ / „Wort des Tages“ steht das ganze Video über da, ohne Logo (Wunsch des Nutzers vom 25.12.2026).
+    Lage: unter der Suchleiste von TikTok (endet bei y 280), links von den Knöpfen, über allem anderen Text."""
+    lege(ziel, block(("schriftzug", text), [text], schrift("serif", 46), [[0]], 62, [WEISS], 294))
+    cv2.rectangle(ziel, (MITTE - 42, 362), (MITTE + 42, 366), (farbe[2], farbe[1], farbe[0], 255), -1)
 
 
 def uebersicht(video, ziel, n=12):
