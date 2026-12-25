@@ -1,6 +1,6 @@
 name: Tagesfoto auf TikTok
 
-# Zitat und Wort des Tages als Bild mit Musik (Standbild-Video), zusätzlich zu den Videos (tagesfoto.py).
+# Zitat und Wort des Tages als Foto-Beitrag, zusätzlich zu den Videos (tagesfoto.py).
 # Der Zeitplan gilt erst, wenn diese Datei auf master liegt. Ein Push auf den Zweig legt nur Entwürfe in Buffer an.
 on:
   schedule:
@@ -39,8 +39,8 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - name: Schriften und ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-roboto-unhinted ffmpeg > /dev/null && fc-cache -f
+      - name: Schriften
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-roboto-unhinted > /dev/null && fc-cache -f
       - run: pip install -q -r requirements.txt
       - name: Bilder bauen und an Buffer geben
         env:
@@ -54,8 +54,6 @@ jobs:
         if: always()
         with:
           name: tagesfoto
-          path: |
-            out/*.jpg
-            out/*.mp4
+          path: out/*.jpg
           retention-days: 7
           if-no-files-found: ignore

@@ -1,11 +1,11 @@
-"""Tägliche Bild-Beiträge mit Musik für TikTok über Buffer – zusätzlich zu den Videos.
+"""Tägliche Foto-Beiträge für TikTok über Buffer – zusätzlich zu den Videos.
 
   zdt.social.daily         nur Zitat des Tages
   wdt.social               nur Wort des Tages
   zitatdestages.animation  nur Zitat des Tages
 Zitat und Wort werden nie gemischt (Wunsch des Nutzers vom 25.12.2026).
 
-Buffer kann TikTok-Fotos keine Musik mitgeben. Deshalb wird das Bild als kurzes Standbild-Video mit Musik hochgeladen.
+Es müssen echte Fotos sein, kein Standbild-Video (Wunsch des Nutzers vom 25.12.2026). Musik geht dabei nicht: Buffer hat dafür kein Feld.
 
 Aufruf: python tagesfoto.py          Umgebung wie make_video.py, dazu
   MODE = draft (Standard: nur Entwürfe in Buffer) | scheduled (abends einplanen) | render (nur Dateien nach out/)
@@ -18,7 +18,6 @@ import json
 import os
 import random
 import re
-import subprocess
 import sys
 
 import requests
@@ -105,19 +104,6 @@ def wort_bild(w, day):
     return img
 
 
-def video(jpg, ziel, art, day, text):
-    """Standbild mit Musik; Länge nach Lesezeit, je Tag und Inhalt ein anderer Ausschnitt des Stücks."""
-    dauer = max(10.0, min(20.0, 5 + len(text.split()) / 2.5))
-    musik = ziel.with_suffix(".wav")
-    mv.make_music(musik, dauer, random.Random(f"musik-{art}-{day}"))
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", "30", "-i", str(jpg), "-i", str(musik),
-                    "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium",
-                    "-tune", "stillimage", "-crf", "16", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-                    "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100", "-c:a", "aac", "-b:a", "192k",
-                    "-t", f"{dauer:.2f}", "-movflags", "+faststart", str(ziel)], check=True)
-    musik.unlink()
-
-
 def texte(q, w, day):
     zitat = mv.caption(q, "tiktok", day) if q else ""
     wort = (f"📖 {w['wort']}: {w.get('definition') or ''}\n\n{mv.pick(WORT_FRAGEN, day, 'wort', 2)}\n\n"
@@ -139,13 +125,9 @@ def lege(name, daten, typ):
 
 
 def eimer():
-    soll = {"id": BUCKET, "name": BUCKET, "public": True, "file_size_limit": 20971520,
-            "allowed_mime_types": ["image/jpeg", "video/mp4", "application/json"]}
-    b = sb("GET", f"bucket/{BUCKET}")
-    if not b.ok:
-        mv.check(sb("POST", "bucket", json=soll), "Bucket anlegen")
-    elif "video/mp4" not in (b.json().get("allowed_mime_types") or []):
-        mv.check(sb("PUT", f"bucket/{BUCKET}", json=soll), "Bucket anpassen")
+    if not sb("GET", f"bucket/{BUCKET}").ok:
+        mv.check(sb("POST", "bucket", json={"id": BUCKET, "name": BUCKET, "public": True, "file_size_limit": 10485760,
+                                            "allowed_mime_types": ["image/jpeg", "application/json"]}), "Bucket anlegen")
 
 
 def merker_lesen(name):
@@ -168,7 +150,7 @@ def aufraeumen(heute):
 def beitrag(kanal, text, url, mode, faellig):
     zeit = {"mode": "addToQueue", "saveToDraft": True} if mode == "draft" else {"mode": "customScheduled", "dueAt": mv.iso_utc(faellig)}
     e = mv.gql(kanal["_key"], mv.CREATE_POST, {"input": {"channelId": kanal["id"], "text": text, "schedulingType": "automatic",
-                                                         "assets": [{"video": {"url": url, "metadata": {"thumbnailOffset": 1000}}}], **zeit}})["createPost"]
+                                                         "assets": [{"image": {"url": url}}], **zeit}})["createPost"]
     if e["__typename"] != "PostActionSuccess":
         raise RuntimeError(e.get("message") or e["__typename"])
     return e["post"]
@@ -180,16 +162,14 @@ def main():
         sys.exit(f"Unbekannter Modus {mode}")
     jetzt = dt.datetime.now(mv.BERLIN)
     day = dt.date.fromisoformat(os.environ["DAY"]) if os.environ.get("DAY") else jetzt.date()
-    fehler, daten, videos = [], {}, {}
+    fehler, daten, bilder = [], {}, {}
     mv.OUT.mkdir(exist_ok=True)
     for art, laden, malen in (("zitat", mv.fetch_quote, zitat_bild), ("wort", wort_laden, wort_bild)):
         try:
             daten[art] = laden(day)
             jpg = mv.OUT / f"{day}-{art}.jpg"
             malen(daten[art], day).save(jpg, "JPEG", quality=95, subsampling=0)
-            inhalt = daten[art]["text"] if art == "zitat" else f"{daten[art].get('definition')} {daten[art].get('beispielsatz')}"
-            video(jpg, jpg.with_suffix(".mp4"), art, day, inhalt)
-            videos[art] = jpg.with_suffix(".mp4").read_bytes()
+            bilder[art] = jpg.read_bytes()
         except (Exception, SystemExit) as x:
             fehler.append(art)
             print(f"✗ {art}: {str(x)[:300]}")
@@ -198,7 +178,7 @@ def main():
         sys.exit(1 if fehler else 0)
 
     eimer()
-    urls = {art: lege(f"{day}-{art}.mp4", b, "video/mp4") for art, b in videos.items()}
+    urls = {art: lege(f"{day}-{art}.jpg", b, "image/jpeg") for art, b in bilder.items()}
     name = f"{day}-{mode}.json"
     fertig = merker_lesen(name)
     alle = [c for c in mv.buffer_channels() if c["service"] == "tiktok" and not c.get("isDisconnected")]
@@ -207,7 +187,7 @@ def main():
             print(f"{kanal}: schon erledigt ({fertig[kanal]})")
             continue
         if art not in urls:
-            print(f"✗ {kanal}: Video fehlt")
+            print(f"✗ {kanal}: Bild fehlt")
             fehler.append(kanal)
             continue
         c = next((c for c in alle if kanal in ((c.get("name") or "").lower(), (c.get("displayName") or "").lower().lstrip("@"))), None)
