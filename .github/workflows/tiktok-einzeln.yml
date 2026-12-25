@@ -17,7 +17,7 @@ on:
         description: "now = sofort posten, draft = nur Entwurf in Buffer, liste = nur TikTok-Kanäle anzeigen"
         default: "now"
       kanal:
-        description: "TikTok-Benutzername (leer = alle verbundenen TikTok-Kanäle)"
+        description: "TikTok-Benutzername (genau ein Kanal)"
         default: "zdt.social"
       thumb_sek:
         description: "Sekunde für das Vorschaubild"

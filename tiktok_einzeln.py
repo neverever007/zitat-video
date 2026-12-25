@@ -55,6 +55,8 @@ def main():
                 and (not ziel or ziel in ((c.get("name") or "").lower(), (c.get("displayName") or "").lower().lstrip("@")))]
     if not channels:
         sys.exit(f"Kein verbundener TikTok-Kanal „{ziel or 'beliebig'}“ bei Buffer gefunden")
+    if len(channels) > 1:  # nie dasselbe Video auf mehreren Kanälen (Wunsch des Nutzers vom 26.12.2026)
+        sys.exit("Mehrere TikTok-Kanäle passen: bitte genau einen angeben (TIKTOK_KANAL)")
     for ch in channels:
         post = mv.create_post(ch, text, url, mode, dt.datetime.now(dt.timezone.utc), {})
         print(f"TikTok {ch.get('displayName') or ch['name']}: {post}")

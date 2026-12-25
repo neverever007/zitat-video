@@ -2,7 +2,7 @@
 
   zdt.social.daily         nur Zitat des Tages
   wdt.social               nur Wort des Tages
-  zitatdestages.animation  nur Zitat des Tages
+Nie dasselbe Foto auf zwei Kanälen: zitatdestages.animation bekommt deshalb keins mehr (Wunsch des Nutzers vom 26.12.2026).
 Zitat und Wort werden nie gemischt (Wunsch des Nutzers vom 25.12.2026).
 
 Es müssen echte Fotos sein, kein Standbild-Video (Wunsch des Nutzers vom 25.12.2026). Musik geht dabei nicht: Buffer hat dafür kein Feld.
@@ -29,8 +29,8 @@ import make_video as mv
 BUCKET, W, H = "tagesfoto", mv.W, mv.H
 # Kanal: (Inhalt, früheste Uhrzeit). Zufällig bis 60 Minuten später, mit Abstand zu den Videos (Tintenbuch: 8, 13, 18 Uhr)
 KANAELE = {"zdt.social.daily": ("zitat", (17, 0)),
-           "wdt.social": ("wort", (17, 30)),
-           "zitatdestages.animation": ("zitat", (20, 0))}
+           "wdt.social": ("wort", (17, 30))}
+assert len({art for art, _ in KANAELE.values()}) == len(KANAELE), "Dasselbe Foto darf nicht auf zwei Kanäle"
 # TikTok schneidet 9:16 auf hohen Handys oben und unten ab und legt Suchleiste (bis y 280), Knöpfe rechts (ab x 945)
 # und Beschreibung (unten) darüber. Aller Text bleibt deshalb in x 150–930 und y 300–1620.
 mv.TITLE_Y, mv.CARD_X, mv.CARD_W, mv.PAD, mv.CARD_TOP, mv.CARD_MAX_BOTTOM, mv.HINT_W, mv.MIN_QUOTE = 296, 90, 900, 60, 480, 1450, 760, 30
