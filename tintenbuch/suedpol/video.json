@@ -1,0 +1,14 @@
+{
+ "titel": "Der Brief am Südpol – Scotts letzter Weg",
+ "thema": "Scotts Rückweg vom Südpol", "palette": "Eisblau und Knochen", "klang": "Tiefer Chor, Harfe, Cello, Polarwind", "einstieg": "Gegenstand", "epoche": "Entdeckerzeit",
+ "motive": ["Brief", "Schlitten", "Schwarze Fahne", "Hundespuren", "Tagebuch", "Zelt", "Schneesturm", "Erfrorene Füße", "Schneehügel", "Kreuz aus Skiern", "Eisberg", "Amundsen", "Eisgesicht"],
+ "bild_sekunde": 1.5,
+ "tiktok": "Am Südpol wartet ein Brief auf ihn. Geschrieben hat ihn der Sieger. Der Rückweg wird sein letzter. Hättest du Oates gehen lassen? #geschichte #südpol #scott #antarktis #zitate",
+ "youtube": {
+  "title": "Am Südpol lag ein Brief. Vom Sieger. (Scott, 1912) #shorts",
+  "description": "Im Januar 1912 erreichen Robert Scott und vier Gefährten den Südpol und finden das Zelt von Roald Amundsen, der schneller war. Darin liegt eine Nachricht an Scott. Keiner der fünf überlebt den Rückweg. Zitate: Scotts Tagebuch vom 17. Januar und 29. März 1912; die Worte von Lawrence Oates, wie Scott sie im März 1912 aufschrieb. Eigene Übersetzung aus dem Englischen.\n\nBild und Musik: Mit KI erstellt (Animation und Klangsynthese: Claude). Stimme: KI-Sprachausgabe (ElevenLabs).\n\n#geschichte #südpol #shorts",
+  "tags": ["Südpol", "Robert Scott", "Roald Amundsen", "Lawrence Oates", "Antarktis", "Terra Nova Expedition", "Geschichte", "Zitate"]
+ },
+ "quellen": ["Robert F. Scott, Tagebuch der Terra-Nova-Expedition, 17. Januar, 18. Januar, 16./17. März und 29. März 1912", "Wikipedia: Terra Nova Expedition; Lawrence Oates", "Polar Record 2011: Captain Scott's last camp, Ross Ice Shelf"],
+ "autoren": [{"name": "Robert Falcon Scott", "ab": 0}]
+}
