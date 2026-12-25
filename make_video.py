@@ -1052,6 +1052,7 @@ def report_status(day: dt.date):
 
 
 def run(mode: str, day: dt.date, now: dt.datetime):
+    global THUMB_MS
     due = dt.datetime(day.year, day.month, day.day, POST_HOUR, 0, tzinfo=BERLIN)
     if mode == "status":
         report_status(day)
@@ -1092,8 +1093,19 @@ def run(mode: str, day: dt.date, now: dt.datetime):
     quote = fetch_quote(day)
     log(f"Zitat: „{quote['text']}“ — {quote['author']}")
     video = render(quote, day, ads=True)
-    # TikTok bekommt eine eigene Fassung ohne Werbung
-    video_tiktok = render(quote, day, ads=False) if any(c["service"] == "tiktok" for c in channels) or mode in ("render", "preview") else None
+    # TikTok bekommt einen eigenen gezeichneten Kurzfilm (kurzfilm/film.py). Das Kartenvideo hatte dort dauerhaft null Aufrufe.
+    # Klappt der Film nicht, geht auf TikTok nichts raus: Der nächste stündliche Lauf versucht es erneut, alle anderen Kanäle laufen weiter.
+    thumb = THUMB_MS
+    video_tiktok, text_tiktok, thumb_tiktok, ohne_tiktok = None, "", thumb, []
+    if any(c["service"] == "tiktok" for c in channels) or mode in ("render", "preview"):
+        try:
+            from kurzfilm import film
+            video_tiktok, text_tiktok = film.zitat(quote, day)
+            thumb_tiktok = film.VORSCHAU_MS
+        except Exception:
+            log("TikTok-Kurzfilm fehlgeschlagen:", traceback.format_exc())
+            ohne_tiktok = ["tiktok"]
+            channels = [c for c in channels if c["service"] != "tiktok"]
     if mode == "render":
         return
     ensure_bucket()
@@ -1122,7 +1134,7 @@ def run(mode: str, day: dt.date, now: dt.datetime):
         log("8:00 Uhr ist schon vorbei – poste sofort.")
         mode = "now"
 
-    results, failed, history = {}, [], []
+    results, failed, history = {}, list(ohne_tiktok), []
     for ch in channels:
         try:
             if ch["id"] == youtube_tag.ID:
@@ -1135,7 +1147,8 @@ def run(mode: str, day: dt.date, now: dt.datetime):
             if ch["service"] == "tiktok" and mode in ("now", "scheduled"):
                 d = tiktok_due(day)
                 m = "scheduled" if d > dt.datetime.now(BERLIN) + dt.timedelta(minutes=5) else "now"
-            post = create_post(ch, caption(quote, ch["service"], day), url_tiktok if ch["service"] == "tiktok" else url, m, d, quote)
+            THUMB_MS = thumb_tiktok if ch["service"] == "tiktok" else thumb
+            post = create_post(ch, text_tiktok if ch["service"] == "tiktok" else caption(quote, ch["service"], day), url_tiktok if ch["service"] == "tiktok" else url, m, d, quote)
             results[ch["id"]] = {"service": ch["service"], **post}
             log(f"✓ {ch['service']}: {post.get('status')} {post.get('dueAt') or ''}")
             history.append({"platform": ch["service"], "status": "scheduled", "post_id": post.get("id"),
