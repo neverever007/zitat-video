@@ -4,8 +4,8 @@ import difflib
 import random
 import re
 
-ZITAT_ART = ("fakt", "ergaenzen", "wer", "alter")      # Reihenfolge je Tag; was nicht passt, wird übersprungen
-WORT_ART = ("raetsel", "luecke", "kennst")
+ZITAT_ART = ("wer", "fakt", "alter")      # Reihenfolge je Tag; was nicht passt, wird übersprungen
+WORT_ART = ("raetsel", "satz", "kennst")
 FRAGE_ZITAT = ["Stimmst du zu, oder siehst du das anders?", "Wem würdest du diesen Satz schicken?", "Was bedeutet der Satz für dich?",
                "In welchem Moment hättest du diesen Satz gebraucht?", "Hättest du das gedacht?",
                "Kanntest du den Satz schon?"]
@@ -35,19 +35,6 @@ def alter(q, day):
     return (n if not m.group(1) else round(n, -1), bool(m.group(1))) if n >= 40 else None
 
 
-def teilen(text):
-    """Zitat an einer Satzgrenze nahe der Mitte teilen: (Anfang, Ende) oder None"""
-    w = text.split()
-    if len(w) < 7:
-        return None
-    k = [i for i in range(3, len(w) - 1) if w[i - 1][-1] in ",;:–" or w[i - 1] == "–"]
-    k = [i for i in k if .3 <= i / len(w) <= .75]
-    if not k:
-        return None
-    i = min(k, key=lambda i: abs(i / len(w) - .55))
-    return " ".join(w[:i]).rstrip(" –"), " ".join(w[i:]).lstrip("– ")
-
-
 def kurz_bio(a):
     s = re.split(r"(?<=[a-zäöüß“][.!?])\s+(?=[A-ZÄÖÜ„])", sauber(a.get("bio")))
     return s[0]
@@ -62,38 +49,32 @@ def fakt(a, day):
 
 
 def zitat(q, autoren, day, art=None):
+    """Das ganze Zitat ist immer der erste Abschnitt und steht ab dem ersten Bild da (Wunsch des Nutzers vom 25.12.2026)."""
     text, name = sauber(q["text"]), sauber(q["author"])
     a = next((x for x in autoren if x["name"] == name), None)
-    mensch, rng = ist_mensch(a), random.Random(f"zitat-{day}")
-    geht = {"fakt": bool(mensch and fakt(a, day)), "ergaenzen": bool(teilen(text)), "wer": bool(mensch and len(text) < 170),
-            "alter": bool(alter(q, day))}
-    o = day.toordinal()
-    art = art or next((x for x in (ZITAT_ART[(o + i) % len(ZITAT_ART)] for i in range(4)) if geht[x]), "schlicht")
+    mensch, rng, o = ist_mensch(a), random.Random(f"zitat-{day}"), day.toordinal()
+    geht = {"fakt": bool(mensch and fakt(a, day)), "wer": bool(mensch and len(text) < 170), "alter": bool(alter(q, day))}
+    art = art or next((x for x in (ZITAT_ART[(o + i) % len(ZITAT_ART)] for i in range(len(ZITAT_ART))) if geht[x]), "schlicht")
     bio = punkt(kurz_bio(a)) if a and a.get("bio") else ""
     if text.strip("„“.!?") in bio:
         bio = ""
-    zitatteil = {"art": "zitat", "text": punkt(text), "autor": name, "quelle": sauber(q.get("source"))}
+    s = [{"art": "zitat", "text": punkt(text), "autor": "" if art == "wer" else name, "quelle": "" if art == "wer" else sauber(q.get("source"))}]
     wer = {"art": "autor", "text": f"{name}. {bio}".strip(), "name": name, "leben": (a or {}).get("life") or "", "beruf": (a or {}).get("profession") or ""}
-    if art == "fakt":
-        s = [{"art": "haken", "text": punkt(fakt(a, day)) + " Von wem ist die Rede?"}, wer, zitatteil]
-    elif art == "ergaenzen":
-        x, y = teilen(text)
-        s = [{"art": "haken", "text": "Weißt du, wie dieser Satz weitergeht?"}, {"art": "anfang", "text": x, "voll": punkt(text)},
-             {**zitatteil, "ab": len(x.split()), "text": punkt(y), "voll": punkt(text)}, wer]
-    elif art == "wer":
+    if art == "wer":
         jahr = lambda b: int(re.search(r"\d{3,4}", b.get("life") or "0000").group()) if re.search(r"\d{3,4}", b.get("life") or "") else 0
         andere = sorted((b for b in autoren if ist_mensch(b) and b["name"] != name and "v. Chr" not in b["life"]), key=lambda b: abs(jahr(b) - jahr(a)))[:14]
         wahl = [name] + [b["name"] for b in rng.sample(andere, 2)]
         rng.shuffle(wahl)
-        s = [{"art": "haken", "text": "Wer hat das gesagt?"}, {**zitatteil, "autor": "", "quelle": ""},
-             {"art": "wahl", "text": f"{wahl[0]}, {wahl[1]} oder {wahl[2]}?", "wahl": wahl, "richtig": wahl.index(name), "pause": 2.6}, wer]
+        s.append({"art": "wahl", "text": f"Wer hat das gesagt? {wahl[0]}, {wahl[1]} oder {wahl[2]}?", "frage": "Wer hat das gesagt?", "wahl": wahl,
+                  "richtig": wahl.index(name), "pause": 2.6})
+    elif art == "fakt":
+        wer["text"] = f"{name}. {punkt(fakt(a, day))}"
     elif art == "alter":
         n, rund = alter(q, day)
-        s = [{"art": "haken", "text": f"Dieser Satz ist {'rund ' if rund else ''}{n} Jahre alt."}, zitatteil, wer]
-    else:
-        s = [{"art": "haken", "text": "Hör dir diesen Satz einmal in Ruhe an."}, zitatteil, wer]
-    s.append({"art": "erklaerung", "text": punkt(q["explanation"])} if q.get("explanation") else {"art": "erklaerung", "text": ""})
-    s.append({"art": "frage", "text": (lambda L: L[(o * 3) % len(L)])(FRAGE_ZITAT)})
+        s.append({"art": "haken", "text": f"Dieser Satz ist {'rund ' if rund else ''}{n} Jahre alt."})
+    s.append(wer)
+    s.append({"art": "erklaerung", "text": punkt(q["explanation"]) if q.get("explanation") else ""})
+    s.append({"art": "frage", "text": FRAGE_ZITAT[(o * 5) % len(FRAGE_ZITAT)]})
     return art, [x for x in s if x["text"]]
 
 
@@ -102,46 +83,37 @@ def wort(w, andere, day, art=None):
     rng, o, name = random.Random(f"wort-{day}"), day.toordinal(), sauber(w["wort"])
     satz, definition = sauber(w.get("beispielsatz")), punkt(w["definition"])
     syn = [s for s in w.get("synonyme") or [] if s and difflib.SequenceMatcher(None, s.lower(), name.lower()).ratio() < .7]
-    woerter = satz.split()
-    treffer = [i for i, x in enumerate(woerter) if re.sub(r"[^\wäöüß]", "", x.lower()).startswith(name.lower()) and len(re.sub(r"[^\wäöüß]", "", x)) <= len(name) + 2]
     falsch = [x for x in andere if x["wort"] != name and x.get("wortart") == w.get("wortart") and x.get("synonyme")]
-    geht = {"raetsel": bool(syn and len(falsch) >= 2), "luecke": len(treffer) == 1 and len(woerter) >= 5 and len(falsch) >= 2, "kennst": True}
+    geht = {"raetsel": bool(syn and len(falsch) >= 2), "satz": bool(satz), "kennst": True}
     art = art or next(x for x in (WORT_ART[(o + i) % 3] for i in range(3)) if geht[x])
     erklaert = {"art": "erklaerung", "text": definition, "wort": name}
     beispiel = {"art": "beispiel", "text": punkt(satz), "wort": name} if satz else None
-    titel = {"art": "wort", "text": f"{name}.", "wort": name, "laut": w.get("lautschrift") or "", "wortart": w.get("wortart") or ""}
+    aehnlich = {"art": "erklaerung", "text": f"Ähnlich sind {syn[0]} und {syn[1]}.", "wort": name} if len(syn) > 1 else None
+    # Das Wort steht immer groß ab dem ersten Bild da (Wunsch des Nutzers vom 25.12.2026)
+    titel = {"art": "wort", "wort": name, "laut": w.get("lautschrift") or "", "wortart": w.get("wortart") or ""}
     if art == "raetsel":
         wahl = [syn[0]] + [x["synonyme"][0] for x in rng.sample(falsch, 2)]
         rng.shuffle(wahl)
-        s = [{**titel, "text": f"Was bedeutet {name}?"},
-             {"art": "wahl", "text": f"{wahl[0]}, {wahl[1]} oder {wahl[2]}?", "wahl": wahl, "richtig": wahl.index(syn[0]), "pause": 2.6}, erklaert, beispiel]
-    elif art == "luecke":
-        i = treffer[0]
-        form = re.search(r"[\wäöüÄÖÜß]+", woerter[i]).group()
-        wahl = [name] + [x["wort"] for x in rng.sample(falsch, 2)]
-        rng.shuffle(wahl)
-        s = [{"art": "haken", "text": "Welches Wort fehlt hier?"},
-             {"art": "luecke", "text": punkt(satz), "luecke": i, "form": form,
-              "sprech": punkt(" ".join(woerter[:i] + [woerter[i].replace(form, "hm hm")] + woerter[i + 1:]))},
-             {"art": "wahl", "text": f"{wahl[0]}, {wahl[1]} oder {wahl[2]}?", "wahl": wahl, "richtig": wahl.index(name), "pause": 2.4},
-             {**titel, "text": f"{name}: {definition}"}]
+        s = [{**titel, "text": f"{name}. Was bedeutet das?"},
+             {"art": "wahl", "text": f"{wahl[0]}, {wahl[1]} oder {wahl[2]}?", "frage": f"{name} bedeutet:", "stumm": True, "wahl": wahl, "richtig": wahl.index(syn[0]), "pause": 2.6},
+             erklaert, beispiel]
+    elif art == "satz":
+        s = [{**titel, "text": f"{name}. {punkt(satz)}"}, erklaert, aehnlich]
     else:
-        s = [{"art": "haken", "text": f"Kennst du das Wort {name}?"}, {**titel, "text": erklaert["text"]}, beispiel]
-        if len(syn) > 1:
-            s.append({"art": "erklaerung", "text": f"Ähnlich sind {syn[0]} und {syn[1]}.", "wort": name})
+        s = [{**titel, "text": f"{name}. {definition}"}, beispiel, aehnlich]
     s.append({"art": "frage", "text": FRAGE_WORT[(o * 2) % len(FRAGE_WORT)]})
     return art, [x for x in s if x and x["text"]]
 
 
 def beschreibung_zitat(q, art, day):
     """Beschreibung für TikTok, ohne ein Rätsel zu verraten"""
-    kopf = {"wer": "Wer hat das gesagt? Erst raten, dann schauen.", "ergaenzen": "Wie geht der Satz weiter? Erst raten, dann schauen."}.get(art)
-    kopf = kopf or f"„{sauber(q['text'])}“ — {sauber(q['author'])}"
+    satz = f"„{sauber(q['text'])}“"
+    kopf = f"{satz}\nWer hat das gesagt?" if art == "wer" else f"{satz} — {sauber(q['author'])}"
     themen = {"Natur & Staunen": "#natur", "Liebe & Freundschaft": "#liebe", "Humor": "#humor", "Wissen & Weisheit": "#wissen", "Kunst & Sprache": "#literatur",
               "Glaube & Seele": "#hoffnung", "Freiheit & Gesellschaft": "#geschichte"}
     return f"{kopf}\n\n#zitate {themen.get(q.get('theme'), '#philosophie')} #lernenmittiktok"
 
 
 def beschreibung_wort(w, art, day):
-    kopf = {"raetsel": f"Was bedeutet {w['wort']}? Erst raten, dann schauen.", "luecke": "Welches Wort fehlt? Schreib deinen Tipp in die Kommentare."}.get(art, f"{w['wort']}: {sauber(w['definition'])}")
+    kopf = f"{w['wort']}: Weißt du, was das bedeutet?" if art == "raetsel" else f"{w['wort']}: {sauber(w['definition'])}"
     return f"{kopf}\n\n#deutsch #wortschatz #lernenmittiktok"

@@ -225,6 +225,7 @@ class Abschnitt:
         self.woerter = (daten.get("text") or "").split()
         self.zeiten = zeiten                          # Beginn jedes Worts, gemessen ab Abschnittsbeginn
         self.st = haeppchen(self.woerter, zeiten)
+        self.erster = start < .5                     # erster Abschnitt: alles sofort da, kein Einblenden
 
     def aktiv(self, t):
         return max([i for i, z in enumerate(self.zeiten) if t >= z - .05], default=-1)
@@ -276,52 +277,35 @@ class Abschnitt:
 
     # -- das ganze Zitat, das gesprochene Wort leuchtet
     def z_zitat(self, ziel, ctx, t):
-        voll = (self.d.get("voll") or self.d["text"]).split()
-        ab = self.d.get("ab", 0)
+        voll = self.woerter
+        da = lambda s, l: 1 if self.erster else sanft((t - s) / l)
         w = ["„" + voll[0]] + voll[1:] if len(voll) > 1 else ["„" + voll[0]]
         w[-1] += "“"
         f, z, lh = passend(w, "serif", 92, 38, X1 - X0, 740, 1.3)
-        a = self.aktiv(t) + ab
-        farben = [self.farbe if i == a and t < self.zeiten[a - ab] + 1 else WEISS if i <= a or i < ab else (150, 150, 160) for i in range(len(w))]
-        lege(ziel, block((id(self), a if self.farbe in farben else -1), w, f, z, lh, farben, 350), 1 if ab else sanft(t / .25))
+        a = self.aktiv(t)
+        farben = [self.farbe if i == a and t < self.zeiten[a] + 1 else WEISS if self.erster or i <= a else (150, 150, 160) for i in range(len(w))]
+        lege(ziel, block((id(self), a if self.farbe in farben else -1), w, f, z, lh, farben, 350), da(0, .25))
         y = 350 + len(z) * lh + 34
         if self.d.get("autor"):
             q = f"— {self.d['autor']}".split()
             g, zz, l2 = passend(q, "fett", 48, 34, X1 - X0, 130, 1.2)
-            lege(ziel, block((id(self), "a"), q, g, zz, l2, [self.farbe] * len(q), y), sanft((t - self.dauer * .55) / .4))
+            lege(ziel, block((id(self), "a"), q, g, zz, l2, [self.farbe] * len(q), y), da(self.dauer * .55, .4))
             y += len(zz) * l2 + 6
             if self.d.get("quelle"):
                 q = self.d["quelle"].split()
                 g, zz, l2 = passend(q, "kursiv", 38, 28, X1 - X0, 100, 1.2)
-                lege(ziel, block((id(self), "q"), q, g, zz, l2, [(214, 210, 204)] * len(q), y), sanft((t - self.dauer * .55 - .2) / .4))
-
-    def z_anfang(self, ziel, ctx, t):
-        voll = self.d["voll"].split()
-        w = ["„" + voll[0]] + voll[1:]
-        w[-1] += "“"
-        f, z, lh = passend(w, "serif", 92, 38, X1 - X0, 740, 1.3)
-        a = self.aktiv(t)
-        n = len(self.woerter)
-        lege(ziel, block((id(self), a), w, f, z, lh, [self.farbe if i == a else WEISS if i < a else (150, 150, 160) if i < n else None for i in range(len(w))], 350), sanft(t / .25))
-        self.zaehler(ziel, ctx, t, 350 + len(z) * lh + 130)
-
-    def z_luecke(self, ziel, ctx, t):
-        w, k = list(self.woerter), self.d["luecke"]
-        w[k] = w[k].replace(self.d["form"], "_" * 6)
-        f, z, lh = passend(w, "serif", 88, 44, X1 - X0, 640, 1.32)
-        a = self.aktiv(t)
-        lege(ziel, block((id(self), a), w, f, z, lh, [self.farbe if i == k else WEISS if i <= a else (150, 150, 160) for i in range(len(w))], 350), sanft(t / .25))
+                lege(ziel, block((id(self), "q"), q, g, zz, l2, [(214, 210, 204)] * len(q), y), da(self.dauer * .55, .4))
 
     def z_wort(self, ziel, ctx, t):
         w = [self.d["wort"]]
         f, z, lh = passend(w, "serif", 150, 44, X1 - X0, 240, 1.2)
-        lege(ziel, block((id(self), "w"), w, f, z, lh, [self.farbe], 350), min(1, t / .12), .75 + .25 * federn(t / .4))
+        lege(ziel, block((id(self), "w"), w, f, z, lh, [self.farbe], 350), 1 if self.erster else min(1, t / .12), 1 if self.erster else .75 + .25 * federn(t / .4))
         y = 350 + lh + 16
         for i, (q, art, gr, c) in enumerate(((self.d.get("laut"), "sans", 44, WEISS), (self.d.get("wortart"), "kursiv", 42, (220, 214, 206)))):
             if q:
-                lege(ziel, block((id(self), "x", i), [q], schrift(art, gr), [[0]], 60, [c], y + 64 * i), sanft((t - .3 - .15 * i) / .3))
+                lege(ziel, block((id(self), "x", i), [q], schrift(art, gr), [[0]], 60, [c], y + 64 * i), 1 if self.erster else sanft((t - .3 - .15 * i) / .3))
         if len(self.woerter) > 1:
-            self.untertitel(ziel, t)
+            self.untertitel(ziel, t, von=len(self.d["wort"].split()))
 
     def zaehler(self, ziel, ctx, t, y):
         """Ring, der während der Denkpause abläuft"""
@@ -341,7 +325,10 @@ class Abschnitt:
 
     def z_wahl(self, ziel, ctx, t):
         """Drei Antworten, dann Denkpause mit Countdown, dann leuchtet die richtige auf"""
-        wahl, pos, geloest = self.d["wahl"], 0, t > self.ende - 1.0
+        wahl, pos, geloest = self.d["wahl"], 0 if self.d.get("stumm") else len(self.d["frage"].split()), t > self.ende - 1.0
+        w = self.d["frage"].split()
+        f, z, lh = passend(w, "serif", 68, 40, X1 - X0, 90, 1.2)
+        lege(ziel, block((id(self), "f"), w, f, z, lh, [WEISS] * len(w), 330), sanft(t / .2))
         start = []
         for w in wahl:
             start.append(self.zeiten[min(pos, len(self.zeiten) - 1)])
@@ -350,7 +337,7 @@ class Abschnitt:
             u = (t - start[i] + .08) / .3
             if u <= 0:
                 continue
-            y, r = 370 + 158 * i, i == self.d["richtig"]
+            y, r = 460 + 158 * i, i == self.d["richtig"]
             dx = (1 - sanft(u)) * -60
             f = GRUEN if geloest and r else (16, 18, 34)
             pille(ctx, X0 + dx, y, X1 - X0, 126, f, (.92 if r or not geloest else .45) * sanft(u), self.farbe if not geloest else None)
@@ -367,7 +354,7 @@ class Abschnitt:
             ctx.get_target().flush()
             lege(ziel, self.klar((i, "abc", geloest and r), [b], schrift("fett", 44), [[0]], 54, (14, 14, 24) if not (geloest and r) else WEISS, y + 60, X0 + 64), a)
         if not geloest:
-            self.zaehler(ziel, ctx, t, 370 + 158 * 3 + 80)
+            self.zaehler(ziel, ctx, t, 460 + 158 * 3 + 80)
 
     def klar(self, k, w, f, z, lh, c, y, mitte=MITTE + 40):
         """Text ohne Schatten (auf hellen Flächen)"""
@@ -447,7 +434,7 @@ def szenen_waehlen(teile, rng, stichwort):
     """Zu jedem Abschnitt ein Schauplatz, passend zu den Wörtern und im selben Film nie doppelt"""
     benutzt, namen = set(), []
     for d in teile:
-        text = (d.get("voll") or d["text"]).lower() + " " + (stichwort if d["art"] in ("zitat", "anfang", "wort", "haken") else "")
+        text = d["text"].lower() + " " + (stichwort if d["art"] in ("zitat", "wort") else "")
         punkte = {n: sum(2 for w in ws.replace("\u00ad", "").split() if any(x.startswith(w) or (len(w) > 4 and w in x) for x in tx.re.findall(r"[a-zäöüß]+", text))) for n, ws in STICHWORTE}
         if d["art"] == "autor":
             punkte["stube"] += 2
@@ -476,7 +463,7 @@ def drehe(teile, day, name, ziel, sprich, make_music, titel=""):
         gesprochen = clips[f"k{i}"].split()
         w = d["text"].split()
         z = mv.word_times(w if len(gesprochen) != len(w) else gesprochen, grenzen, dauer)
-        a = Abschnitt(d, t, dauer, dauer + d.get("pause", 1.9 if d["art"] == "anfang" else .32), z, None, farbe)
+        a = Abschnitt(d, t, dauer, dauer + d.get("pause", .32), z, None, farbe)
         if d["art"] == "wahl":
             a.ende += 1.0
         a.szenenname, a.pfad = namen[i], pfad
@@ -515,7 +502,7 @@ def drehe(teile, day, name, ziel, sprich, make_music, titel=""):
     alt = None
 
     def male(k, a, t, dauer):
-        lang = a.d["art"] in ("zitat", "anfang", "luecke", "wahl")
+        lang = a.d["art"] in ("zitat", "wahl")
         szene_malen(puffer[k], ctxe[k], a.szene, t, dauer)
         nachbelichten(puffer[k], (.34 if lang else .1) * (sanft(t / .4) if a is not abschnitte[0] else 1))
         flaechen[k].mark_dirty()
