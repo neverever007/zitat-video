@@ -11,8 +11,6 @@ on:
       timezone: "Europe/Berlin"
     - cron: "40 14 * * *"
       timezone: "Europe/Berlin"
-  push:
-    branches: ["claude/tiktok-kurzfilm"]
   workflow_dispatch:
     inputs:
       tage:
@@ -46,7 +44,10 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           BUFFER_API_KEY_3: ${{ secrets.BUFFER_API_KEY_3 }}
           TAGE: ${{ github.event.inputs.tage }}
-        run: python kurzfilm/${{ github.event_name == 'schedule' && 'wort_posten.py' || 'film.py' }}
+          MODE: ${{ github.event_name != 'schedule' && 'pruefen' || 'scheduled' }}
+        run: |
+          python kurzfilm/wort_posten.py
+          ${{ github.event_name == 'schedule' && 'true' || 'python kurzfilm/film.py' }}
       - name: Vorschau ablegen
         if: github.event_name != 'schedule'
         run: |

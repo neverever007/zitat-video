@@ -3,7 +3,7 @@
 Das bisherige Wort-Video kommt aus einem anderen Projekt und geht nachts auf TikTok. Damit nie zwei Videos am selben Tag erscheinen,
 postet dieses Skript nur, wenn auf @wdt.social heute noch kein Beitrag online ist. Sobald das alte Projekt TikTok auslässt,
 übernimmt dieses Skript von selbst. Lässt sich das nicht prüfen, wird nichts gepostet.
-MODE = scheduled | render (nur Datei nach out/)"""
+MODE = scheduled (Standard) | pruefen (zeigt nur, welche TikTok-Kanäle heute schon etwas veröffentlicht haben)"""
 import datetime as dt
 import json
 import os
@@ -54,8 +54,11 @@ def main():
     import film
     jetzt = dt.datetime.now(mv.BERLIN)
     day = jetzt.date()
-    if (os.environ.get("MODE") or "scheduled") == "render":
-        return print(film.wort(*wort_laden(day), day))
+    if os.environ.get("MODE") == "pruefen":      # nur nachsehen
+        for c in mv.buffer_channels():
+            if c["service"] == "tiktok":
+                print(c.get("name"), "heute schon online:", heute_schon_online(c, day))
+        return
     if jetzt.hour >= 16:      # ab 17:30 Uhr folgt das Tagesfoto
         return print("Zu spät für heute, nichts gepostet")
     tf.eimer()
