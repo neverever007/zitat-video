@@ -1,0 +1,4 @@
+geschätzt: ['neunzehnhundertzwölf.'] gehört: ['1912']
+geschätzt: ['Roald'] gehört: ['rowald']
+geschätzt: ['Achtzehn'] gehört: ['18']
+191/194 Wörter erkannt, Ende 94.4s
