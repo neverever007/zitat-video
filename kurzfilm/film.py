@@ -593,7 +593,7 @@ def probe():
     import make_video as mv
     from wort_posten import wort_laden
     heute = dt.datetime.now(mv.BERLIN).date()
-    tage = [dt.date.fromisoformat(x) for x in os.environ.get("TAGE", "").split()] or [heute + dt.timedelta(days=1)]
+    tage = [dt.date.fromisoformat(x) for x in os.environ.get("TAGE", "").split()] or [heute, heute - dt.timedelta(days=1)]      # künftige Wörter sind öffentlich noch nicht lesbar
     for day in tage:
         q = mv.fetch_quote(day)
         for name, f in (("zitat", lambda: zitat(q, day)), ("wort", lambda: wort(*wort_laden(day), day))):

@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       tage:
-        description: "Probelauf für diese Tage (YYYY-MM-DD, mit Leerzeichen getrennt), leer = morgen. Postet nichts."
+        description: "Probelauf für diese Tage (YYYY-MM-DD, mit Leerzeichen getrennt), leer = heute und gestern. Postet nichts."
         required: false
 
 permissions:
