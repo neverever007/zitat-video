@@ -214,7 +214,8 @@ def haeppchen(woerter, zeiten, grenze=30):
     if cur:
         st.append(cur)
     if len(st) > 1 and len(st[-1]) == 1 and len(woerter[st[-1][0]]) < 7 and woerter[st[-2][-1]][-1] not in ".!?":
-        st[-2] += st.pop()
+        rest = st.pop()
+        st[-1] += rest
     return st
 
 
