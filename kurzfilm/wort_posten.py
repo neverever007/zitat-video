@@ -3,7 +3,7 @@
 Das bisherige Wort-Video kommt aus einem anderen Projekt und geht nachts auf TikTok. Damit nie zwei Videos am selben Tag erscheinen,
 postet dieses Skript nur, wenn auf @wdt.social heute noch kein Beitrag online ist. Sobald das alte Projekt TikTok auslässt,
 übernimmt dieses Skript von selbst. Lässt sich das nicht prüfen, wird nichts gepostet.
-MODE = scheduled (Standard) | pruefen (zeigt nur, welche TikTok-Kanäle heute schon etwas veröffentlicht haben)"""
+MODE = scheduled (Standard) | jetzt (von Hand: sofort posten, auch wenn heute schon etwas online ist, aber jeden Film nur einmal) | pruefen (zeigt nur, welche TikTok-Kanäle heute schon etwas veröffentlicht haben)"""
 import datetime as dt
 import json
 import os
@@ -59,7 +59,8 @@ def main():
             if c["service"] == "tiktok":
                 print(c.get("name"), "heute schon online:", heute_schon_online(c, day))
         return
-    if jetzt.hour >= 16:      # ab 17:30 Uhr folgt das Tagesfoto
+    sofort = os.environ.get("MODE") == "jetzt"
+    if jetzt.hour >= 16 and not sofort:      # ab 17:30 Uhr folgt das Tagesfoto
         return print("Zu spät für heute, nichts gepostet")
     tf.eimer()
     name = f"{day}-wortfilm.json"
@@ -70,7 +71,7 @@ def main():
                   and KANAL in ((c.get("name") or "").lower(), (c.get("displayName") or "").lower().lstrip("@"))), None)
     if not kanal:
         sys.exit(f"{KANAL} ist bei Buffer nicht verbunden")
-    if heute_schon_online(kanal, day):
+    if not sofort and heute_schon_online(kanal, day):
         return print("Auf @wdt.social ist heute schon ein Beitrag online (altes Wort-Video), also kein zweiter")
     video, text = film.wort(*wort_laden(day), day)
     mv.ensure_bucket()
@@ -78,6 +79,8 @@ def main():
     mv.THUMB_MS = film.VORSCHAU_MS
     faellig = max(dt.datetime(day.year, day.month, day.day, 11, 40, tzinfo=mv.BERLIN) + dt.timedelta(minutes=random.Random(f"wort-{day}").randint(0, 90)),
                   jetzt + dt.timedelta(minutes=12))
+    if sofort:
+        faellig = dt.datetime.now(mv.BERLIN) + dt.timedelta(minutes=3)
     tf.lege(name, json.dumps({"stand": "begonnen"}).encode(), "application/json")      # vorher vermerken: nie doppelt
     post = mv.create_post(kanal, text, url, "scheduled", faellig, {})
     tf.lege(name, json.dumps(post).encode(), "application/json")

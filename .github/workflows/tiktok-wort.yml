@@ -16,6 +16,10 @@ on:
       tage:
         description: "Probelauf für diese Tage (YYYY-MM-DD, mit Leerzeichen getrennt), leer = heute und gestern. Postet nichts."
         required: false
+      posten:
+        description: "Statt Probelauf: das heutige Wort-Video jetzt auf @wdt.social posten"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -44,12 +48,12 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           BUFFER_API_KEY_3: ${{ secrets.BUFFER_API_KEY_3 }}
           TAGE: ${{ github.event.inputs.tage }}
-          MODE: ${{ github.event_name != 'schedule' && 'pruefen' || 'scheduled' }}
+          MODE: ${{ github.event_name == 'schedule' && 'scheduled' || github.event.inputs.posten == 'true' && 'jetzt' || 'pruefen' }}
         run: |
           python kurzfilm/wort_posten.py
-          ${{ github.event_name == 'schedule' && 'true' || 'python kurzfilm/film.py' }}
+          ${{ (github.event_name == 'schedule' || github.event.inputs.posten == 'true') && 'true' || 'python kurzfilm/film.py' }}
       - name: Vorschau ablegen
-        if: github.event_name != 'schedule'
+        if: github.event_name != 'schedule' && github.event.inputs.posten != 'true'
         run: |
           mkdir /tmp/v && cp out/*.mp4 out/*.jpg /tmp/v/ && cd /tmp/v && git init -q -b kurzfilm-vorschau
           git -c user.name=probe -c user.email=probe@users.noreply.github.com add . && git -c user.name=probe -c user.email=probe@users.noreply.github.com commit -qm "Vorschau"
