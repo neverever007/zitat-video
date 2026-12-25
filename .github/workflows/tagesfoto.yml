@@ -19,7 +19,7 @@ on:
       mode:
         description: "draft = nur Entwürfe in Buffer, scheduled = für heute Abend einplanen, render = nur Bilder"
         type: choice
-        options: [draft, scheduled, render]
+        options: [draft, scheduled, render, jetzt]
         default: draft
 
 permissions:

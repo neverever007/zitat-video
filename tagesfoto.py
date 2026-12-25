@@ -9,6 +9,7 @@ Es müssen echte Fotos sein, kein Standbild-Video (Wunsch des Nutzers vom 25.12.
 
 Aufruf: python tagesfoto.py          Umgebung wie make_video.py, dazu
   MODE = draft (Standard: nur Entwürfe in Buffer) | scheduled (abends einplanen) | render (nur Dateien nach out/)
+         | jetzt (von Hand: sofort posten, auch wenn die Fotos heute schon eingeplant waren; je Tag und Kanal nur einmal)
   DAY  = YYYY-MM-DD (Standard: heute in Berlin)
 Bilder und Merker liegen im eigenen Bucket „tagesfoto“. Jeder Kanal wird VOR dem Anlegen vermerkt, damit nie doppelt
 gepostet wird. Steht dort „begonnen“ oder „Fehler“, erst bei Buffer nachsehen, dann den Eintrag von Hand entfernen.
@@ -158,7 +159,7 @@ def beitrag(kanal, text, url, mode, faellig):
 
 def main():
     mode = (os.environ.get("MODE") or "draft").strip()
-    if mode not in ("draft", "scheduled", "render"):
+    if mode not in ("draft", "scheduled", "render", "jetzt"):
         sys.exit(f"Unbekannter Modus {mode}")
     jetzt = dt.datetime.now(mv.BERLIN)
     day = dt.date.fromisoformat(os.environ["DAY"]) if os.environ.get("DAY") else jetzt.date()
@@ -197,6 +198,8 @@ def main():
             continue
         faellig = dt.datetime(day.year, day.month, day.day, std, minute, tzinfo=mv.BERLIN) \
             + dt.timedelta(minutes=random.Random(f"foto-{kanal}-{day}").randint(0, 60))
+        if mode == "jetzt":
+            faellig = dt.datetime.now(mv.BERLIN) + dt.timedelta(minutes=3)
         if mode == "scheduled" and faellig < jetzt + dt.timedelta(minutes=5):
             print(f"… {kanal}: Uhrzeit für heute vorbei, ausgelassen")
             continue
