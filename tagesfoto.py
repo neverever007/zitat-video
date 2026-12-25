@@ -1,21 +1,24 @@
-"""Tägliche Foto-Beiträge für TikTok über Buffer – zusätzlich zu den Videos.
+"""Tägliche Bild-Beiträge mit Musik für TikTok über Buffer – zusätzlich zu den Videos.
 
-  zdt.social.daily         Zitat des Tages (1 Bild)
-  wdt.social               Wort des Tages (1 Bild)
-  zitatdestages.animation  ein Beitrag mit beiden Bildern zum Wischen
+  zdt.social.daily         nur Zitat des Tages
+  wdt.social               nur Wort des Tages
+  zitatdestages.animation  nur Zitat des Tages
+Zitat und Wort werden nie gemischt (Wunsch des Nutzers vom 25.12.2026).
+
+Buffer kann TikTok-Fotos keine Musik mitgeben. Deshalb wird das Bild als kurzes Standbild-Video mit Musik hochgeladen.
 
 Aufruf: python tagesfoto.py          Umgebung wie make_video.py, dazu
-  MODE = draft (Standard: nur Entwürfe in Buffer) | scheduled (abends einplanen) | render (nur Bilder nach out/)
+  MODE = draft (Standard: nur Entwürfe in Buffer) | scheduled (abends einplanen) | render (nur Dateien nach out/)
   DAY  = YYYY-MM-DD (Standard: heute in Berlin)
 Bilder und Merker liegen im eigenen Bucket „tagesfoto“. Jeder Kanal wird VOR dem Anlegen vermerkt, damit nie doppelt
 gepostet wird. Steht dort „begonnen“ oder „Fehler“, erst bei Buffer nachsehen, dann den Eintrag von Hand entfernen.
 """
 import datetime as dt
-import io
 import json
 import os
 import random
 import re
+import subprocess
 import sys
 
 import requests
@@ -24,10 +27,14 @@ from PIL import Image, ImageDraw
 import make_video as mv
 
 BUCKET, W, H = "tagesfoto", mv.W, mv.H
-# Kanal: (Bilder, früheste Uhrzeit). Zufällig bis 60 Minuten später, mit Abstand zu den Videos (Tintenbuch: 8, 13, 18 Uhr)
-KANAELE = {"zdt.social.daily": (("zitat",), (17, 0)),
-           "wdt.social": (("wort",), (17, 30)),
-           "zitatdestages.animation": (("zitat", "wort"), (20, 0))}
+# Kanal: (Inhalt, früheste Uhrzeit). Zufällig bis 60 Minuten später, mit Abstand zu den Videos (Tintenbuch: 8, 13, 18 Uhr)
+KANAELE = {"zdt.social.daily": ("zitat", (17, 0)),
+           "wdt.social": ("wort", (17, 30)),
+           "zitatdestages.animation": ("zitat", (20, 0))}
+# TikTok schneidet 9:16 auf hohen Handys oben und unten ab und legt Suchleiste (bis y 280), Knöpfe rechts (ab x 945)
+# und Beschreibung (unten) darüber. Aller Text bleibt deshalb in x 150–930 und y 300–1500.
+mv.TITLE_Y, mv.CARD_X, mv.CARD_W, mv.PAD, mv.CARD_TOP, mv.CARD_MAX_BOTTOM, mv.HINT_W, mv.MIN_QUOTE = 296, 90, 900, 60, 480, 1330, 760, 30
+UNTEN = 1500
 CYAN, HELL, GRAU, KARTE = (34, 211, 216), (250, 250, 250), (163, 163, 163), (24, 25, 28)
 WORT_FRAGEN = ["Kanntest du dieses Wort schon?", "Wann hast du es zuletzt benutzt?", "Wem würdest du dieses Wort schenken?",
                "Bilde einen Satz damit!", "Welches Wort fehlt dir im Alltag?"]
@@ -65,17 +72,17 @@ def wort_bild(w, day):
     img = Image.new("RGB", (W, H), (9, 10, 12))
     d = ImageDraw.Draw(img)
     t = f.get(f.serif, 84)
-    d.text(((W - t.getlength("Wort des Tages")) / 2, 118), "Wort des Tages", font=t, fill=HELL)
-    d.rounded_rectangle([W / 2 - 60, 252, W / 2 + 60, 262], radius=5, fill=CYAN)
+    d.text(((W - t.getlength("Wort des Tages")) / 2, mv.TITLE_Y), "Wort des Tages", font=t, fill=HELL)
+    d.rounded_rectangle([W / 2 - 60, mv.TITLE_Y + 134, W / 2 + 60, mv.TITLE_Y + 144], radius=5, fill=CYAN)
     x0, innen = mv.CARD_X + mv.PAD, mv.CARD_W - 2 * mv.PAD
     gross = next((s for s in range(132, 50, -2) if f.get(f.serif_bold, s).getlength(w["wort"]) <= innen), 50)
     syn = [s for s in (w.get("synonyme") or []) if s][:4]
     meta = "  ·  ".join(s for s in (w.get("lautschrift"), w.get("wortart")) if s)
-    for k in range(54, 33, -2):  # größte Schrift, bei der alles in die Karte passt
+    for k in range(54, 27, -2):  # größte Schrift, bei der alles in die Karte passt
         teile = [([w["wort"]], f.get(f.serif_bold, gross), HELL, 1.25, 24)]
         for text, schrift, farbe, abstand in ((meta, f.get(f.serif, 36), CYAN, 50),
                                               (w.get("definition"), f.get(f.serif, k), HELL, 54),
-                                              (f"„{w['beispielsatz']}“" if w.get("beispielsatz") else "", f.get(f.serif, k - 8), GRAU, 54),
+                                              (f"„{w['beispielsatz']}“" if w.get("beispielsatz") else "", f.get(f.serif, max(k - 8, 28)), GRAU, 54),
                                               ("Ähnlich: " + ", ".join(syn) if syn else "", f.get(f.sans, 36), CYAN, 0)):
             if text:
                 teile.append(([" ".join(z) for z in mv.wrap_words(text.split(), schrift, innen)], schrift, farbe, 1.4, abstand))
@@ -94,17 +101,28 @@ def wort_bild(w, day):
             y += schrift.size * lh
         y += abstand
     frage = mv.store_hint(f, mv.pick(WORT_FRAGEN, day, "wort", 2))
-    img.paste(frage, ((W - frage.width) // 2, min(unten + 64, H - frage.height - 320)), frage)
+    img.paste(frage, ((W - frage.width) // 2, min(unten + 50, UNTEN - frage.height)), frage)
     return img
+
+
+def video(jpg, ziel, art, day, text):
+    """Standbild mit Musik; Länge nach Lesezeit, je Tag und Inhalt ein anderer Ausschnitt des Stücks."""
+    dauer = max(10.0, min(20.0, 5 + len(text.split()) / 2.5))
+    musik = ziel.with_suffix(".wav")
+    mv.make_music(musik, dauer, random.Random(f"musik-{art}-{day}"))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", "30", "-i", str(jpg), "-i", str(musik),
+                    "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium",
+                    "-tune", "stillimage", "-crf", "16", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+                    "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100", "-c:a", "aac", "-b:a", "192k",
+                    "-t", f"{dauer:.2f}", "-movflags", "+faststart", str(ziel)], check=True)
+    musik.unlink()
 
 
 def texte(q, w, day):
     zitat = mv.caption(q, "tiktok", day) if q else ""
     wort = (f"📖 {w['wort']}: {w.get('definition') or ''}\n\n{mv.pick(WORT_FRAGEN, day, 'wort', 2)}\n\n"
             "#wortdestages #deutsch #wortschatz") if w else ""
-    beide = (f"„{' '.join(q['text'].split())}“\n— {q['author'].strip()}\n\n📖 Wort des Tages: {w['wort']}\n"
-             "Wisch weiter für die Bedeutung.\n\n#zitate #wortschatz #deutsch") if q and w else ""
-    return {("zitat",): zitat, ("wort",): wort, ("zitat", "wort"): beide}
+    return {"zitat": zitat, "wort": wort}
 
 
 # ---------------------------------------------------------------- Speicher und Buffer
@@ -121,9 +139,13 @@ def lege(name, daten, typ):
 
 
 def eimer():
-    if not sb("GET", f"bucket/{BUCKET}").ok:
-        mv.check(sb("POST", "bucket", json={"id": BUCKET, "name": BUCKET, "public": True, "file_size_limit": 10485760,
-                                            "allowed_mime_types": ["image/jpeg", "application/json"]}), "Bucket anlegen")
+    soll = {"id": BUCKET, "name": BUCKET, "public": True, "file_size_limit": 20971520,
+            "allowed_mime_types": ["image/jpeg", "video/mp4", "application/json"]}
+    b = sb("GET", f"bucket/{BUCKET}")
+    if not b.ok:
+        mv.check(sb("POST", "bucket", json=soll), "Bucket anlegen")
+    elif "video/mp4" not in (b.json().get("allowed_mime_types") or []):
+        mv.check(sb("PUT", f"bucket/{BUCKET}", json=soll), "Bucket anpassen")
 
 
 def merker_lesen(name):
@@ -143,25 +165,13 @@ def aufraeumen(heute):
         sb("DELETE", f"object/{BUCKET}", json={"prefixes": alt})
 
 
-def beitrag(kanal, text, urls, mode, faellig):
+def beitrag(kanal, text, url, mode, faellig):
     zeit = {"mode": "addToQueue", "saveToDraft": True} if mode == "draft" else {"mode": "customScheduled", "dueAt": mv.iso_utc(faellig)}
     e = mv.gql(kanal["_key"], mv.CREATE_POST, {"input": {"channelId": kanal["id"], "text": text, "schedulingType": "automatic",
-                                                         "assets": [{"image": {"url": u}} for u in urls], **zeit}})["createPost"]
+                                                         "assets": [{"video": {"url": url, "metadata": {"thumbnailOffset": 1000}}}], **zeit}})["createPost"]
     if e["__typename"] != "PostActionSuccess":
         raise RuntimeError(e.get("message") or e["__typename"])
     return e["post"]
-
-
-def story_pruefen(key):
-    """Kennt die Buffer-Schnittstelle Storys für TikTok? (nur Ausgabe im Protokoll)"""
-    try:
-        typen = mv.gql(key, "{ __schema { types { name inputFields { name } enumValues { name } } } }")["__schema"]["types"]
-        for t in typen:
-            namen = [x["name"] for x in (t.get("inputFields") or []) + (t.get("enumValues") or [])]
-            if "tiktok" in t["name"].lower() or "story" in [n.lower() for n in namen]:
-                print("Schnittstelle:", t["name"], namen)
-    except Exception as x:
-        print("Schnittstelle nicht abfragbar:", str(x)[:200])
 
 
 def main():
@@ -170,36 +180,34 @@ def main():
         sys.exit(f"Unbekannter Modus {mode}")
     jetzt = dt.datetime.now(mv.BERLIN)
     day = dt.date.fromisoformat(os.environ["DAY"]) if os.environ.get("DAY") else jetzt.date()
-    fehler, daten, bilder = [], {}, {}
+    fehler, daten, videos = [], {}, {}
+    mv.OUT.mkdir(exist_ok=True)
     for art, laden, malen in (("zitat", mv.fetch_quote, zitat_bild), ("wort", wort_laden, wort_bild)):
         try:
             daten[art] = laden(day)
-            puffer = io.BytesIO()
-            malen(daten[art], day).save(puffer, "JPEG", quality=93, subsampling=0)
-            bilder[art] = puffer.getvalue()
+            jpg = mv.OUT / f"{day}-{art}.jpg"
+            malen(daten[art], day).save(jpg, "JPEG", quality=95, subsampling=0)
+            inhalt = daten[art]["text"] if art == "zitat" else f"{daten[art].get('definition')} {daten[art].get('beispielsatz')}"
+            video(jpg, jpg.with_suffix(".mp4"), art, day, inhalt)
+            videos[art] = jpg.with_suffix(".mp4").read_bytes()
         except (Exception, SystemExit) as x:
             fehler.append(art)
             print(f"✗ {art}: {str(x)[:300]}")
     text = texte(daten.get("zitat"), daten.get("wort"), day)
-    mv.OUT.mkdir(exist_ok=True)
-    for art, b in bilder.items():
-        (mv.OUT / f"{day}-{art}.jpg").write_bytes(b)
     if mode == "render":
         sys.exit(1 if fehler else 0)
 
     eimer()
-    urls = {art: lege(f"{day}-{art}.jpg", b, "image/jpeg") for art, b in bilder.items()}
+    urls = {art: lege(f"{day}-{art}.mp4", b, "video/mp4") for art, b in videos.items()}
     name = f"{day}-{mode}.json"
     fertig = merker_lesen(name)
     alle = [c for c in mv.buffer_channels() if c["service"] == "tiktok" and not c.get("isDisconnected")]
-    if mode == "draft" and alle:
-        story_pruefen(alle[0]["_key"])
-    for kanal, (arten, (std, minute)) in KANAELE.items():
+    for kanal, (art, (std, minute)) in KANAELE.items():
         if kanal in fertig:
             print(f"{kanal}: schon erledigt ({fertig[kanal]})")
             continue
-        if any(a not in urls for a in arten):
-            print(f"✗ {kanal}: Bild fehlt")
+        if art not in urls:
+            print(f"✗ {kanal}: Video fehlt")
             fehler.append(kanal)
             continue
         c = next((c for c in alle if kanal in ((c.get("name") or "").lower(), (c.get("displayName") or "").lower().lstrip("@"))), None)
@@ -215,7 +223,7 @@ def main():
         try:
             fertig[kanal] = "begonnen"
             lege(name, json.dumps(fertig, ensure_ascii=False).encode(), "application/json")
-            fertig[kanal] = beitrag(c, text[arten], [urls[a] for a in arten], mode, faellig)
+            fertig[kanal] = beitrag(c, text[art], urls[art], mode, faellig)
             print(f"✓ {kanal}: {fertig[kanal]}")
         except (Exception, SystemExit) as x:
             fertig[kanal] = f"Fehler: {str(x)[:200]}"

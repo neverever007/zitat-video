@@ -471,6 +471,9 @@ def rounded_icon(path: Path, size: int):
 CARD_X, CARD_W, PAD = 56, W - 112, 62
 CARD_TOP = 330
 CARD_MAX_BOTTOM = 1450
+TITLE_Y = 118
+HINT_W = W - 200
+MIN_QUOTE = 40  # kleinste Zitatschrift
 STRIP_H = 150
 
 
@@ -497,7 +500,7 @@ class Card:
         self.source_lines = [" ".join(l) for l in wrap_words(self.source.split(), self.source_font, inner)] if self.source else []
 
         # größte Schrift, bei der die Karte noch passt
-        for size in range(74, 38, -2):
+        for size in range(74, MIN_QUOTE - 2, -2):
             font = fonts.get(fonts.serif, size)
             lines = wrap_words(self.words, font, inner)
             lh = int(size * 1.34)
@@ -586,7 +589,7 @@ def app_hint(fonts: Fonts):
 def store_hint(fonts: Fonts, text: str = ""):
     """Nur TikTok: Frage an die Zuschauer unter der Karte (keine Werbung für App oder Store)."""
     t1 = fonts.get(fonts.serif, 44)
-    lines = [" ".join(l) for l in wrap_words(text.split(), t1, W - 200)] or [""]
+    lines = [" ".join(l) for l in wrap_words(text.split(), t1, HINT_W)] or [""]
     lh = 60
     hw = int(max(t1.getlength(l) for l in lines)) + 4
     img = Image.new("RGBA", (max(hw, 1), lh * len(lines)), (0, 0, 0, 0))
@@ -606,8 +609,8 @@ def static_frame(card: "Card", fonts: "Fonts", ads: bool, outro: str, bg=None):
     td = ImageDraw.Draw(title_layer)
     tfont = fonts.get(fonts.serif, 84)
     title = "Zitat des Tages"
-    td.text(((W - tfont.getlength(title)) / 2, 118), title, font=tfont, fill=CREAM + (255,))
-    td.rounded_rectangle([W / 2 - 60, 252, W / 2 + 60, 262], radius=5, fill=ACCENT_BRIGHT + (255,))
+    td.text(((W - tfont.getlength(title)) / 2, TITLE_Y), title, font=tfont, fill=CREAM + (255,))
+    td.rounded_rectangle([W / 2 - 60, TITLE_Y + 134, W / 2 + 60, TITLE_Y + 144], radius=5, fill=ACCENT_BRIGHT + (255,))
     bg_title = bg.copy()
     bg_title.paste(title_layer, (0, 0), title_layer)
 
