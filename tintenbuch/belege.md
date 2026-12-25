@@ -26,7 +26,7 @@ Quellen: Wikipedia Anne Boleyn (Wortlaut gelesen), Brief von William Kingston an
 - Verhaftet 2. Mai, Urteil 15. Mai, Hinrichtung 19. Mai 1536 im Tower mit einem einzigen Schwertstreich; Schwertkämpfer aus Frankreich geholt. Tochter: die spätere Elisabeth I.
 - Nicht behaupten: Tag des Briefs (18. oder 19. Mai umstritten), Herkunft des Schwertkämpfers (Calais oder Saint-Omer).
 
-## Die Pest in Siena, 1348
+## Die Pest in Siena, 1348 (verwendet: Ordner siena)
 Quellen: Chronik des Agnolo di Tura (Wikipedia Agnolo di Tura; Macmillan „A Town Chronicler Describes the Black Death“)
 - „And I, Agnolo di Tura, called the Fat, buried my five children with my own hands.“ (mehrfach belegt)
 - „And so many died that all believed it was the end of the world.“ (Wikipedia und PBS)
