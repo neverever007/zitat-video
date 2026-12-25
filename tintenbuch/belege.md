@@ -51,3 +51,8 @@ Quellen: Wikipedia Mary Eastey (geöffnet und gelesen); Suchergebnisse zur zweit
 - Ablauf: im Mai 1692 freigelassen, zwei Tage später nachts erneut verhaftet, weil ihr Geist die Ankläger quäle; Todesurteil im September; gehängt am 22. September 1692 mit etwa 58 Jahren; elf Kinder; Schwester Rebecca Nurse ebenfalls hingerichtet; 1711 bekommt die Familie 20 Pfund Entschädigung.
 - Sarah Good, 19. Juli 1692: „I am no more a witch than you are a wizard“ und „God will give you blood to drink“: nur örtliche Überlieferung, nicht in den Gerichtsakten; im Video als Überlieferung kennzeichnen.
 - Nicht behaupten: genauer Tag des Urteils (9. oder 17. September), Verbrennungen (in Salem wurde gehängt).
+
+## Weihnachtsfrieden, Flandern 1914 (verwendet: Ordner weihnachtsfrieden)
+Quellen: Wikipedia Christmas truce (geöffnet und gelesen); Suchergebnisse zu The Gazette, History.com, HistoryNet, Friends of Brockley & Ladywell Cemeteries
+- Die drei Zitate und alle Angaben stehen mit Fundstellen in `weihnachtsfrieden/skript.md`.
+- Nicht behaupten: Fußballspiele als gesichert, überall Waffenruhe.
