@@ -7,6 +7,8 @@ Regel: Vor dem Sprechtext den genauen Wortlaut an einer Quelle prüfen. Legenden
 | Die Leichensynode, Rom 897 | „Ein Papst stellt seinen Vorgänger vor Gericht. Der ist seit Monaten tot.“ | Stephans Frage an den Leichnam: warum er als Bischof von Porto den römischen Stuhl an sich gerissen habe (Liutprand von Cremona) | fertig (Ordner leichensynode) |
 | Der Vesuv, 79 n. Chr. | „Sie binden sich Kissen auf den Kopf. Denn vom Himmel fallen Steine.“ | „Den Mutigen hilft das Glück“ und die letzte Nacht der Welt (Plinius der Jüngere, Briefe VI 16 und VI 20) | fertig (Ordner vesuv) |
 | Anne Boleyn, London 1536 | „Kurz vor ihrer Hinrichtung lacht die Königin.“ | Der Henker sei sehr gut, und sie habe einen kleinen Hals (Brief von William Kingston an Cromwell) | fertig (Ordner anne-boleyn) |
+| Scotts Rückweg vom Südpol, 1912 | „Am Ende der Welt liegt ein Brief für ihn.“ | Furchtbarer Ort; Oates' letzte Worte; letzter Eintrag (Scotts Tagebuch) | fertig (Ordner suedpol) |
+| Mary Easty, Salem 1692 | „Sie bittet die Richter nicht um ihr Leben.“ | Es möge kein unschuldiges Blut mehr vergossen werden (Bittschrift) | siehe belege.md; ein Wortlaut noch einfach belegt |
 | Giordano Bruno, Rom 1600 | „Seine Richter haben mehr Angst als er.“ | Satz an die Richter (Brief von Kaspar Schoppe) | Brief bestätigt; Wortlaut des Satzes noch offen |
 | Inês de Castro, Portugal um 1361 | „Er soll eine Tote zur Königin gekrönt haben.“ | noch offen | Umbettung überliefert, Krönung der Leiche ist Legende |
 

@@ -11,7 +11,7 @@ Quelle: Plinius der Jüngere, Briefe VI 16 und VI 20 an Tacitus, lateinischer Te
 - Ablauf: Der Ältere befehligt die Flotte in Misenum (16,4); lässt Vierruderer zu Wasser, um Rectina und anderen zu helfen (16,9); Asche und Bims fallen auf die Schiffe (16,11); in Stabiae badet und isst er und beruhigt die anderen (16,12); er schläft fest, sein lautes Atmen ist zu hören (16,13); am Strand trinkt er kaltes Wasser, steht auf zwei Sklaven gestützt auf und bricht zusammen (16,18 bis 19); sein Körper wird unversehrt gefunden, eher einem Schlafenden als einem Toten ähnlich (16,20).
 - Nicht behaupten: genaues Datum (überliefert Ende August, umstritten), sichere Todesursache.
 
-## Scotts Rückweg vom Südpol, 1912
+## Scotts Rückweg vom Südpol, 1912 (verwendet: Ordner suedpol)
 Quellen: Scotts Tagebuch (gemeinfrei, Scott's Last Expedition; auch beim Scott Polar Research Institute, spri.cam.ac.uk), Wikipedia Terra Nova Expedition und Lawrence Oates
 - 17. Januar 1912, am Pol: „Great God! this is an awful place“
 - Oates, nach Scotts Tagebuch, 16. oder 17. März 1912: „I am just going outside and may be some time.“
@@ -43,3 +43,11 @@ Quellen: Wikipedia Donner Party (geöffnet und gelesen); Legends of America, Ame
 - Derselbe Brief: „Dont let this letter dishaten anybody.“ (Wikipedia, geglättet: „Don't let this letter dishearten anybody“)
 - Ablauf: Aufbruch in Independence am 12. Mai 1846; Abkürzung „Hastings Cutoff“ im Juli 1846, in Wahrheit rund 150 Meilen Umweg; ab Anfang November am Truckee Lake eingeschneit; am 16. Dezember brechen 17 auf Schneeschuhen auf; erste Retter am 18. Februar 1847. 87 Menschen, 48 überleben.
 - Kannibalismus nur nüchtern erwähnen, keine Namen von Beschuldigten. Tagebuch von Patrick Breen erst mit zweiter Quelle zitieren.
+
+## Mary Easty, Salem 1692 (geprüft 25.12.2026, ein Wortlaut noch einfach belegt)
+Quellen: Wikipedia Mary Eastey (geöffnet und gelesen); Suchergebnisse zur zweiten Bittschrift (Peabody Essex Museum, Salem Witchcraft Papers der University of Virginia, famous-trials.com)
+- Bittschrift aus der Todeszelle, September 1692: „that no more innocent blood be shed“ (zweifach belegt, je nach Abdruck „may be shed“)
+- Dieselbe Bittschrift: „I petition your honours not for my own life for I know I must die and my appointed time is set“ (Wikipedia; vor Verwendung zweite Stelle suchen)
+- Ablauf: im Mai 1692 freigelassen, zwei Tage später nachts erneut verhaftet, weil ihr Geist die Ankläger quäle; Todesurteil im September; gehängt am 22. September 1692 mit etwa 58 Jahren; elf Kinder; Schwester Rebecca Nurse ebenfalls hingerichtet; 1711 bekommt die Familie 20 Pfund Entschädigung.
+- Sarah Good, 19. Juli 1692: „I am no more a witch than you are a wizard“ und „God will give you blood to drink“: nur örtliche Überlieferung, nicht in den Gerichtsakten; im Video als Überlieferung kennzeichnen.
+- Nicht behaupten: genauer Tag des Urteils (9. oder 17. September), Verbrennungen (in Salem wurde gehängt).
