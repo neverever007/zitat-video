@@ -1,0 +1,7 @@
+geschätzt: ['begräbt'] gehört: ['begrebt']
+geschätzt: ['dreizehnhundertachtundvierzig.'] gehört: ['1348']
+geschätzt: ['di', 'Tura'] gehört: ['dittura']
+geschätzt: ['di', 'Tura,'] gehört: ['dittura']
+geschätzt: ['begrub'] gehört: ['begrubt']
+geschätzt: ['Dom', 'aber'] gehört: ['domaber']
+177/186 Wörter erkannt, Ende 83.9s
