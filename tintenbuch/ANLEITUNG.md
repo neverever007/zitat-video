@@ -14,6 +14,7 @@ In `vorrat/` liegen fertige Sprechtexte mit Belegen, Sprachaufnahme und Wortzeit
 - **Bis einschließlich 31.12.2026:** Vorrat nicht anrühren, wie gewohnt neu aufnehmen. Kein Thema wählen, das in `vorrat/liste.json` steht.
 - **Ab 1.1.2027:** Solange `vorrat/` noch Ordner mit `stimme.mp3` enthält, zuerst daraus nehmen und **keine** neue Aufnahme machen. Den Ordner wählen, der sich in Stimmung und Epoche am stärksten vom letzten Video unterscheidet.
 - So geht es: Zweig anlegen (Schritt 4), `git mv tintenbuch/vorrat/<ordner> tintenbuch/<ordner>`, den Eintrag aus `vorrat/liste.json` entfernen, dann weiter ab Schritt 6. Die Schritte 1 bis 3 und 5 entfallen. Am Sprechtext nichts ändern, er ist aufgenommen. Hinweise unter „Belege“ für Bild und Beschreibung beachten.
+- Die Vorgabe „genau eine Sprachaufnahme“ im Auftrag ist mit der Aufnahme aus dem Vorrat erfüllt.
 - Ist der Vorrat leer, wieder normal ab Schritt 1.
 
 ## Ablauf
