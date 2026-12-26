@@ -60,3 +60,7 @@ Quellen: Wikipedia Christmas truce (geöffnet und gelesen); Suchergebnisse zu Th
 ## Franklin und der Truthahn, Philadelphia 1750 (verwendet: Ordner franklin-truthahn)
 - Zitate und Angaben mit Fundstellen stehen in `franklin-truthahn/skript.md`.
 - Nicht behaupten: was aus dem Truthahn wurde, Blitzeinschlag in Franklins Drachen.
+
+## Henry Box Brown, Richmond 1849 (verwendet: Ordner box-brown)
+- Zitate und Angaben mit Fundstellen stehen in `box-brown/skript.md`.
+- Nicht behaupten: genauer Reisetag (23. oder 29. März umstritten), Wiedersehen mit der Familie.
