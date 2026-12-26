@@ -1,0 +1,92 @@
+[
+ {
+  "ordner": "emu-krieg",
+  "titel": "Der Emu-Krieg (Australien, 1932)",
+  "epoche": "1932 Australien",
+  "stimmung": "kurios, witzig"
+ },
+ {
+  "ordner": "phineas-gage",
+  "titel": "Der Mann mit der Eisenstange im Kopf (Vermont, 1848)",
+  "epoche": "1848 USA",
+  "stimmung": "unglaublich, bewegend"
+ },
+ {
+  "ordner": "caesar-piraten",
+  "titel": "Caesar und die Piraten (um 75 v. Chr.)",
+  "epoche": "Antike Rom",
+  "stimmung": "frech, dann düster"
+ },
+ {
+  "ordner": "semmelweis",
+  "titel": "Wasch dir die Hände (Wien, 1847)",
+  "epoche": "1847 Wien",
+  "stimmung": "bewegend, wütend"
+ },
+ {
+  "ordner": "tutanchamun",
+  "titel": "Siehst du etwas? (Tal der Könige, 1922)",
+  "epoche": "1922 Ägypten",
+  "stimmung": "staunend, rätselhaft"
+ },
+ {
+  "ordner": "london-brennt",
+  "titel": "Der Bürgermeister und das Feuer (London, 1666)",
+  "epoche": "1666 London",
+  "stimmung": "spannend, bitter komisch"
+ },
+ {
+  "ordner": "krakatau",
+  "titel": "Der lauteste Knall der Welt (Krakatau, 1883)",
+  "epoche": "1883 Indonesien",
+  "stimmung": "gewaltig"
+ },
+ {
+  "ordner": "kaspar-hauser",
+  "titel": "Das Rätsel seiner Zeit (Nürnberg, 1828)",
+  "epoche": "1828 Deutschland",
+  "stimmung": "rätselhaft"
+ },
+ {
+  "ordner": "stanley-livingstone",
+  "titel": "Doktor Livingstone, nehme ich an (Afrika, 1871)",
+  "epoche": "1871 Afrika",
+  "stimmung": "abenteuerlich, witzig"
+ },
+ {
+  "ordner": "wright",
+  "titel": "Flieger oder Lügner (Kitty Hawk, 1903)",
+  "epoche": "1903 USA",
+  "stimmung": "hoffnungsvoll"
+ },
+ {
+  "ordner": "harriet-tubman",
+  "titel": "Die Frau, die immer wieder zurückging (Maryland, 1849)",
+  "epoche": "1849 USA",
+  "stimmung": "bewegend, mutig"
+ },
+ {
+  "ordner": "brieftaube",
+  "titel": "Hört um Himmels willen auf (Argonnen, 1918)",
+  "epoche": "1918 Frankreich",
+  "stimmung": "spannend"
+ },
+ {
+  "ordner": "archimedes",
+  "titel": "Der Mann, der eine Armee aufhielt (Syrakus, 212 v. Chr.)",
+  "epoche": "Antike Sizilien",
+  "stimmung": "erfinderisch, tragisch"
+ },
+ {
+  "ordner": "mary-easty",
+  "titel": "Kein unschuldiges Blut mehr (Salem, 1692)",
+  "epoche": "1692 Neuengland",
+  "stimmung": "düster, würdevoll"
+ },
+ {
+  "ordner": "donner-party",
+  "titel": "Nehmt nie eine Abkürzung (Sierra Nevada, 1846)",
+  "epoche": "1846 USA",
+  "stimmung": "düster, mit klugem Schluss"
+ }
+]
