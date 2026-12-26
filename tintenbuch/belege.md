@@ -56,3 +56,7 @@ Quellen: Wikipedia Mary Eastey (geöffnet und gelesen); Suchergebnisse zur zweit
 Quellen: Wikipedia Christmas truce (geöffnet und gelesen); Suchergebnisse zu The Gazette, History.com, HistoryNet, Friends of Brockley & Ladywell Cemeteries
 - Die drei Zitate und alle Angaben stehen mit Fundstellen in `weihnachtsfrieden/skript.md`.
 - Nicht behaupten: Fußballspiele als gesichert, überall Waffenruhe.
+
+## Franklin und der Truthahn, Philadelphia 1750 (verwendet: Ordner franklin-truthahn)
+- Zitate und Angaben mit Fundstellen stehen in `franklin-truthahn/skript.md`.
+- Nicht behaupten: was aus dem Truthahn wurde, Blitzeinschlag in Franklins Drachen.
