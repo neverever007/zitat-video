@@ -1,0 +1,29 @@
+Länge 103.9 Szenen 37 kürzeste/längste 1.42 4.18
+bauen 56 s
+{'musik_unter_stimme': np.float64(22.9), 'musik_in_pausen': np.float64(-21.0), 'geraeusche': np.float64(-27.0)}
+Länge 103.9 Szenen 37 kürzeste/längste 1.42 4.18
+bogen 26 s
+Länge 103.9 Szenen 37 kürzeste/längste 1.42 4.18
+film 815 s
+Länge 103.9 Szenen 37 kürzeste/längste 1.42 4.18
+fertig 263 s
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 103.9,
+ "szenen": 37,
+ "lautheit": -16.1,
+ "spitze": -0.9,
+ "video": [
+  39637442,
+  1798306338221572080
+ ],
+ "musik_unter_stimme": 22.9,
+ "musik_in_pausen": -21.0,
+ "geraeusche": -27.0
+}
+Der große Mondschwindel – als die Zeitung Menschen auf dem Mond meldete: 40 MB, sofort
+✓ tiktok: {'buffer': '6b2ffa3b7049d377e5f25dad', 'zeit': '2026-12-26T17:34:42.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/pHAN9FoW-Uc', 'zeit': None}
+✓ Webseite und App: mondschwindel bereitgelegt
