@@ -1,0 +1,29 @@
+Länge 98.2 Szenen 36 kürzeste/längste 1.52 4.62
+bauen 31 s
+{'musik_unter_stimme': np.float64(22.1), 'musik_in_pausen': np.float64(-25.0), 'geraeusche': np.float64(-27.0)}
+Länge 98.2 Szenen 36 kürzeste/längste 1.52 4.62
+bogen 20 s
+Länge 98.2 Szenen 36 kürzeste/längste 1.52 4.62
+film 631 s
+Länge 98.2 Szenen 36 kürzeste/längste 1.52 4.62
+fertig 211 s
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 98.2,
+ "szenen": 36,
+ "lautheit": -16.8,
+ "spitze": -1.3,
+ "video": [
+  41414380,
+  1798270170653123943
+ ],
+ "musik_unter_stimme": 22.1,
+ "musik_in_pausen": -25.0,
+ "geraeusche": -27.0
+}
+Franklin und der Truthahn – der Stromschlag, der geheim bleiben sollte: 41 MB, sofort
+✓ tiktok: {'buffer': '6b2f6ced73b72b98a402ae3c', 'zeit': '2026-12-26T07:31:48.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/ZLRvg3USdIk', 'zeit': None}
+✓ Webseite und App: franklin-truthahn bereitgelegt
