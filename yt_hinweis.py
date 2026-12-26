@@ -14,8 +14,8 @@ import sys
 
 APPS = {
     "zitat": {"name": "Zitat des Tages", "store": "https://play.google.com/store/apps/details?id=zitat.des.tages",
-              "web": "https://wortdestages.eu/zitat/", "store_da": r"id=zitat\.des\.tages",
-              "web_da": r"wortdestages\.eu/zitat/?(?![\w/-])"},
+              "web": "https://wortdestages.eu/zitat/", "store_da": r"id=zitat\.des\.tages|wortdestages\.eu/zitat-app",
+              "web_da": r"wortdestages\.eu(/zitat)?/?(?![\w/-])"},
     "wort": {"name": "Wort des Tages", "store": "https://play.google.com/store/apps/details?id=wort.des.tages",
              "web": "https://wortdestages.eu/", "store_da": r"id=wort\.des\.tages",
              "web_da": r"wortdestages\.eu/?(?![\w/-])"},
@@ -55,7 +55,14 @@ def main():
                         token_uri="https://oauth2.googleapis.com/token",
                         client_id=os.environ["YT_CLIENT_ID"].strip(), client_secret=os.environ["YT_CLIENT_SECRET"].strip())
     yt = build("youtube", "v3", credentials=creds, cache_discovery=False)
-    ch = yt.channels().list(part="snippet,contentDetails", mine=True).execute()["items"][0]
+    try:
+        ch = yt.channels().list(part="snippet,contentDetails", mine=True).execute()["items"][0]
+    except HttpError as e:
+        if b"insufficient" not in (e.content or b"").lower():
+            raise
+        print("::warning::Die Freigabe dieses Kanals reicht nur zum Hochladen. Bitte einmal am PC youtube_freigabe.py "
+              "ausführen, danach ergänzt der nächste tägliche Lauf die alten Videos von selbst.")
+        return
     print(f"Kanal: {ch['snippet']['title']} ({ch['id']})", flush=True)
     if os.environ.get("KANAL") and ch["id"] != os.environ["KANAL"]:
         sys.exit("Falscher Kanal, es wird nichts geändert.")
@@ -68,6 +75,7 @@ def main():
         seite = r.get("nextPageToken")
         if not seite:
             break
+    ids = list(dict.fromkeys(ids))  # die Liste nennt manche Videos doppelt
     videos = []
     for i in range(0, len(ids), 50):
         videos += yt.videos().list(part="snippet", id=",".join(ids[i:i + 50])).execute()["items"]
