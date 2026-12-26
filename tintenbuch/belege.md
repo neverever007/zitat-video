@@ -64,3 +64,7 @@ Quellen: Wikipedia Christmas truce (geöffnet und gelesen); Suchergebnisse zu Th
 ## Henry Box Brown, Richmond 1849 (verwendet: Ordner box-brown)
 - Zitate und Angaben mit Fundstellen stehen in `box-brown/skript.md`.
 - Nicht behaupten: genauer Reisetag (23. oder 29. März umstritten), Wiedersehen mit der Familie.
+
+## Der große Mondschwindel, New York 1835 (verwendet: Ordner mondschwindel)
+- Zitate und Angaben mit Fundstellen stehen in `mondschwindel/skript.md`.
+- Nicht behaupten: Rekordauflage der Sun, Yale-Professoren, Missionare mit Bibeln.
