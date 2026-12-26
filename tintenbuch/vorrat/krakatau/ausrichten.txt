@@ -1,0 +1,8 @@
+geschätzt: ['fünftausend'] gehört: ['5000']
+geschätzt: ['Siebenundzwanzigster'] gehört: ['27']
+geschätzt: ['achtzehnhundertdreiundachtzig,', 'zwei'] gehört: ['1883', '2']
+geschätzt: ['zehn.'] gehört: ['10']
+geschätzt: ['zurasen.“'] gehört: ['zu', 'rasen']
+geschätzt: ['vierzig'] gehört: ['40']
+geschätzt: ['sechsunddreißigtausend'] gehört: ['36', '000']
+174/182 Wörter erkannt, Ende 82.8s

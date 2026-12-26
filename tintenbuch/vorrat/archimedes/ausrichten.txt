@@ -1,0 +1,5 @@
+geschätzt: ['zweitausendzweihundert'] gehört: ['2200']
+geschätzt: ['zwei'] gehört: ['2']
+geschätzt: ['hundert'] gehört: ['100']
+geschätzt: ['Cicero'] gehört: ['zizero']
+178/182 Wörter erkannt, Ende 85.0s

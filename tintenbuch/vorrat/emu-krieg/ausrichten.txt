@@ -1,0 +1,5 @@
+geschätzt: ['neunzehnhundertzweiunddreißig.'] gehört: ['1932']
+geschätzt: ['dichte'] gehört: ['dichter']
+geschätzt: ['zweitausendfünfhundert'] gehört: ['2500']
+geschätzt: ['zehntausend'] gehört: ['10', '000']
+162/166 Wörter erkannt, Ende 79.6s

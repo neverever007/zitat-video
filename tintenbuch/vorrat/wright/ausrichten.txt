@@ -1,0 +1,7 @@
+geschätzt: ['irrt'] gehört: ['ird']
+geschätzt: ['neunhundertachtundneunzig.', 'Siebzehnter'] gehört: ['998', '17']
+geschätzt: ['neunzehnhundertdrei,'] gehört: ['1903']
+geschätzt: ['Böe'] gehört: ['böhe']
+geschätzt: ['neunzehnhundertacht'] gehört: ['1908']
+geschätzt: ['fünfundvierzig'] gehört: ['45']
+174/181 Wörter erkannt, Ende 82.6s

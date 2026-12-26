@@ -1,0 +1,8 @@
+geschätzt: ['sechzehnhundertzweiundneunzig.'] gehört: ['1692']
+geschätzt: ['Easty,'] gehört: ['eastie']
+geschätzt: ['elf'] gehört: ['11']
+geschätzt: ['zweiundzwanzigsten'] gehört: ['22']
+geschätzt: ['Easty'] gehört: ['eastie']
+geschätzt: ['Neunzehn'] gehört: ['19']
+geschätzt: ['zwanzig'] gehört: ['20']
+159/166 Wörter erkannt, Ende 71.4s

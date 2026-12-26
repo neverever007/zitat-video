@@ -1,0 +1,5 @@
+geschätzt: ['achtzehnhundertsiebenundvierzig.'] gehört: ['1847']
+geschätzt: ['Vierzehn'] gehört: ['14']
+geschätzt: ['siebenundvierzig'] gehört: ['47']
+geschätzt: ['Rat'] gehört: ['rad']
+171/175 Wörter erkannt, Ende 78.2s
