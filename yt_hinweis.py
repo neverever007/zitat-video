@@ -7,6 +7,7 @@ Umgebung für den Aufruf: APP (zitat | wort), KANAL (Kanal-ID, optional als Sich
   HOECHSTENS (Änderungen je Lauf), YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN
 Die alten Beschreibungen werden vor jeder Änderung in alte_beschreibungen.json gesichert.
 """
+import glob
 import json
 import os
 import re
@@ -75,10 +76,15 @@ def main():
         seite = r.get("nextPageToken")
         if not seite:
             break
-    ids = list(dict.fromkeys(ids))  # die Liste nennt manche Videos doppelt
+    # Die Liste nennt manche Videos doppelt und lässt andere aus: bekannte Tintenbuch-Videos dazunehmen
+    for f in sorted(glob.glob("tintenbuch/*/veroeffentlicht.json")):
+        with open(f, encoding="utf-8") as d:
+            ids += re.findall(r"youtube\.com/shorts/([\w-]{11})", d.read())
+    ids = list(dict.fromkeys(ids))
     videos = []
     for i in range(0, len(ids), 50):
         videos += yt.videos().list(part="snippet", id=",".join(ids[i:i + 50])).execute()["items"]
+    videos = [v for v in videos if v["snippet"]["channelId"] == ch["id"]]
 
     offen = []
     for v in videos:
