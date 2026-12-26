@@ -7,6 +7,8 @@ Umgebung: YOUTUBE_ZDT_CLIENT_ID, YOUTUBE_ZDT_CLIENT_SECRET, YOUTUBE_ZDT_REFRESH_
 import datetime as dt
 import os
 
+from yt_hinweis import mit_hinweis
+
 ID = "youtube-direkt"  # Kennung in <Tag>.posted.json
 
 
@@ -54,7 +56,7 @@ def hochladen(datei, titel: str, text: str) -> dict:
     if not vid:
         req = yt.videos().insert(
             part="snippet,status", notifySubscribers=True,
-            body={"snippet": {"title": titel, "description": text[:4900], "categoryId": "22",
+            body={"snippet": {"title": titel, "description": mit_hinweis(text, "zitat"), "categoryId": "22",
                               "defaultLanguage": "de", "defaultAudioLanguage": "de"},
                   "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}},
             media_body=MediaFileUpload(str(datei), mimetype="video/mp4", resumable=True))
