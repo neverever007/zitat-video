@@ -1,0 +1,27 @@
+name: Buffer-Konto nachsehen
+# Einmalig, nur lesend: E-Mail-Adresse von Buffer-Konto 2 (Wunsch des Nutzers, 26.12.2026)
+on:
+  push:
+    branches: [claude/buffer-konto]
+permissions:
+  contents: read
+jobs:
+  lesen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q -r requirements.txt
+      - env:
+          K: ${{ secrets.BUFFER_API_KEY_2 }}
+        run: |
+          python - <<'P'
+          import os, make_video as mv
+          k = os.environ["K"].strip()
+          f = [x["name"] for x in mv.gql(k, '{ __type(name: "Account") { fields { name } } }')["__type"]["fields"]]
+          print("FELDER", f)
+          w = [x for x in ("email", "backupEmail", "createdAt") if x in f]
+          print("KONTO2", mv.gql(k, "{ account { " + " ".join(w or ["id"]) + " } }")["account"])
+          P
