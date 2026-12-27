@@ -56,7 +56,7 @@ def hochladen(datei, titel: str, text: str) -> dict:
     if not vid:
         req = yt.videos().insert(
             part="snippet,status", notifySubscribers=True,
-            body={"snippet": {"title": titel, "description": mit_hinweis(text, "zitat"), "categoryId": "22",
+            body={"snippet": {"title": titel, "description": mit_hinweis(text, "zitat", short=True), "categoryId": "22",
                               "defaultLanguage": "de", "defaultAudioLanguage": "de"},
                   "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}},
             media_body=MediaFileUpload(str(datei), mimetype="video/mp4", resumable=True))

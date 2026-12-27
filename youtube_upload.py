@@ -28,7 +28,7 @@ from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload
 
 from youtube_ablage import BUCKET, MEDIA, media, put, sb_headers, sb_url
-from yt_hinweis import mit_hinweis
+from yt_hinweis import ist_short_text, mit_hinweis
 
 MARKER = "_youtube_gepostet.json"
 
@@ -54,14 +54,16 @@ def client():
     return build("youtube", "v3", credentials=creds, cache_discovery=False)
 
 
-def snippet(meta):
+def snippet(meta, short=None):
+    if short is None:
+        short = ist_short_text(meta["title"], meta["description"])
     tags, total = [], 0
     for t in meta.get("tags", []):  # YouTube erlaubt insgesamt 500 Zeichen
         if total + len(t) + 1 > 480:
             break
         tags.append(t)
         total += len(t) + 1
-    return {"title": meta["title"][:100], "description": mit_hinweis(meta["description"], "zitat"),
+    return {"title": meta["title"][:100], "description": mit_hinweis(meta["description"], "zitat", short=short),
             "tags": tags, "categoryId": "27", "defaultLanguage": "de", "defaultAudioLanguage": "de"}
 
 

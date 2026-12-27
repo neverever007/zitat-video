@@ -182,7 +182,7 @@ def titel_nachziehen(yt, done):
         titel = meta["title"][:100]
         if titel == d["titel"]:
             continue
-        yt.videos().update(part="snippet", body={"id": d["id"], "snippet": snippet({**meta, "title": titel})}).execute()
+        yt.videos().update(part="snippet", body={"id": d["id"], "snippet": snippet({**meta, "title": titel}, short=True)}).execute()
         d["titel"] = titel
         merken(done)
         log(f"✓ Titel: {titel}")
@@ -246,7 +246,7 @@ def main():
                 pfade.append(laden(quelle(e), ".mp4"))
                 req = yt.videos().insert(
                     part="snippet,status", notifySubscribers=True,
-                    body={"snippet": snippet({**meta, "title": titel}),
+                    body={"snippet": snippet({**meta, "title": titel}, short=short),
                           "status": {"privacyStatus": "private" if short else "public", "selfDeclaredMadeForKids": False}},
                     media_body=MediaFileUpload(pfade[0], mimetype="video/mp4", chunksize=16 << 20, resumable=True))
                 res = None

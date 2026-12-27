@@ -46,7 +46,7 @@ def youtube(M=M, V=V, due=due):
     from youtube_app import client
     from youtube_upload import snippet
     yt, _ = client(); st = {"selfDeclaredMadeForKids": False, "containsSyntheticMedia": True, **({"privacyStatus": "private", "publishAt": due.strftime("%Y-%m-%dT%H:%M:%SZ")} if due else {"privacyStatus": "public"})}
-    q = yt.videos().insert(part="snippet,status", notifySubscribers=True, body={"snippet": snippet(M["youtube"]), "status": st}, media_body=MediaFileUpload(str(V), mimetype="video/mp4", chunksize=16 << 20, resumable=True)); a = None
+    q = yt.videos().insert(part="snippet,status", notifySubscribers=True, body={"snippet": snippet(M["youtube"], short=True), "status": st}, media_body=MediaFileUpload(str(V), mimetype="video/mp4", chunksize=16 << 20, resumable=True)); a = None
     while a is None: _, a = q.next_chunk(num_retries=5)
     return {"youtube": f"https://youtube.com/shorts/{a['id']}", "zeit": st.get("publishAt")}
 def nachholen():
