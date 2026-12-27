@@ -2,7 +2,7 @@
   python tintenbuch/naechstes.py          sagt, was dran ist: "VORRAT <ordner>" oder "NEU"
   python tintenbuch/naechstes.py nehmen   holt den Ordner aus dem Vorrat nach tintenbuch/ und streicht ihn aus der Liste
 Regel: Bis einschließlich 31.12.2026 wird neu aufgenommen (halber Preis). Ab 1.1.2027 kommt zuerst der Vorrat dran,
-bis er leer ist. Danach heißt es wieder NEU, jeden Tag. Mehrteiler laufen direkt hintereinander.
+bis er leer ist. Danach heißt es wieder NEU, jeden Tag, dann mit kürzeren Folgen (70 bis 85 Sekunden). Mehrteiler laufen direkt hintereinander.
 pruefen.py lehnt ab 1.1.2027 jedes neue Video ab, solange noch Vorrat da ist."""
 import datetime as dt, json, sys
 from pathlib import Path
@@ -27,7 +27,9 @@ def naechstes(heute=None, w=W):
     return min(V, key=lambda e: (e.get("aufbau") is not None and e.get("aufbau") == l.get("aufbau"), e.get("epoche") == l.get("epoche"), bool(e.get("serie")) == bool(l.get("serie"))))
 if __name__ == "__main__":
     e = naechstes()
-    if not e: print("NEU"); sys.exit()
+    if not e:
+        lang = dt.datetime.now(ZoneInfo("Europe/Berlin")).date() < AB
+        print("NEU"); print("Länge:", "320 bis 370 Wörter, 2 bis 3 Minuten" if lang else "165 bis 200 Wörter, höchstens 1.250 Zeichen, 70 bis 85 Sekunden (immer über einer Minute)"); sys.exit()
     if "nehmen" in sys.argv[1:]:
         (W / "vorrat" / e["ordner"]).rename(W / e["ordner"]); json.dump(e, open(W / e["ordner"] / "vorrat.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
         json.dump([x for x in lies(W / "vorrat/liste.json") if x["ordner"] != e["ordner"]], open(W / "vorrat/liste.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
