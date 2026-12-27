@@ -1,0 +1,8 @@
+geschätzt: ['Achtzehnjährige'] gehört: ['18', 'jährige']
+geschätzt: ['achtzehnhundertsechzehn'] gehört: ['1816']
+geschätzt: ['Die', 'Gruppe'] gehört: ['mary']
+geschätzt: ['liest'] gehört: ['ließ']
+geschätzt: ['Gruselgeschichten'] gehört: ['gruuselgeschichten']
+geschätzt: ['fünfhundert'] gehört: ['500']
+geschätzt: ['dahintersteckt,'] gehört: ['dahinter', 'steckt']
+193/201 Wörter erkannt, Ende 90.2s

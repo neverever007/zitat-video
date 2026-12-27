@@ -1,0 +1,8 @@
+geschätzt: ['tot.', 'Achtzehnhundertsiebenundneunzig'] gehört: ['tod', '1897']
+geschätzt: ['bankrottgegangen.'] gehört: ['bankrott', 'gegangen']
+geschätzt: ['Halleysche'] gehört: ['hellische']
+geschätzt: ['sechsundsiebzig'] gehört: ['76']
+geschätzt: ['Neunzehnhundertneun,'] gehört: ['1909']
+geschätzt: ['dreiundsiebzig,'] gehört: ['73']
+geschätzt: ['zwanzigsten'] gehört: ['20']
+191/199 Wörter erkannt, Ende 82.6s

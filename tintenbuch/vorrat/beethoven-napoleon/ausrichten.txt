@@ -1,0 +1,4 @@
+geschätzt: ['achtzehnhundertvier'] gehört: ['1804']
+geschätzt: ['genau', 'so'] gehört: ['genauso']
+geschätzt: ['Eroica,'] gehört: ['als', 'eroika']
+194/198 Wörter erkannt, Ende 83.0s

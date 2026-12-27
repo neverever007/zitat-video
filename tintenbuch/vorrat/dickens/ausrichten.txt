@@ -1,0 +1,3 @@
+geschätzt: ['mich'] gehört: ['nicht']
+geschätzt: ['Englands.'] gehört: ['englans']
+205/207 Wörter erkannt, Ende 84.6s

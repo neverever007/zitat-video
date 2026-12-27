@@ -1,0 +1,9 @@
+geschätzt: ['dem'] gehört: ['den']
+geschätzt: ['starb'] gehört: ['start']
+geschätzt: ['achtzehnhundertvierundachtzig'] gehört: ['1884']
+geschätzt: ['fünfzigtausend'] gehört: ['50', '000']
+geschätzt: ['zwei'] gehört: ['2']
+geschätzt: ['füttert.'] gehört: ['fittert']
+geschätzt: ['zweitausend'] gehört: ['2', '000']
+geschätzt: ['sechsundachtzig'] gehört: ['86']
+200/208 Wörter erkannt, Ende 86.2s

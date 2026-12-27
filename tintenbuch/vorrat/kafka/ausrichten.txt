@@ -1,0 +1,7 @@
+geschätzt: ['Brod,'] gehört: ['brot']
+geschätzt: ['gehn,'] gehört: ['gehen']
+geschätzt: ['Brod'] gehört: ['brot']
+geschätzt: ['vierzig'] gehört: ['40']
+geschätzt: ['Brod'] gehört: ['brot']
+geschätzt: ['Brods', 'Stelle'] gehört: ['brotstelle']
+191/198 Wörter erkannt, Ende 83.7s
