@@ -1,8 +1,9 @@
-"""Wort des Tages als Film im Tintenbuch-Stil auf TikTok @wdt.social (Buffer-Konto 3), läuft in tiktok-wort.yml.
+"""Wort des Tages als gezeichneter Kurzfilm auf TikTok @wdt.social (Buffer-Konto 3), läuft in tiktok-wort.yml.
 
-Den Film baut wortfilm/bauen.py (Geschichten in wortfilm/drehbuch, sonst automatische Fassung). Klappt das nicht, springt der frühere
-Kurzfilm (kurzfilm/film.py) ein, damit kein Tag ausfällt. Das Foto des Tages kommt zusätzlich abends aus tagesfoto.py.
-Der Merker <tag>-wortfilm.json im Bucket tagesfoto wird VOR dem Posten gesetzt, damit nie doppelt gepostet wird.
+Derselbe Filmtyp wie das tägliche Zitat-Video auf TikTok (kurzfilm/film.py): Text nur aus der Datenbank, Stimme edge-tts, Musik selbst
+berechnet (musik.py). Keine Texte von Claude, nichts von ElevenLabs (Wunsch des Nutzers vom 27.12.2026).
+Das Foto des Tages kommt zusätzlich abends aus tagesfoto.py. Der Merker <tag>-wortfilm.json im Bucket tagesfoto wird VOR dem Posten
+gesetzt, damit nie doppelt gepostet wird.
 MODE = scheduled (Standard) | jetzt (von Hand: sofort posten, aber jeden Film nur einmal) | probe (nur bauen, nichts posten; TAGE = Tage)
      | pruefen (zeigt nur, welche TikTok-Kanäle heute schon etwas veröffentlicht haben)"""
 import datetime as dt
@@ -15,7 +16,7 @@ from pathlib import Path
 
 import requests
 
-sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent), str(Path(__file__).resolve().parent.parent / "wortfilm")]
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent)]
 import make_video as mv
 import tagesfoto as tf      # Speicher und Merker (Bucket tagesfoto)
 
@@ -62,24 +63,8 @@ def faellig_am(day, jetzt):
 
 def bauen(day):
     """(Video, Beschreibung, Vorschaubild in ms)"""
-    try:
-        w, weitere = wort_laden(day)
-    except RuntimeError:
-        d = Path(__file__).resolve().parent.parent / "wortfilm" / "drehbuch" / f"{day}.txt"
-        if os.environ.get("MODE") != "probe" or not d.exists():
-            raise
-        w, weitere = {"wort": d.read_text(encoding="utf8").split("\n")[0].strip()}, []      # künftige Wörter sind öffentlich noch nicht lesbar
-    try:
-        import bauen as wf
-        return (*wf.film(w, weitere, day), wf.VORSCHAU_MS)
-    except Exception as x:
-        print(f"::warning::Wort-Film im Tintenbuch-Stil nicht gelungen ({str(x)[:300]}), der frühere Kurzfilm springt ein")
-        if os.environ.get("MODE") == "probe":
-            raise
-    sys.path.insert(0, str(Path(__file__).resolve().parent))      # hier ist kurzfilm/film.py gemeint, nicht tintenbuch/film.py
-    sys.modules.pop("film", None)
     import film
-    return (*film.wort(w, weitere, day), film.VORSCHAU_MS)
+    return (*film.wort(*wort_laden(day), day), film.VORSCHAU_MS)
 
 
 def aufraeumen(day):
