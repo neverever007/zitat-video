@@ -220,6 +220,218 @@
   ]
  },
  {
+  "ordner": "shackleton-1",
+  "titel": "Gefangen im Eis (Teil 1)",
+  "epoche": "1915 Antarktis",
+  "stimmung": "eisig, spannend",
+  "stil": 3,
+  "aufbau": "Countdown nach Monaten",
+  "aufruf": "Folgen für Teil 2",
+  "suchbegriffe": [
+   "Ernest Shackleton",
+   "Endurance",
+   "Antarktis Expedition",
+   "Polarforscher",
+   "wahre Geschichte"
+  ],
+  "serie": "shackleton",
+  "teil": 1
+ },
+ {
+  "ordner": "shackleton-2",
+  "titel": "Sechs Männer in einem Boot (Teil 2)",
+  "epoche": "1916 Südatlantik",
+  "stimmung": "stürmisch, erlösend",
+  "stil": 3,
+  "aufbau": "Rettungsmission in drei Hürden",
+  "aufruf": "Weiterleiten an jemanden, der andere nie im Stich lässt",
+  "suchbegriffe": [
+   "Ernest Shackleton",
+   "James Caird",
+   "Elephant Island",
+   "Rettung",
+   "Antarktis"
+  ],
+  "serie": "shackleton",
+  "teil": 2
+ },
+ {
+  "ordner": "darwin-heirat",
+  "titel": "Darwins Liste: Heiraten oder nicht? (London, 1838)",
+  "epoche": "1838 London",
+  "stimmung": "heiter, warm",
+  "stil": 3,
+  "aufbau": "Pro und Contra",
+  "aufruf": "Weiterleiten an jemanden, der für alles eine Liste macht",
+  "suchbegriffe": [
+   "Charles Darwin",
+   "Heiraten",
+   "Emma Wedgwood",
+   "Pro und Contra Liste",
+   "Evolution"
+  ]
+ },
+ {
+  "ordner": "bach-rebell",
+  "titel": "Bach im Gefängnis (Arnstadt und Weimar)",
+  "epoche": "1705 Deutschland",
+  "stimmung": "frech, energisch",
+  "stil": 3,
+  "aufbau": "Drei Einträge in der Personalakte",
+  "aufruf": "Weiterleiten an jemanden, der Orchester spielt oder gerade kündigt",
+  "suchbegriffe": [
+   "Johann Sebastian Bach",
+   "Klassische Musik",
+   "Arnstadt",
+   "Weimar",
+   "Bach Gefängnis"
+  ]
+ },
+ {
+  "ordner": "hauptmann-koepenick",
+  "titel": "Der falsche Hauptmann (Köpenick, 1906)",
+  "epoche": "1906 Berlin",
+  "stimmung": "Gaunerkomödie",
+  "stil": 3,
+  "aufbau": "Ein Coup Schritt für Schritt",
+  "aufruf": "Weiterleiten an jemanden, der Uniformen zu sehr vertraut",
+  "suchbegriffe": [
+   "Hauptmann von Köpenick",
+   "Wilhelm Voigt",
+   "Berlin 1906",
+   "Kaiserreich",
+   "Hochstapler"
+  ]
+ },
+ {
+  "ordner": "moby-dick",
+  "titel": "Der echte Moby Dick (Pazifik, 1820)",
+  "epoche": "1820 Pazifik",
+  "stimmung": "unheimlich, ernst",
+  "stil": 3,
+  "aufbau": "Der Fehler und seine Folgen",
+  "aufruf": "Speichern für alle, die Moby Dick lesen wollen",
+  "suchbegriffe": [
+   "Moby Dick",
+   "Herman Melville",
+   "Walfänger Essex",
+   "Pottwal",
+   "wahre Geschichte"
+  ]
+ },
+ {
+  "ordner": "nellie-bly",
+  "titel": "In zweiundsiebzig Tagen um die Welt (New York, 1889)",
+  "epoche": "1889 New York",
+  "stimmung": "schwungvoll, mutig",
+  "stil": 3,
+  "aufbau": "Wette mit Zwischenständen",
+  "aufruf": "Weiterleiten an eine Frau, die sich nichts einreden lässt",
+  "suchbegriffe": [
+   "Nellie Bly",
+   "Jules Verne",
+   "In achtzig Tagen um die Welt",
+   "starke Frauen",
+   "Reporterin"
+  ]
+ },
+ {
+  "ordner": "marie-antoinette",
+  "titel": "Der Kuchen-Satz, den sie nie gesagt hat (Paris, 1793)",
+  "epoche": "1793 Paris",
+  "stimmung": "elegant, traurig",
+  "stil": 3,
+  "aufbau": "Drei Sätze, einer davon falsch",
+  "aufruf": "Weiterleiten an jemanden, der den Kuchen-Satz gern zitiert",
+  "suchbegriffe": [
+   "Marie Antoinette",
+   "Sollen sie doch Kuchen essen",
+   "Französische Revolution",
+   "Versailles",
+   "Geschichtsirrtum"
+  ]
+ },
+ {
+  "ordner": "houdini-doyle",
+  "titel": "Houdini und der Brief seiner toten Mutter (Atlantic City, 1922)",
+  "epoche": "1922 USA",
+  "stimmung": "geheimnisvoll, traurig",
+  "stil": 3,
+  "aufbau": "Eine Freundschaft und ihr Ende",
+  "aufruf": "Weiterleiten an jemanden, der an Geister glaubt",
+  "suchbegriffe": [
+   "Harry Houdini",
+   "Arthur Conan Doyle",
+   "Sherlock Holmes",
+   "Geisterbeschwörung",
+   "Zauberei"
+  ]
+ },
+ {
+  "ordner": "poe-tod",
+  "titel": "Der rätselhafte Tod von Edgar Allan Poe (Baltimore, 1849)",
+  "epoche": "1849 Baltimore",
+  "stimmung": "düster, geheimnisvoll",
+  "stil": 3,
+  "aufbau": "Ermittlungsakte ohne Lösung",
+  "aufruf": "Vermutung in die Kommentare",
+  "suchbegriffe": [
+   "Edgar Allan Poe",
+   "ungelöste Rätsel",
+   "Baltimore 1849",
+   "Der Rabe",
+   "True Crime"
+  ]
+ },
+ {
+  "ordner": "humboldt-chimborazo",
+  "titel": "Humboldt auf dem Vulkan (Ecuador, 1802)",
+  "epoche": "1802 Ecuador",
+  "stimmung": "abenteuerlich, luftig",
+  "stil": 3,
+  "aufbau": "Aufstieg in Höhenstufen",
+  "aufruf": "Speichern für die nächste Wanderung",
+  "suchbegriffe": [
+   "Alexander von Humboldt",
+   "Chimborazo",
+   "Ecuador",
+   "Entdecker",
+   "Bergsteigen"
+  ]
+ },
+ {
+  "ordner": "galilei",
+  "titel": "Und sie bewegt sich doch? (Rom, 1633)",
+  "epoche": "1633 Rom",
+  "stimmung": "ernst, dann ironisch",
+  "stil": 3,
+  "aufbau": "Erst der berühmte Satz, dann das Protokoll",
+  "aufruf": "Speichern für das nächste Streitgespräch",
+  "suchbegriffe": [
+   "Galileo Galilei",
+   "Und sie bewegt sich doch",
+   "Inquisition",
+   "Astronomie",
+   "Rom 1633"
+  ]
+ },
+ {
+  "ordner": "casanova",
+  "titel": "Casanovas Ausbruch aus den Bleikammern (Venedig, 1756)",
+  "epoche": "1756 Venedig",
+  "stimmung": "atemlos, verschmitzt",
+  "stil": 3,
+  "aufbau": "Mitten in der Szene, dann zurück",
+  "aufruf": "Weiterleiten an jemanden, der sich überall herausredet",
+  "suchbegriffe": [
+   "Casanova",
+   "Venedig",
+   "Dogenpalast",
+   "Gefängnisausbruch",
+   "Bleikammern"
+  ]
+ },
+ {
   "ordner": "kafka",
   "titel": "Kafkas letzter Wunsch (Prag, 1924)",
   "epoche": "1924 Prag",
