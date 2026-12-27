@@ -1,5 +1,75 @@
 [
  {
+  "ordner": "kafka",
+  "titel": "Kafkas letzter Wunsch (Prag, 1924)",
+  "epoche": "1924 Prag",
+  "stimmung": "bewegend, Gewissensfrage",
+  "stil": 2
+ },
+ {
+  "ordner": "goethe-flucht",
+  "titel": "Goethe haut ab (Karlsbad, 1786)",
+  "epoche": "1786 Deutschland und Italien",
+  "stimmung": "leicht, heiter",
+  "stil": 2
+ },
+ {
+  "ordner": "beethoven-napoleon",
+  "titel": "Beethoven und Napoleon (Wien, 1804)",
+  "epoche": "1804 Wien",
+  "stimmung": "zornig, menschlich",
+  "stil": 2
+ },
+ {
+  "ordner": "frankenstein",
+  "titel": "Wie Frankenstein entstand (Genfer See, 1816)",
+  "epoche": "1816 Schweiz",
+  "stimmung": "unheimlich, staunend",
+  "stil": 2
+ },
+ {
+  "ordner": "sherlock-holmes",
+  "titel": "Der Mann, der Sherlock Holmes loswerden wollte (London, 1893)",
+  "epoche": "1893 London",
+  "stimmung": "witzig",
+  "stil": 2
+ },
+ {
+  "ordner": "fleming",
+  "titel": "Der Schimmel, der Leben rettet (London, 1928)",
+  "epoche": "1928 London",
+  "stimmung": "staunend, hoffnungsvoll",
+  "stil": 2
+ },
+ {
+  "ordner": "tesla",
+  "titel": "Teslas teurer Scherz (New York, 1884)",
+  "epoche": "1884 USA",
+  "stimmung": "tragisch, mit Wärme",
+  "stil": 2
+ },
+ {
+  "ordner": "leonardo",
+  "titel": "Das Genie, das nie fertig wurde (Mailand, 1494)",
+  "epoche": "Renaissance",
+  "stimmung": "witzig, nachdenklich",
+  "stil": 2
+ },
+ {
+  "ordner": "dickens",
+  "titel": "Das Geheimnis von Charles Dickens (London, 1824)",
+  "epoche": "1824 London",
+  "stimmung": "bewegend",
+  "stil": 2
+ },
+ {
+  "ordner": "mark-twain",
+  "titel": "Mark Twain und der Komet (USA, 1835 bis 1910)",
+  "epoche": "1897 London und USA",
+  "stimmung": "witzig, dann Gänsehaut",
+  "stil": 2
+ },
+ {
   "ordner": "emu-krieg",
   "titel": "Der Emu-Krieg (Australien, 1932)",
   "epoche": "1932 Australien",
