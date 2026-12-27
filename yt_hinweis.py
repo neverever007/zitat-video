@@ -1,7 +1,12 @@
-"""App-Hinweis mit Links zur App (Google Play) und zur Webseite für jede YouTube-Beschreibung.
+"""App-Hinweis für jede YouTube-Beschreibung.
+
+Lange Videos: Links zur App (Google Play) und zur Webseite.
+Shorts (seit 27.12.2026): keine Links, weil YouTube sie dort nicht anklickbar macht, sondern der Hinweis auf den Link
+im Kanalprofil. Dort muss er stehen (linktr.ee/zitatdestages bzw. linktr.ee/wortdestages).
 
 Diese Datei liegt gleich in den Repos zitat-video und wort-des-tages-social.
   mit_hinweis(text, app)   ergänzt, was in der Beschreibung noch fehlt (vor den Hashtags); sonst bleibt der Text, wie er ist
+  mit_hinweis(..., short=True)   nimmt die eigenen Links heraus und nennt stattdessen das Kanalprofil
   python yt_hinweis.py     geht alle Videos eines Kanals durch und ergänzt fehlende Hinweise (youtube-hinweis.yml)
 Umgebung für den Aufruf: APP (zitat | wort), KANAL (Kanal-ID, optional als Sicherung), AENDERN (ja = wirklich ändern),
   HOECHSTENS (Änderungen je Lauf), YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN
@@ -28,12 +33,42 @@ def groesse(s):
     return len(s.encode("utf-8"))
 
 
-def mit_hinweis(text, app, kuerzen=True):
+LINK = re.compile(r"(?<![@\w./])(?:https?://)?(?:www\.)?(?:play\.google\.com|wortdestages\.eu)(?:/[^\s)]*)?")
+
+
+def ist_short_text(titel, text=""):
+    return "#shorts" in f"{titel} {text}".lower()
+
+
+def ohne_links(text):
+    """Eigene Links samt ihrer Zeile und der Überschrift davor („… Google Play:“) entfernen."""
+    absaetze = []
+    for absatz in text.split("\n\n"):
+        neu = []
+        for zeile in absatz.split("\n"):
+            if not LINK.search(zeile):
+                neu.append(zeile)
+                continue
+            rest = LINK.sub("", zeile).strip()
+            if len(rest) > 120:  # Link mitten im Fließtext: nur den Link herausnehmen
+                neu.append(re.sub(r"\s{2,}", " ", rest))
+            elif not rest and neu and neu[-1].rstrip().endswith(":"):
+                neu.pop()
+        if any(z.strip() for z in neu):
+            absaetze.append("\n".join(neu).strip("\n"))
+    return "\n\n".join(absaetze)
+
+
+def mit_hinweis(text, app, kuerzen=True, short=False):
     a, text = APPS[app], (text or "").strip()
     zeilen = []
-    if not re.search(a["store_da"], text):
+    if short:
+        text = ohne_links(text)
+        if "im Kanalprofil" not in text:
+            zeilen.append(f"📱 Die App „{a['name']}“ gibt es kostenlos bei Google Play.\nLink zur App und Webseite im Kanalprofil.")
+    elif not re.search(a["store_da"], text):
         zeilen.append(f"📱 Die App „{a['name']}“ kostenlos bei Google Play:\n{a['store']}")
-    if not re.search(a["web_da"], text):
+    if not short and not re.search(a["web_da"], text):
         zeilen.append(f"🌐 Zur Webseite:\n{a['web']}")
     if not zeilen:
         return text
@@ -44,6 +79,17 @@ def mit_hinweis(text, app, kuerzen=True):
     while kuerzen and rumpf and groesse(rumpf) + groesse(ende) + 2 > MAX:
         rumpf = rumpf[:-20].rstrip()
     return f"{rumpf}\n\n{ende}" if rumpf else ende
+
+
+def ist_short(v):
+    """Hochkant und höchstens 3 Minuten. Das Seitenverhältnis kommt aus der Größe des eingebetteten Players."""
+    t = re.fullmatch(r"P(?:(\d+)D)?T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", v["contentDetails"].get("duration", ""))
+    p = v.get("player", {})
+    if not t or not p.get("embedWidth") or not p.get("embedHeight"):
+        return ist_short_text(v["snippet"]["title"])
+    tage, std, minuten, sek = (int(x or 0) for x in t.groups())
+    dauer = tage * 86400 + std * 3600 + minuten * 60 + sek
+    return dauer <= 181 and int(p["embedHeight"]) > int(p["embedWidth"])
 
 
 def main():
@@ -83,23 +129,22 @@ def main():
     ids = list(dict.fromkeys(ids))
     videos = []
     for i in range(0, len(ids), 50):
-        videos += yt.videos().list(part="snippet", id=",".join(ids[i:i + 50])).execute()["items"]
+        videos += yt.videos().list(part="snippet,contentDetails,player", maxHeight=720,
+                                    id=",".join(ids[i:i + 50])).execute()["items"]
     videos = [v for v in videos if v["snippet"]["channelId"] == ch["id"]]
 
     offen = []
     for v in videos:
-        neu = mit_hinweis(v["snippet"].get("description"), app, kuerzen=False)
+        neu = mit_hinweis(v["snippet"].get("description"), app, kuerzen=False, short=ist_short(v))
         if neu != (v["snippet"].get("description") or "").strip():
             offen.append((v, neu))
-    print(f"{len(videos)} Videos, bei {len(offen)} fehlt der Hinweis ganz oder teilweise.", flush=True)
+    print(f"{len(videos)} Videos, davon {sum(map(ist_short, videos))} Shorts; bei {len(offen)} ist der Hinweis anzupassen.", flush=True)
     with open("alte_beschreibungen.json", "w", encoding="utf-8") as f:
         json.dump({v["id"]: {"titel": v["snippet"]["title"], "beschreibung": v["snippet"].get("description", "")}
                    for v, _ in offen}, f, ensure_ascii=False, indent=1)
     if not aendern:
         for v, neu in offen:
-            print(f"- {v['id']} {v['snippet']['title']}")
-        for v, neu in offen[:1] + offen[len(offen) // 2:len(offen) // 2 + 1] + offen[-1:]:
-            print(f"\n===== Beispiel {v['snippet']['title']}\n{neu}")
+            print(f"\n===== {'Short' if ist_short(v) else 'Lang'} {v['id']} {v['snippet']['title']}\n{neu}")
         return
 
     fehler = fertig = 0
@@ -121,7 +166,7 @@ def main():
                 break
             print(f"✗ {s['title']}: {str(e)[:300]}")
             fehler += 1
-    print(f"{fertig} Beschreibungen ergänzt, {len(offen) - fertig} noch offen.")
+    print(f"{fertig} Beschreibungen angepasst, {len(offen) - fertig} noch offen.")
     sys.exit(1 if fehler else 0)
 
 
