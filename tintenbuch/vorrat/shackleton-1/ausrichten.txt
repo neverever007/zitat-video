@@ -1,0 +1,7 @@
+geschätzt: ['Shackleton'] gehört: ['schackleton']
+geschätzt: ['achtundzwanzig'] gehört: ['28']
+geschätzt: ['neunzehnhundertvierzehn'] gehört: ['1914']
+geschätzt: ['Shackleton'] gehört: ['schackleton']
+geschätzt: ['Shackleton'] gehört: ['schackleton']
+geschätzt: ['achtundzwanzig'] gehört: ['28']
+331/337 Wörter erkannt, Ende 141.7s

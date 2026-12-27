@@ -1,0 +1,9 @@
+geschätzt: ['Dogenpalasts'] gehört: ['dogenpalats']
+geschätzt: ['siebzehnhundertfünfundfünfzig,'] gehört: ['1755']
+geschätzt: ['Stein', 'spitz.'] gehört: ['steinspitze']
+geschätzt: ['Wärter'] gehört: ['werter']
+geschätzt: ['Schüssel', 'Nudeln'] gehört: ['schüsselnudeln']
+geschätzt: ['Wärter'] gehört: ['werter']
+geschätzt: ['Dreißig'] gehört: ['30']
+geschätzt: ['Schick'] gehört: ['schickt']
+351/361 Wörter erkannt, Ende 149.0s

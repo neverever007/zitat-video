@@ -1,0 +1,5 @@
+geschätzt: ['neunzehnhundertzweiundzwanzig'] gehört: ['1922']
+geschätzt: ['Rabbiners.'] gehört: ['rabbinas']
+geschätzt: ['ihm'] gehört: ['ihn']
+geschätzt: ['Schick'] gehört: ['schickt']
+357/361 Wörter erkannt, Ende 146.0s
