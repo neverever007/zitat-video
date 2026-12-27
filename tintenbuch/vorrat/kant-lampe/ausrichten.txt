@@ -1,0 +1,8 @@
+geschätzt: ['achtzehnhundertzwei'] gehört: ['1802']
+geschätzt: ['allein', 'essen'] gehört: ['alleinessen']
+geschätzt: ['Vierzig'] gehört: ['40']
+geschätzt: ['achtzehnhundertzwei'] gehört: ['1802']
+geschätzt: ['Zwei'] gehört: ['2']
+geschätzt: ['Lampes', 'Namen'] gehört: ['lampesnamen']
+geschätzt: ['zweihundert'] gehört: ['200']
+353/362 Wörter erkannt, Ende 151.7s

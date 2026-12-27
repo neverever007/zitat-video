@@ -1,0 +1,10 @@
+geschätzt: ['ihrem'] gehört: ['ihren']
+geschätzt: ['neunzehnhundertachtundzwanzig.'] gehört: ['1928']
+geschätzt: ['fünfzehn'] gehört: ['15']
+geschätzt: ['Äquator.'] gehört: ['equator']
+geschätzt: ['zweiten'] gehört: ['2']
+geschätzt: ['neunzehnhundertsiebenunddreißig'] gehört: ['1937']
+geschätzt: ['Howland'] gehört: ['hauland']
+geschätzt: ['Earharts'] gehört: ['erhards']
+geschätzt: ['Insel', 'notgelandet'] gehört: ['inselnot', 'gelandet']
+340/350 Wörter erkannt, Ende 135.6s

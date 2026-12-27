@@ -1,0 +1,9 @@
+geschätzt: ['indem'] gehört: ['in', 'dem']
+geschätzt: ['ersten'] gehört: ['1']
+geschätzt: ['neunzehnhundertfünfundfünfzig'] gehört: ['1955']
+geschätzt: ['Zwölf'] gehört: ['12']
+geschätzt: ['zweiundvierzig'] gehört: ['42']
+geschätzt: ['„Müde'] gehört: ['mühde']
+geschätzt: ['weiterzumachen.'] gehört: ['weiter', 'zu', 'machen']
+geschätzt: ['Dreihunderteinundachtzig'] gehört: ['381']
+341/349 Wörter erkannt, Ende 146.8s

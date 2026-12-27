@@ -1,0 +1,12 @@
+geschätzt: ['dritten'] gehört: ['3']
+geschätzt: ['neunzehnhundertsechsundzwanzig'] gehört: ['1926']
+geschätzt: ['Gutenachtkuss,'] gehört: ['gute', 'nachtkuss']
+geschätzt: ['Neele,'] gehört: ['neal']
+geschätzt: ['erzählt', 'er'] gehört: ['erzählte']
+geschätzt: ['Elf'] gehört: ['11']
+geschätzt: ['dreihundert'] gehört: ['300']
+geschätzt: ['das'] gehört: ['dass']
+geschätzt: ['Teresa', 'Neele.'] gehört: ['theresa', 'neal']
+geschätzt: ['elf'] gehört: ['11']
+geschätzt: ['meistgelesene'] gehört: ['meist', 'gelesene']
+336/349 Wörter erkannt, Ende 147.7s

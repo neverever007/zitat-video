@@ -1,0 +1,9 @@
+geschätzt: ['zwanzig'] gehört: ['20']
+geschätzt: ['Spott.'] gehört: ['sport']
+geschätzt: ['dreiunddreißig'] gehört: ['33']
+geschätzt: ['„Denk'] gehört: ['denke']
+geschätzt: ['Matratzengruft'] gehört: ['matratzen', 'gruft']
+geschätzt: ['zehnte'] gehört: ['10']
+geschätzt: ['neunzehnhundertdreiunddreißig.'] gehört: ['1933']
+geschätzt: ['Städten'] gehört: ['staaten']
+341/349 Wörter erkannt, Ende 148.3s

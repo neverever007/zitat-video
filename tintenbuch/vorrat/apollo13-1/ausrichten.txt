@@ -1,0 +1,10 @@
+geschätzt: ['dreizehnten'] gehört: ['13']
+geschätzt: ['neunzehnhundertsiebzig'] gehört: ['1970']
+geschätzt: ['dreizehn'] gehört: ['13']
+geschätzt: ['Haise'] gehört: ['hayes']
+geschätzt: ['eben'] gehört: ['eden']
+geschätzt: ['einen'] gehört: ['ein']
+geschätzt: ['kaputtgehen.'] gehört: ['kaputt', 'gehen']
+geschätzt: ['dreihunderttausend', 'Kilometer'] gehört: ['300', '000', 'km']
+geschätzt: ['merken'] gehört: ['naken']
+357/367 Wörter erkannt, Ende 143.4s
