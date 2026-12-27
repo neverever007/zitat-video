@@ -28,8 +28,7 @@ import make_video as mv
 
 BUCKET, W, H = "tagesfoto", mv.W, mv.H
 # Kanal: (Inhalt, früheste Uhrzeit). Zufällig bis 60 Minuten später, mit Abstand zu den Videos (Tintenbuch: 8, 13, 18 Uhr)
-KANAELE = {"zdt.social.daily": ("zitat", (17, 0)),
-           "wdt.social": ("wort", (17, 30))}
+KANAELE = {"wdt.social": ("wort", (17, 30))}      # nur dieser Zweig, einmaliges Nachposten am 27.12.2026
 assert len({art for art, _ in KANAELE.values()}) == len(KANAELE), "Dasselbe Foto darf nicht auf zwei Kanäle"
 # TikTok schneidet 9:16 auf hohen Handys oben und unten ab und legt Suchleiste (bis y 280), Knöpfe rechts (ab x 945)
 # und Beschreibung (unten) darüber. Aller Text bleibt deshalb in x 150–930 und y 300–1620.
