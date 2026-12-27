@@ -1,0 +1,12 @@
+geschätzt: ['Europa', 'erobert'] gehört: ['europaerobert']
+geschätzt: ['der', 'Achtzehnte.'] gehört: ['xviii']
+geschätzt: ['achtzehnhundertfünfzehn'] gehört: ['1815']
+geschätzt: ['tausend'] gehört: ['1', '000']
+geschätzt: ['ersten'] gehört: ['1']
+geschätzt: ['Tausend'] gehört: ['1', '000']
+geschätzt: ['so', 'weit.'] gehört: ['soweit']
+geschätzt: ['ihm'] gehört: ['ihn']
+geschätzt: ['tausend'] gehört: ['1', '000']
+geschätzt: ['neunzehnten'] gehört: ['19']
+geschätzt: ['schiefgeht,'] gehört: ['schief', 'geht']
+348/362 Wörter erkannt, Ende 147.4s

@@ -1,0 +1,9 @@
+geschätzt: ['achtzehnte'] gehört: ['18']
+geschätzt: ['achtzehnhundertfünfzehn,'] gehört: ['1815']
+geschätzt: ['ihm'] gehört: ['ihn']
+geschätzt: ['acht'] gehört: ['8']
+geschätzt: ['Garde', 'los,'] gehört: ['gardelos']
+geschätzt: ['vierzigtausend'] gehört: ['40', '000']
+geschätzt: ['Sankt'] gehört: ['st']
+geschätzt: ['Schick'] gehört: ['schickt']
+344/353 Wörter erkannt, Ende 148.4s

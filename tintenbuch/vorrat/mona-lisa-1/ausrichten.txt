@@ -1,0 +1,8 @@
+geschätzt: ['neunzehnhundertelf'] gehört: ['1911']
+geschätzt: ['Notre-Dame'] gehört: ['notre', 'dame']
+geschätzt: ['Béroud'] gehört: ['beru']
+geschätzt: ['Saal', 'malen,'] gehört: ['saalmalen']
+geschätzt: ['Wärter'] gehört: ['werter']
+geschätzt: ['Béroud'] gehört: ['beru']
+geschätzt: ['Wärter'] gehört: ['werter']
+356/364 Wörter erkannt, Ende 149.5s

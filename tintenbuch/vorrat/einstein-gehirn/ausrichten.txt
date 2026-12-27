@@ -1,0 +1,5 @@
+geschätzt: ['zu', 'dem'] gehört: ['zudem']
+geschätzt: ['neunzehnhundertfünfundfünfzig'] gehört: ['1955']
+geschätzt: ['zweihundertvierzig'] gehört: ['240']
+geschätzt: ['zwanzig'] gehört: ['20']
+348/353 Wörter erkannt, Ende 155.9s

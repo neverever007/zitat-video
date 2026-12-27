@@ -1,0 +1,10 @@
+geschätzt: ['stiehlt'] gehört: ['stielt']
+geschätzt: ['zweiten'] gehört: ['2']
+geschätzt: ['neunzehnhundertachtundsiebzig'] gehört: ['1978']
+geschätzt: ['Oona'] gehört: ['una']
+geschätzt: ['achtundachtzig'] gehört: ['88']
+geschätzt: ['Oona'] gehört: ['una']
+geschätzt: ['weiterkommt,'] gehört: ['weiter', 'kommt']
+geschätzt: ['zweihundert'] gehört: ['200']
+geschätzt: ['Schick'] gehört: ['schickt']
+347/356 Wörter erkannt, Ende 149.3s

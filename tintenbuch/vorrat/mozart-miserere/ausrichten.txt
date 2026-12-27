@@ -1,0 +1,8 @@
+geschätzt: ['vierzehn'] gehört: ['14']
+geschätzt: ['siebzehnhundertsiebzig'] gehört: ['1770']
+geschätzt: ['Sixtinischen'] gehört: ['sextinischen']
+geschätzt: ['singt'] gehört: ['sinkt']
+geschätzt: ['verlieh'] gehört: ['verlie']
+geschätzt: ['Vierzehnjähriger.', 'Schick'] gehört: ['14', 'jähriger', 'schickt']
+geschätzt: ['ja'] gehört: ['er']
+353/361 Wörter erkannt, Ende 146.7s

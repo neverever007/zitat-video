@@ -1,0 +1,8 @@
+geschätzt: ['Sankt'] gehört: ['st']
+geschätzt: ['achtzehnhundertneunundvierzig.'] gehört: ['1849']
+geschätzt: ['achtundzwanzig'] gehört: ['28']
+geschätzt: ['Bote'] gehört: ['boote']
+geschätzt: ['Schreiben', 'des'] gehört: ['schreibendes']
+geschätzt: ['Zar'] gehört: ['zahr']
+geschätzt: ['sechsundzwanzig'] gehört: ['26']
+346/354 Wörter erkannt, Ende 146.9s
