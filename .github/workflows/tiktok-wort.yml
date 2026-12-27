@@ -1,20 +1,23 @@
-name: TikTok-Kurzfilm Wort des Tages
+name: TikTok-Film Wort des Tages
 
-# Gezeichneter Kurzfilm für @wdt.social (kurzfilm/wort_posten.py). Postet nur, wenn dort heute noch kein Beitrag online ist.
-# MODE probe: rendert Zitat und Wort, legt die Dateien in den Zweig kurzfilm-vorschau und postet nichts.
+# Film im Tintenbuch-Stil für @wdt.social (wortfilm/, Posten: kurzfilm/wort_posten.py), jeden Tag genau einer, zusätzlich zum Foto.
+# Ein Push auf den Zweig claude/wortfilm-probe baut nur (Tage aus wortfilm/PROBE.txt) und postet nichts.
 on:
   schedule:
-    # Mehrere Starts, weil GitHub oft verspätet beginnt; der Merker verhindert doppelte Beiträge
-    - cron: "10 11 * * *"
+    # Früh und mehrfach: GitHub startet geplante Läufe oft 5 bis 7 Stunden zu spät. Der Merker verhindert doppelte Beiträge,
+    # veröffentlicht wird frühestens um 11:40 Uhr.
+    - cron: "10 3 * * *"
       timezone: "Europe/Berlin"
-    - cron: "10 13 * * *"
+    - cron: "10 6 * * *"
       timezone: "Europe/Berlin"
-    - cron: "40 14 * * *"
+    - cron: "10 10 * * *"
       timezone: "Europe/Berlin"
+  push:
+    branches: ["claude/wortfilm-probe"]
   workflow_dispatch:
     inputs:
       tage:
-        description: "Probelauf für diese Tage (YYYY-MM-DD, mit Leerzeichen getrennt), leer = heute und gestern. Postet nichts."
+        description: "Probelauf für diese Tage (YYYY-MM-DD, mit Leerzeichen getrennt), leer = heute. Postet nichts."
         required: false
       posten:
         description: "Statt Probelauf: das heutige Wort-Video jetzt auf @wdt.social posten"
@@ -22,7 +25,7 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: tiktok-wort-${{ github.event_name }}
@@ -31,7 +34,7 @@ concurrency:
 jobs:
   film:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,21 +43,25 @@ jobs:
           cache: pip
       - name: Schriften und Werkzeuge
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-roboto-unhinted libcairo2 ffmpeg > /dev/null && fc-cache -f
-      - run: pip install -q -r requirements.txt
-      - name: Film bauen
+      - run: pip install -q -r requirements.txt -r tintenbuch/requirements.txt
+      - name: Film bauen und einplanen
         env:
           PYTHONIOENCODING: utf8
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           BUFFER_API_KEY_3: ${{ secrets.BUFFER_API_KEY_3 }}
           TAGE: ${{ github.event.inputs.tage }}
-          MODE: ${{ github.event_name == 'schedule' && 'scheduled' || github.event.inputs.posten == 'true' && 'jetzt' || 'pruefen' }}
+          MODE: ${{ github.event_name == 'schedule' && 'scheduled' || github.event.inputs.posten == 'true' && 'jetzt' || 'probe' }}
         run: |
+          if [ "$MODE" = probe ] && [ -z "$TAGE" ] && [ -f wortfilm/PROBE.txt ]; then export TAGE="$(cat wortfilm/PROBE.txt)"; fi
           python kurzfilm/wort_posten.py
-          ${{ (github.event_name == 'schedule' || github.event.inputs.posten == 'true') && 'true' || 'python kurzfilm/film.py' }}
-      - name: Vorschau ablegen
-        if: github.event_name != 'schedule' && github.event.inputs.posten != 'true'
-        run: |
-          mkdir /tmp/v && cp out/*.mp4 out/*.jpg /tmp/v/ && cd /tmp/v && git init -q -b kurzfilm-vorschau
-          git -c user.name=probe -c user.email=probe@users.noreply.github.com add . && git -c user.name=probe -c user.email=probe@users.noreply.github.com commit -qm "Vorschau"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" kurzfilm-vorschau
+      - name: Film zum Ansehen anhängen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wortfilm
+          path: |
+            out/*-wort-tiktok.mp4
+            out/*-wort-bogen.jpg
+          retention-days: 7
+          if-no-files-found: ignore
