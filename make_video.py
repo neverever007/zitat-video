@@ -565,12 +565,12 @@ class Card:
         return img
 
 
-def app_hint(fonts: Fonts):
+def app_hint(fonts: Fonts, line2: str = "kostenlos im Google Play Store"):
     """Schlichter Hinweis auf die App (bewusst kein Button – im Video kann man nicht klicken)."""
     icon_size, gap = 96, 28
     t1 = fonts.get(fonts.serif, 44)
     t2 = fonts.get(fonts.sans, 32)
-    line1, line2 = "Die App „Zitat des Tages“", "kostenlos im Google Play Store"
+    line1 = "Die App „Zitat des Tages“"
     text_w = int(max(t1.getlength(line1), t2.getlength(line2)))
     icon_path = ROOT / "assets" / "app-icon.png"
     has_icon = icon_path.exists()
@@ -601,7 +601,7 @@ def store_hint(fonts: Fonts, text: str = ""):
 
 # ---------------------------------------------------------------- Video
 
-def static_frame(card: "Card", fonts: "Fonts", ads: bool, outro: str, bg=None):
+def static_frame(card: "Card", fonts: "Fonts", ads: bool, outro: str, bg=None, hint=None):
     """Alles, was sich im Video nicht bewegt: Hintergrund, Überschrift, Karte, Autor, App-Hinweis.
     bg=None: Farbverlauf; sonst die übergebene Fläche (z. B. transparent fürs Vorschaubild)."""
     bg = gradient_bg() if bg is None else bg
@@ -618,7 +618,8 @@ def static_frame(card: "Card", fonts: "Fonts", ads: bool, outro: str, bg=None):
     ImageDraw.Draw(shadow).rounded_rectangle([40, 52, CARD_W + 40, card.height + 52], radius=58, fill=(0, 0, 0, 110))
     shadow = shadow.filter(ImageFilter.GaussianBlur(22))
 
-    hint = app_hint(fonts) if ads else store_hint(fonts, outro)
+    if hint is None:
+        hint = app_hint(fonts) if ads else store_hint(fonts, outro)
     hint_x = (W - hint.width) // 2
     hint_y = min(CARD_TOP + card.height + 64, H - hint.height - 320)
 
@@ -726,6 +727,30 @@ def render(quote: dict, day: dt.date, ads: bool = True) -> Path:
         raise SystemExit("ffmpeg ist fehlgeschlagen.")
     log(f"Video fertig: {video} ({total:.1f} s, {video.stat().st_size / 1e6:.1f} MB)")
     return video
+
+
+def youtube_fassung(video: Path, quote: dict, day: dt.date) -> Path:
+    """Nur für YouTube: unter „Die App …“ steht „Link im Kanalprofil“ statt des Play Stores. Die anderen Plattformen
+    behalten das Original. Der Bereich unter der Karte bewegt sich nicht, deshalb genügt ein Ausschnitt darüber."""
+    from yt_bild import einblenden
+    try:
+        apply_palette(day)
+        fonts = Fonts()
+        card = Card(quote, day, fonts)
+        alt, neu = app_hint(fonts), app_hint(fonts, "kostenlos, Link im Kanalprofil")
+        y = min(CARD_TOP + card.height + 64, H - alt.height - 320)
+        if y < CARD_TOP + card.height + 10:  # sehr langes Zitat: Hinweis läge auf der Karte
+            return video
+        bg = static_frame(card, fonts, True, "", hint=Image.new("RGBA", alt.size, (0, 0, 0, 0))).convert("RGBA")
+        bg.alpha_composite(neu, ((W - neu.width) // 2, y))
+        b = max(alt.width, neu.width) // 2 + 12
+        kasten = (W // 2 - b, y - 8, W // 2 + b, y + alt.height + 12)
+        bild = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        bild.paste(bg.crop(kasten), kasten[:2])
+        return einblenden(video, bild, video.with_name(f"{day.isoformat()}-youtube.mp4"))
+    except Exception:
+        log("Hinweis im Bild nicht möglich, YouTube bekommt das Original:", traceback.format_exc())
+        return video
 
 
 def preview_images(video: Path):
@@ -1138,7 +1163,7 @@ def run(mode: str, day: dt.date, now: dt.datetime):
     for ch in channels:
         try:
             if ch["id"] == youtube_tag.ID:
-                post = youtube_tag.hochladen(video, youtube_title(quote), caption(quote, "youtube", day))
+                post = youtube_tag.hochladen(youtube_fassung(video, quote, day), youtube_title(quote), caption(quote, "youtube", day))
                 results[ch["id"]] = {"service": "youtube", **post}
                 log(f"✓ youtube: direkt hochgeladen {post['link']}")
                 history.append({"platform": "youtube", "status": "sent", "post_id": post["id"], "link": post["link"]})
