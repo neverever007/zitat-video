@@ -1,5 +1,5 @@
 """Ein geprüftes Tintenbuch-Video veröffentlichen (läuft nur in GitHub Actions, tintenbuch.yml).
-TikTok @zitatdestages.animation über Buffer, YouTube-Short auf @zitatdestages-app, Webseite und App über webseite.json (der media-worker holt die Videos selbst ab).
+TikTok @zitatdestages.animation und Instagram (Reel, instagram.py) über Buffer, YouTube-Short auf @zitatdestages-app, Webseite und App über webseite.json (der media-worker holt die Videos selbst ab).
 Der Nutzer hat am 24.12.2026 das automatische Hochladen dieser Reihe ohne Einzelfreigabe gewünscht.
 app_kanal.json und deren Merkliste bleiben unberührt. Merker je Video im Bucket tintenbuch: Jeder Kanal wird VOR dem Posten vermerkt, damit nie doppelt gepostet wird."""
 import datetime as dt, json, os, re, subprocess, sys, unicodedata
@@ -91,6 +91,9 @@ def webseite_sicher():
     except Exception as x: fehler.append("webseite"); print(f"✗ webseite: {str(x)[:300]}")
 if NUR_NACHHOLEN: nachholen(); webseite_sicher(); sys.exit(1 if fehler else 0)
 print(f"{T}: {mb:.0f} MB, " + (f"geplant für {due}" if due else "sofort")); versuche("tiktok", tiktok); versuche("youtube", youtube)
+import instagram as ig
+if isinstance(done.get("tiktok"), dict):      # das Video liegt dann sicher im Zwischenspeicher; Instagram darf den Ablauf nicht aufhalten
+    versuche("instagram", lambda: ig.senden(O.name, M, due)); fehler[:] = [x for x in fehler if x != "instagram"]
 if not wartet(done.get("youtube")): nachholen()
 webseite_sicher()
 # eigene Zwischenspeicher-Videos nach 14 Tagen entfernen, Merker bleiben

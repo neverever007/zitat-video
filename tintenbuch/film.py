@@ -6,6 +6,8 @@ Der Videoordner enthält skript.md, stimme.mp3, worte.json, szenen.py und klang.
   TITEL     (szene, [(text, y, schrift, größe, sperrung, gold)]);  SCHLUSS (gleiche zeilen) nach dem letzten wort
   ZEITEN    {szene: (wortfolge, wortversatz, sekunden)}: die szene bekommt diesen zeitpunkt als argument
   STOESSE   [(wortfolge, wortversatz, sekunden)]: kurzer bildstoß;  STUMM {szene}: ohne untertitel
+  KOPF      [(zeilen, erste szene, letzte szene)]: schrift, die über diese szenen hinweg ohne einblenden steht (wort-filme)
+  MAXMB     höchste größe des fertigen films in MB (sonst 42)
   ERSETZEN  {gesprochen: geschrieben}, z. B. ausgeschriebene jahreszahlen;  STICH (r, g, b): farbstich des ganzen videos"""
 import os, json, math, pickle, re, subprocess, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -54,7 +56,7 @@ def aufteilen(ws):
 for j, w in enumerate(WORTE):
     if j in imzitat: continue
     kern = re.sub(r"[.,;:!?„“]", "", w[0]); cur.append([w[0].replace(kern, ERSETZEN.get(kern, kern)), w[1], w[2]])
-    if re.search(r"[.?!:]$", w[0]): phr += aufteilen(cur); cur = []
+    if re.search(r"[.?!:]“?$", w[0]): phr += aufteilen(cur); cur = []
 erste = sorted([p[0][1] for p in phr] + [WORTE[q[0]][1] for q in Q]) + [1e9]
 PH = [(p[0][1] - .12, min(p[-1][2] + .5, next(x for x in erste if x > p[-1][1]) - .12), p) for p in phr]; QU = [(WORTE[a][1] - .10, min(WORTE[b - 1][2] + 1.1, next(x for x in erste if x > WORTE[b - 1][1]) - .1), WORTE[a:b], n, s1, s2) for a, b, n, s1, s2 in Q]
 
@@ -118,7 +120,11 @@ def teil(a):
     gx, gy = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)); wab = []
     for v in range(3): a_, b_ = rauschfeld(70 + v, 26, 2) - .5, rauschfeld(80 + v, 26, 2) - .5; wab.append(((a_ * 9).astype(np.float32), (b_ * 9).astype(np.float32)))
     fleck = [cv2.resize(rauschfeld(90 + v, 3, 6), (W, H)) for v in range(3)]; vig = np.clip(1.12 - .55 * (np.hypot((gx / W - .5) * 1.25, (gy / H - .42) * 1.15) * 1.25) ** 2.2, .25, 1)[..., None]; unten = (1 - .80 * np.clip((gy - 1010) / 330, 0, 1) ** 1.1)[..., None].astype(np.float32); vig = np.repeat((vig * unten).astype(np.float32), 3, 2); nebfeld = np.clip((gy - 500) / 700, .15, 1)
-    korn = [np.random.default_rng(q).normal(0, 4.2, (H, W, 1)).astype(np.float32).repeat(3, 2) for q in range(6)]; rauch = rauschfeld(44, 3, 5, W * 2, H); TI = verlauf(szenen.TITEL[1]) if X("TITEL", None) else None; AB = verlauf(szenen.SCHLUSS) if X("SCHLUSS", None) else None
+    korn = [np.random.default_rng(q).normal(0, 4.2, (H, W, 1)).astype(np.float32).repeat(3, 2) for q in range(6)]; rauch = rauschfeld(44, 3, 5, W * 2, H); TI = verlauf(szenen.TITEL[1]) if X("TITEL", None) else None; AB = verlauf(szenen.SCHLUSS) if X("SCHLUSS", None) else None; KO = []
+    for z_, a_, b_ in X("KOPF", []):
+        c_, al_ = verlauf(z_); ys = np.where(al_.any((1, 2)))[0]; r_ = slice(ys[0], ys[-1] + 1); c_, al_ = c_ * al_, 1 - al_
+        if len(z_) == 1: m_ = (ys[0] + ys[-1]) / 2; al_ = np.minimum(al_, 1 - .58 * np.exp(-(np.abs(np.arange(H) - m_) / 46) ** 4)[:, None, None]); r_ = slice(max(0, int(m_) - 80), int(m_) + 80)      # einzelne Zeile: dunkles Band dahinter
+        KO.append((r_, c_[r_].astype(np.float32), al_[r_].astype(np.float32), a_, b_))
     e = subprocess.Popen([FF, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-threads", "2", str(ziel)], stdin=subprocess.PIPE) if ziel else None
     for n in frames:
         t = n / FPS; i = max(j for j, x in enumerate(S) if x[1] <= t + 1e-6); name, s, te, st = S[i]; end = S[i + 1][1] if i + 1 < len(S) else DAUER; q = t - s; u = q / max(1.2, end - s)
@@ -159,6 +165,8 @@ def teil(a):
             if a_ <= t < e_: c, al, y = tafel(p, t, (nq, s1, s2)); al = al * min(1, (t - a_) / .25 + .05, (e_ - t) / .2); im[y:y + c.shape[0]] = im[y:y + c.shape[0]] * (1 - al) + c * al
         if TI and name == szenen.TITEL[0]: al = TI[1] * min(1, max(0, (q - .15) / .4), (end - t) / .3); im = im * (1 - al) + TI[0] * al
         if AB and t > ENDE + .5: al = AB[1] * min(1, (t - ENDE - .5) / .5); im = im * (1 - al) + AB[0] * al
+        for r_, c_, al_, a_, b_ in KO:
+            if a_ <= i <= b_ and t < ENDE + .5: im[r_] = im[r_] * al_ + c_
         im = np.clip(im, 0, 255).astype(np.uint8)
         if e: e.stdin.write(im.tobytes())
         else: bilder.append(im)
@@ -194,5 +202,5 @@ if __name__ == "__main__":
         with ProcessPoolExecutor(KERNE) as ex: list(ex.map(film.teil, [(i, range(gr[i], gr[i + 1]), O / f"teile/{i:02d}.mp4") for i in ([int(a) for a in rest] or range(K))]))
     elif art == "fertig":
         (O / "teile/liste.txt").write_text("".join(f"file '{i:02d}.mp4'\n" for i in range(K)))
-        subprocess.run([FF, "-y", "-v", "error", "-f", "concat", "-i", str(O / "teile/liste.txt"), "-i", str(O / "ton.wav"), "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-maxrate", f"{int(42 * 8000 / DAUER)}k", "-bufsize", f"{int(84 * 8000 / DAUER)}k", "-threads", "10", "-pix_fmt", "yuv420p", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-t", f"{ges / FPS:.3f}", "-movflags", "+faststart", str(O / "fertig.mp4")], check=True)
+        subprocess.run([FF, "-y", "-v", "error", "-f", "concat", "-i", str(O / "teile/liste.txt"), "-i", str(O / "ton.wav"), "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-maxrate", f"{int(X('MAXMB', 42) * 8000 / DAUER)}k", "-bufsize", f"{int(X('MAXMB', 42) * 16000 / DAUER)}k", "-threads", "10", "-pix_fmt", "yuv420p", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-t", f"{ges / FPS:.3f}", "-movflags", "+faststart", str(O / "fertig.mp4")], check=True)
     print(art, round(time.time() - t0), "s")
