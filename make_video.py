@@ -1,5 +1,5 @@
 """
-Zitat des Tages – tägliches Video für Instagram, Threads, Facebook, X, YouTube und TikTok.
+Zitat des Tages – tägliches Video für Threads, Facebook, X, YouTube und TikTok, auf Instagram als Foto.
 
 Ablauf (läuft jeden Morgen in GitHub Actions):
   1. Zitat des Tages aus Supabase holen (dieselbe Funktion wie die App: daily_quote)
@@ -216,8 +216,8 @@ def public_url(name: str) -> str:
     return f"{sb_url()}/storage/v1/object/public/{BUCKET}/{name}"
 
 
-BUCKET_CONFIG = {"public": True, "file_size_limit": 20971520,
-                 "allowed_mime_types": ["video/mp4", "application/json", "image/png", "text/plain", "audio/mpeg"]}
+BUCKET_CONFIG = {"public": True, "file_size_limit": 52428800,
+                 "allowed_mime_types": ["video/mp4", "application/json", "image/png", "image/jpeg", "text/plain", "audio/mpeg"]}
 
 
 def ensure_bucket():
@@ -988,12 +988,16 @@ def timing_options(mode: str, due: dt.datetime):
     return [{"mode": "customScheduled", "dueAt": iso_utc(due)}]
 
 
-def create_post(channel: dict, text: str, video_url: str, mode: str, due: dt.datetime, quote: dict):
+def create_post(channel: dict, text: str, video_url: str, mode: str, due: dt.datetime, quote: dict, bild_url: str = ""):
+    """bild_url: Foto statt Video posten"""
     service = channel["service"]
     base = {"channelId": channel["id"], "text": text, "schedulingType": "automatic"}
     if service not in TEXT_ONLY:
         base["assets"] = [{"video": {"url": video_url, "metadata": {"thumbnailOffset": THUMB_MS}}}]
     meta = metadata_for(service, quote)
+    if bild_url:
+        base["assets"] = [{"image": {"url": bild_url}}]
+        meta = {"instagram": {"type": "post", "shouldShareToFeed": True}} if service == "instagram" else None
     errors = []
     for timing in timing_options(mode, due):
         for m in ([meta, None] if meta else [None]):
@@ -1074,6 +1078,14 @@ def report_status(day: dt.date):
         except Exception as e:
             log(f"{service}: Status nicht abrufbar ({e})")
     record_social(day, rows)
+
+
+def instagram_foto(quote: dict, day: dt.date) -> Path:
+    """Zitat des Tages als Foto im Format 4:5. Auf Instagram gibt es statt des Tagesvideos ein Foto (Wunsch des Nutzers vom 27.12.2026)."""
+    import tagesfoto
+    p = OUT / f"{day}-zitat-instagram.jpg"
+    tagesfoto.zitat_bild(quote, day).crop((0, 285, W, 285 + 1350)).save(p, "JPEG", quality=95, subsampling=0)      # aller Text steht zwischen y 296 und 1620
+    return p
 
 
 def run(mode: str, day: dt.date, now: dt.datetime):
@@ -1172,6 +1184,13 @@ def run(mode: str, day: dt.date, now: dt.datetime):
             if ch["service"] == "tiktok" and mode in ("now", "scheduled"):
                 d = tiktok_due(day)
                 m = "scheduled" if d > dt.datetime.now(BERLIN) + dt.timedelta(minutes=5) else "now"
+            if ch["service"] == "instagram":
+                foto = instagram_foto(quote, day)
+                post = create_post(ch, caption(quote, "instagram", day), "", m, d, quote, bild_url=upload(foto, foto.name, "image/jpeg"))
+                results[ch["id"]] = {"service": "instagram", **post}
+                log(f"✓ instagram (Foto): {post.get('status')} {post.get('dueAt') or ''}")
+                history.append({"platform": "instagram", "status": "scheduled", "post_id": post.get("id"), "message": f"Foto, eingeplant für {post.get('dueAt') or 'sofort'}"})
+                continue
             THUMB_MS = thumb_tiktok if ch["service"] == "tiktok" else thumb
             post = create_post(ch, text_tiktok if ch["service"] == "tiktok" else caption(quote, ch["service"], day), url_tiktok if ch["service"] == "tiktok" else url, m, d, quote)
             results[ch["id"]] = {"service": ch["service"], **post}

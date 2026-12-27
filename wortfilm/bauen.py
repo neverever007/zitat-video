@@ -68,6 +68,7 @@ ZEILEN = {[s for _, s in Z]!r}
 def mache(k): return lambda: bilder.einstellung(ZEILEN[k], k, k == 0)
 for k in range(len(ZEILEN)): globals()[f"s{{k:02d}}"] = mache(k)
 PLAN = {plan!r}
+MAXMB = 26
 KOPF = {kopf!r}
 SCHLUSS = {[("WORT DES TAGES", 250, "GARABD.TTF", 54, 6, True), (wort, 370, "GARABD.TTF", min(g, 150), 0, False)]!r}
 ''', encoding="utf8")

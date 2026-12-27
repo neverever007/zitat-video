@@ -82,6 +82,12 @@ def bauen(day):
     return (*film.wort(w, weitere, day), film.VORSCHAU_MS)
 
 
+def aufraeumen(day):
+    """Eigene Filme nach 3 Tagen löschen, Buffer braucht sie nur bis zum Posten"""
+    alt = [f"{day - dt.timedelta(days=n)}-wort-tiktok.mp4" for n in range(3, 20)]
+    requests.delete(f"{mv.sb_url()}/storage/v1/object/{mv.BUCKET}", headers=mv.sb_headers(), json={"prefixes": alt}, timeout=30)
+
+
 def main():
     jetzt = dt.datetime.now(mv.BERLIN)
     day = jetzt.date()
@@ -116,6 +122,7 @@ def main():
     post = mv.create_post(kanal, text, url, "scheduled", faellig, {})
     tf.lege(name, json.dumps(post).encode(), "application/json")
     print("✓", KANAL, post)
+    aufraeumen(day)
 
 
 if __name__ == "__main__":

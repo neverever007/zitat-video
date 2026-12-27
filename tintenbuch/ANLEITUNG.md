@@ -32,6 +32,7 @@ Jeder Lauf beginnt auf dem neuesten `master` mit `python tintenbuch/naechstes.py
 11. **Rechnen und veröffentlichen:** `AUFTRAG.json` = `{"ordner": "<ordner>", "stufe": "film"}`, committen, pushen. GitHub rechnet, prüft, veröffentlicht und legt `stand.json`, `pruefung.json`, `ablauf.txt` und `veroeffentlicht.json` in den Zweig (rund 15 bis 25 Minuten, alle 2 Minuten `git pull`, höchstens 85 Minuten, lange Videos rechnen länger).
     - Endkontrolle nicht bestanden: Ursache beheben, erneut pushen (dafür `AUFTRAG.json` ändern, zum Beispiel ein Feld `"versuch": 2`). Höchstens drei Versuche.
     - Steht bei YouTube `"wartet"`, war nur das Tageslimit des Kanals erreicht. Das ist kein Fehler: Der nächste Lauf holt es selbst nach. Nichts unternehmen, nur melden.
+    - Instagram bekommt dasselbe Video als Reel (Wunsch des Nutzers vom 27.12.2026), mit dem Text aus `tiktok` oder, falls vorhanden, `instagram` in `video.json`. Steht dort ein Fehler, nur melden.
     - Webseite und App bekommen das Video automatisch (Eintrag in `webseite.json`, der Cloudflare-Dienst holt es innerhalb von 10 Minuten nach der Erscheinungszeit).
     - Erfolg: Der Ablauf legt alles selbst nach `master`. Selbst nie nach `master` pushen.
 

@@ -7,6 +7,7 @@ Der Videoordner enthält skript.md, stimme.mp3, worte.json, szenen.py und klang.
   ZEITEN    {szene: (wortfolge, wortversatz, sekunden)}: die szene bekommt diesen zeitpunkt als argument
   STOESSE   [(wortfolge, wortversatz, sekunden)]: kurzer bildstoß;  STUMM {szene}: ohne untertitel
   KOPF      [(zeilen, erste szene, letzte szene)]: schrift, die über diese szenen hinweg ohne einblenden steht (wort-filme)
+  MAXMB     höchste größe des fertigen films in MB (sonst 42)
   ERSETZEN  {gesprochen: geschrieben}, z. B. ausgeschriebene jahreszahlen;  STICH (r, g, b): farbstich des ganzen videos"""
 import os, json, math, pickle, re, subprocess, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -201,5 +202,5 @@ if __name__ == "__main__":
         with ProcessPoolExecutor(KERNE) as ex: list(ex.map(film.teil, [(i, range(gr[i], gr[i + 1]), O / f"teile/{i:02d}.mp4") for i in ([int(a) for a in rest] or range(K))]))
     elif art == "fertig":
         (O / "teile/liste.txt").write_text("".join(f"file '{i:02d}.mp4'\n" for i in range(K)))
-        subprocess.run([FF, "-y", "-v", "error", "-f", "concat", "-i", str(O / "teile/liste.txt"), "-i", str(O / "ton.wav"), "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-maxrate", f"{int(42 * 8000 / DAUER)}k", "-bufsize", f"{int(84 * 8000 / DAUER)}k", "-threads", "10", "-pix_fmt", "yuv420p", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-t", f"{ges / FPS:.3f}", "-movflags", "+faststart", str(O / "fertig.mp4")], check=True)
+        subprocess.run([FF, "-y", "-v", "error", "-f", "concat", "-i", str(O / "teile/liste.txt"), "-i", str(O / "ton.wav"), "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-maxrate", f"{int(X('MAXMB', 42) * 8000 / DAUER)}k", "-bufsize", f"{int(X('MAXMB', 42) * 16000 / DAUER)}k", "-threads", "10", "-pix_fmt", "yuv420p", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-t", f"{ges / FPS:.3f}", "-movflags", "+faststart", str(O / "fertig.mp4")], check=True)
     print(art, round(time.time() - t0), "s")
