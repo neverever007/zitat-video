@@ -38,7 +38,15 @@ T = json.load(open(O / "ton.json")); fehler(T["musik_unter_stimme"] >= 21.5, f"M
 VL = [v for v in json.load(open(WERK / "verlauf.json", encoding="utf8")) if v["ordner"] != O.name]; fehler(M["thema"] not in [v["thema"] for v in VL], "Thema gab es schon")
 if VL:
     l = VL[-1]
-    for k, w in (("palette", "Farbwelt"), ("klang", "Musik"), ("einstieg", "Einstieg"), ("epoche", "Epoche")): fehler(M[k] != l[k], f"{w} wie im letzten Video: {M[k]}")
-    neu = set(M["motive"]); alt = set(m for v in VL[-3:] for m in v["motive"]); fehler(len(neu & alt) <= len(neu) * .4, f"zu viele Motive der letzten drei Videos: {sorted(neu & alt)}")
+    reihe = M.get("serie") and M["serie"] == l.get("serie")   # Teile einer Reihe dürfen gleich aussehen und klingen
+    if M.get("aufbau"): fehler(M["aufbau"] != l.get("aufbau"), f"Aufbau wie im letzten Video: {M['aufbau']}")
+    for k, w in () if reihe else (("palette", "Farbwelt"), ("klang", "Musik"), ("einstieg", "Einstieg"), ("epoche", "Epoche")): fehler(M[k] != l[k], f"{w} wie im letzten Video: {M[k]}")
+    neu = set(M["motive"]); alt = set(m for v in VL[-3:] for m in v["motive"]); fehler(reihe or len(neu & alt) <= len(neu) * .4, f"zu viele Motive der letzten drei Videos: {sorted(neu & alt)}")
+# Vorrat zuerst (ab 1.1.2027), Hashtags, Länge neuer Folgen
+from naechstes import naechstes
+import datetime as _dt
+rest = naechstes(); fehler((O / "vorrat.json").exists() or not rest, f"Es gibt noch Vorrat, zuerst diesen verwenden: {rest and rest['ordner']}")
+for k, t_ in (("TikTok", M["tiktok"]), ("YouTube", M["youtube"]["description"])): z_ = len(re.findall(r"#\w+", t_)); fehler(3 <= z_ <= 5, f"{k}: {z_} Hashtags statt 3 bis 5")
+if not (O / "vorrat.json").exists() and _dt.date.today() >= _dt.date(2026, 12, 28): fehler(R.DAUER >= 115, f"neue Folgen sollen 2 bis 3 Minuten lang sein, nicht {R.DAUER:.0f} s")
 fehler(len(M["youtube"]["title"]) <= 100, "YouTube-Titel über 100 Zeichen"); fehler("Mit KI erstellt" in M["youtube"]["description"], "KI-Hinweis fehlt bei YouTube"); fehler(len(M["tiktok"]) <= 2000 and "#" in M["tiktok"], "TikTok-Text fehlt oder ist zu lang"); fehler(not re.search(r'[\\/:*?"<>|]', M["titel"]), "unerlaubtes Zeichen im Titel")
 E = dict(bestanden=not F, fehler=F, hinweise=H, laenge=round(R.DAUER, 1), szenen=len(R.S), lautheit=lu, spitze=pk, video=[V.stat().st_size, V.stat().st_mtime_ns], **T); json.dump(E, open(O / "pruefung.json", "w", encoding="utf8"), ensure_ascii=False, indent=1); print(json.dumps(E, ensure_ascii=False, indent=1)); sys.exit(bool(F))

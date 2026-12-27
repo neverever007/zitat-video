@@ -20,7 +20,7 @@ concurrency:
 jobs:
   video:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 90   # Videos von 2 bis 3 Minuten rechnen rund 30 bis 45 Minuten
     env:
       PYTHONIOENCODING: utf8
     steps:

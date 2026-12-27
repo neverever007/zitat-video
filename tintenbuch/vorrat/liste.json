@@ -1,5 +1,225 @@
 [
  {
+  "ordner": "dostojewski-1",
+  "titel": "Dostojewski vor dem Erschießungskommando (Teil 1)",
+  "epoche": "1849 Russland",
+  "stimmung": "atemlos, bewegend",
+  "stil": 3,
+  "aufbau": "Mitten in der Szene",
+  "aufruf": "Folgen für Teil 2",
+  "suchbegriffe": [
+   "Dostojewski",
+   "Scheinhinrichtung",
+   "Sankt Petersburg 1849",
+   "Schuld und Sühne",
+   "russische Literatur"
+  ],
+  "serie": "dostojewski",
+  "teil": 1
+ },
+ {
+  "ordner": "dostojewski-2",
+  "titel": "Sechsundzwanzig Tage für einen Roman (Teil 2)",
+  "epoche": "1866 Russland",
+  "stimmung": "spannend, dann romantisch",
+  "stil": 3,
+  "aufbau": "Wettlauf gegen die Zeit",
+  "aufruf": "Weiterleiten an jemanden, der alles auf den letzten Drücker macht",
+  "suchbegriffe": [
+   "Dostojewski",
+   "Der Spieler",
+   "Anna Dostojewskaja",
+   "Roulette",
+   "Liebesgeschichte"
+  ],
+  "serie": "dostojewski",
+  "teil": 2
+ },
+ {
+  "ordner": "mona-lisa-1",
+  "titel": "Wer hat die Mona Lisa gestohlen? (Teil 1)",
+  "epoche": "1911 Paris",
+  "stimmung": "Krimi, komisch",
+  "stil": 3,
+  "aufbau": "Kriminalfall mit offenem Ende",
+  "aufruf": "Tipp in die Kommentare",
+  "suchbegriffe": [
+   "Mona Lisa gestohlen",
+   "Louvre Diebstahl 1911",
+   "Leonardo da Vinci",
+   "Picasso",
+   "Paris"
+  ],
+  "serie": "mona-lisa",
+  "teil": 1
+ },
+ {
+  "ordner": "mona-lisa-2",
+  "titel": "Der Mann mit der Mona Lisa im Koffer (Teil 2)",
+  "epoche": "1913 Florenz",
+  "stimmung": "verblüffend",
+  "stil": 3,
+  "aufbau": "Erzählt aus der Sicht des Täters",
+  "aufruf": "Speichern für den nächsten Museumsbesuch",
+  "suchbegriffe": [
+   "Vincenzo Peruggia",
+   "Mona Lisa Dieb",
+   "Louvre 1911",
+   "Florenz",
+   "Kunstraub"
+  ],
+  "serie": "mona-lisa",
+  "teil": 2
+ },
+ {
+  "ordner": "napoleon-1",
+  "titel": "Napoleon kommt zurück (Teil 1)",
+  "epoche": "1815 Frankreich",
+  "stimmung": "kühn, spannend",
+  "stil": 3,
+  "aufbau": "Reise in Etappen",
+  "aufruf": "Folgen für Teil 2",
+  "suchbegriffe": [
+   "Napoleon Elba",
+   "Hundert Tage",
+   "Marschall Ney",
+   "Rückkehr 1815",
+   "Französische Geschichte"
+  ],
+  "serie": "napoleon",
+  "teil": 1
+ },
+ {
+  "ordner": "napoleon-2",
+  "titel": "Waterloo, ein Tag in Belgien (Teil 2)",
+  "epoche": "1815 Belgien",
+  "stimmung": "dramatisch",
+  "stil": 3,
+  "aufbau": "Ein Tag nach Uhrzeiten",
+  "aufruf": "Weiterleiten an jemanden, der zu früh sicher ist",
+  "suchbegriffe": [
+   "Waterloo 1815",
+   "Napoleon",
+   "Wellington",
+   "Blücher",
+   "Schlacht bei Waterloo"
+  ],
+  "serie": "napoleon",
+  "teil": 2
+ },
+ {
+  "ordner": "einstein-gehirn",
+  "titel": "Wo ist Einsteins Gehirn? (Princeton, 1955)",
+  "epoche": "1955 USA",
+  "stimmung": "bizarr, ernst",
+  "stil": 3,
+  "aufbau": "Spurensuche",
+  "aufruf": "Weiterleiten an jemanden, der kuriose Fakten liebt",
+  "suchbegriffe": [
+   "Einstein Gehirn",
+   "Thomas Harvey",
+   "Albert Einstein Tod",
+   "Princeton 1955",
+   "kuriose Fakten"
+  ]
+ },
+ {
+  "ordner": "marie-curie",
+  "titel": "Einsteins Brief an Marie Curie (Paris, 1911)",
+  "epoche": "1911 Paris",
+  "stimmung": "empört, ermutigend",
+  "stil": 3,
+  "aufbau": "Zwei Briefe gegenüber",
+  "aufruf": "Weiterleiten an jemanden, der gerade Zuspruch braucht",
+  "suchbegriffe": [
+   "Marie Curie",
+   "Albert Einstein",
+   "Nobelpreis 1911",
+   "starke Frauen",
+   "Physik"
+  ]
+ },
+ {
+  "ordner": "andersen-dickens",
+  "titel": "Der schlimmste Gast der Welt (England, 1857)",
+  "epoche": "1857 England",
+  "stimmung": "sehr komisch",
+  "stil": 3,
+  "aufbau": "Liste der Fehltritte",
+  "aufruf": "Weiterleiten an jemanden, der gern länger bleibt",
+  "suchbegriffe": [
+   "Hans Christian Andersen",
+   "Charles Dickens",
+   "lustige Geschichte",
+   "Märchen",
+   "Besuch"
+  ]
+ },
+ {
+  "ordner": "schiller-flucht",
+  "titel": "Schiller auf der Flucht (Stuttgart, 1782)",
+  "epoche": "1782 Deutschland",
+  "stimmung": "mutig, jugendlich",
+  "stil": 3,
+  "aufbau": "Eine Entscheidung und ihr Preis",
+  "aufruf": "Speichern für die nächste Deutscharbeit",
+  "suchbegriffe": [
+   "Friedrich Schiller",
+   "Die Räuber",
+   "Deutschunterricht",
+   "Sturm und Drang",
+   "Goethe und Schiller"
+  ]
+ },
+ {
+  "ordner": "mozart-miserere",
+  "titel": "Mozart und die geheime Musik (Rom, 1770)",
+  "epoche": "1770 Rom",
+  "stimmung": "leicht, pfiffig",
+  "stil": 3,
+  "aufbau": "Legende gegen Wahrheit",
+  "aufruf": "Weiterleiten an jemanden, der Lieder nach einmal Hören mitsingt",
+  "suchbegriffe": [
+   "Mozart",
+   "Miserere",
+   "Sixtinische Kapelle",
+   "Wunderkind",
+   "Vatikan"
+  ]
+ },
+ {
+  "ordner": "tolkien",
+  "titel": "Tolkiens Antwort nach Berlin (Oxford, 1938)",
+  "epoche": "1938 England",
+  "stimmung": "würdevoll, scharf",
+  "stil": 3,
+  "aufbau": "Ein Brief, Satz für Satz",
+  "aufruf": "Speichern als Beispiel für eine kluge Antwort",
+  "suchbegriffe": [
+   "Tolkien",
+   "Der Hobbit",
+   "Herr der Ringe",
+   "Zivilcourage",
+   "Brief 1938"
+  ]
+ },
+ {
+  "ordner": "chaplin-sarg",
+  "titel": "Wer stiehlt Charlie Chaplin? (Genfer See, 1978)",
+  "epoche": "1978 Schweiz",
+  "stimmung": "skurril, warmherzig",
+  "stil": 3,
+  "aufbau": "Skurriler Kriminalfall in Rückblende",
+  "aufruf": "Weiterleiten an jemanden, der schlechte Ausreden liebt",
+  "suchbegriffe": [
+   "Charlie Chaplin",
+   "Grabraub",
+   "Schweiz 1978",
+   "True Crime",
+   "Stummfilm"
+  ]
+ },
+ {
   "ordner": "kafka",
   "titel": "Kafkas letzter Wunsch (Prag, 1924)",
   "epoche": "1924 Prag",
