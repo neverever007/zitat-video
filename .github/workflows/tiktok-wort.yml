@@ -1,7 +1,7 @@
 name: TikTok-Film Wort des Tages
 
-# Film im Tintenbuch-Stil für @wdt.social (wortfilm/, Posten: kurzfilm/wort_posten.py), jeden Tag genau einer, zusätzlich zum Foto.
-# Ein Push auf den Zweig claude/wortfilm-probe baut nur (Tage aus wortfilm/PROBE.txt) und postet nichts.
+# Gezeichneter Kurzfilm für @wdt.social, wie das tägliche Zitat-Video (kurzfilm/film.py, Posten: kurzfilm/wort_posten.py), jeden Tag genau einer, zusätzlich zum Foto.
+# Ein Push auf den Zweig claude/wortfilm-probe baut nur den heutigen Film und postet nichts.
 on:
   schedule:
     # Früh und mehrfach: GitHub startet geplante Läufe oft 5 bis 7 Stunden zu spät. Der Merker verhindert doppelte Beiträge,
@@ -43,7 +43,7 @@ jobs:
           cache: pip
       - name: Schriften und Werkzeuge
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-roboto-unhinted libcairo2 ffmpeg > /dev/null && fc-cache -f
-      - run: pip install -q -r requirements.txt -r tintenbuch/requirements.txt
+      - run: pip install -q -r requirements.txt
       - name: Film bauen und einplanen
         env:
           PYTHONIOENCODING: utf8
@@ -52,16 +52,12 @@ jobs:
           BUFFER_API_KEY_3: ${{ secrets.BUFFER_API_KEY_3 }}
           TAGE: ${{ github.event.inputs.tage }}
           MODE: ${{ github.event_name == 'schedule' && 'scheduled' || github.event.inputs.posten == 'true' && 'jetzt' || 'probe' }}
-        run: |
-          if [ "$MODE" = probe ] && [ -z "$TAGE" ] && [ -f wortfilm/PROBE.txt ]; then export TAGE="$(cat wortfilm/PROBE.txt)"; fi
-          python kurzfilm/wort_posten.py
+        run: python kurzfilm/wort_posten.py
       - name: Film zum Ansehen anhängen
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: wortfilm
-          path: |
-            out/*-wort-tiktok.mp4
-            out/*-wort-bogen.jpg
+          path: out/*-wort-tiktok.mp4
           retention-days: 7
           if-no-files-found: ignore

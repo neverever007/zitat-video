@@ -578,8 +578,9 @@ def zitat(quote, day, art=None):
 
 def wort(w, weitere, day, art=None):
     import make_video as mv
+    import musik      # eigene Musik statt der ElevenLabs-Datei
     art, teile = tx.wort(w, weitere, day, art)
-    v, a = drehe(teile, day, "wort", mv.OUT / f"{day}-wort-tiktok.mp4", lambda c: mv.speak(c, day), mv.make_music, (w["wort"] + " " + w["definition"]).lower())
+    v, a = drehe(teile, day, "wort", mv.OUT / f"{day}-wort-tiktok.mp4", lambda c: mv.speak(c, day), musik.make_music, (w["wort"] + " " + w["definition"]).lower())
     global VORSCHAU_MS
     VORSCHAU_MS = int((a[0].start + a[0].dauer) * 1000)
     return v, tx.beschreibung_wort(w, art, day)
