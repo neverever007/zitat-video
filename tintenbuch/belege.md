@@ -68,3 +68,7 @@ Quellen: Wikipedia Christmas truce (geöffnet und gelesen); Suchergebnisse zu Th
 ## Der große Mondschwindel, New York 1835 (verwendet: Ordner mondschwindel)
 - Zitate und Angaben mit Fundstellen stehen in `mondschwindel/skript.md`.
 - Nicht behaupten: Rekordauflage der Sun, Yale-Professoren, Missionare mit Bibeln.
+
+## Michelangelo und die Sixtinische Decke, Rom 1508 (verwendet: Ordner michelangelo-decke)
+- Zitate und Angaben mit Fundstellen stehen in `michelangelo-decke/skript.md`.
+- Nicht behaupten: ganz ohne Gehilfen gemalt, im Liegen gemalt, an der Decke sei nirgends Gold.
