@@ -1,0 +1,9 @@
+geschätzt: ['dreißig'] gehört: ['30']
+geschätzt: ['Raffael'] gehört: ['raphael']
+geschätzt: ['fünfzehnhundertacht'] gehört: ['1508']
+geschätzt: ['im'] gehört: ['ihm']
+geschätzt: ['loswird.'] gehört: ['los', 'wird']
+geschätzt: ['Sixtinische'] gehört: ['sikstinische']
+geschätzt: ['fünfzehnhundertzwölf'] gehört: ['1512']
+geschätzt: ['dreihundert'] gehört: ['300']
+367/375 Wörter erkannt, Ende 154.0s
