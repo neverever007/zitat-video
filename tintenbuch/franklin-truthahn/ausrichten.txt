@@ -1,0 +1,5 @@
+geschätzt: ['siebzehnhundertfünfzig.'] gehört: ['1750']
+geschätzt: ['so', 'weit.'] gehört: ['soweit']
+geschätzt: ['wunde', 'Brust'] gehört: ['wundebrust']
+geschätzt: ['warnen.'] gehört: ['warmen']
+195/201 Wörter erkannt, Ende 94.8s

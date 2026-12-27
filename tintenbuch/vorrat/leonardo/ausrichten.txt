@@ -1,0 +1,4 @@
+geschätzt: ['ein', 'Satz,'] gehört: ['einsatz']
+geschätzt: ['siebenundsechzig.'] gehört: ['67']
+geschätzt: ['Künstlerbiograf'] gehört: ['künstlerbiograph']
+206/210 Wörter erkannt, Ende 89.6s

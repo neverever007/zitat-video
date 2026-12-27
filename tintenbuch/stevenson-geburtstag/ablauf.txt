@@ -1,0 +1,29 @@
+Länge 152.0 Szenen 56 kürzeste/längste 1.4 5.82
+bauen 51 s
+{'musik_unter_stimme': np.float64(22.9), 'musik_in_pausen': np.float64(-21.3), 'geraeusche': np.float64(-27.0)}
+Länge 152.0 Szenen 56 kürzeste/längste 1.4 5.82
+bogen 30 s
+Länge 152.0 Szenen 56 kürzeste/längste 1.4 5.82
+film 928 s
+Länge 152.0 Szenen 56 kürzeste/längste 1.4 5.82
+fertig 260 s
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 152.0,
+ "szenen": 56,
+ "lautheit": -15.9,
+ "spitze": -1.1,
+ "video": [
+  35889651,
+  1798392982557646559
+ ],
+ "musik_unter_stimme": 22.9,
+ "musik_in_pausen": -21.3,
+ "geraeusche": -27.0
+}
+Der Mann, der seinen Geburtstag verschenkte (Samoa, 1891): 36 MB, sofort
+✓ tiktok: {'buffer': '6b314cae099bea9d031f5985', 'zeit': '2026-12-27T17:38:44.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/udw5psaMXbA', 'zeit': None}
+✓ Webseite und App: stevenson-geburtstag bereitgelegt

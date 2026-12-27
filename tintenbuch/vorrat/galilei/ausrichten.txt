@@ -1,0 +1,9 @@
+geschätzt: ['hundert'] gehört: ['100']
+geschätzt: ['zwanzig'] gehört: ['20']
+geschätzt: ['Einfaltspinsel.'] gehört: ['einfallspinsel']
+geschätzt: ['sechzehnhundertdreiunddreißig'] gehört: ['1633']
+geschätzt: ['neunundsechzig'] gehört: ['69']
+geschätzt: ['zweiundzwanzigsten'] gehört: ['22']
+geschätzt: ['dreihundertneunundfünfzig'] gehört: ['359']
+geschätzt: ['der', 'Zweite'] gehört: ['ii']
+353/362 Wörter erkannt, Ende 149.9s

@@ -1,0 +1,29 @@
+Länge 157.4 Szenen 55 kürzeste/längste 1.34 5.42
+bauen 43 s
+{'musik_unter_stimme': np.float64(23.0), 'musik_in_pausen': np.float64(-17.1), 'geraeusche': np.float64(-27.0)}
+Länge 157.4 Szenen 55 kürzeste/längste 1.34 5.42
+bogen 38 s
+Länge 157.4 Szenen 55 kürzeste/längste 1.34 5.42
+film 1175 s
+Länge 157.4 Szenen 55 kürzeste/längste 1.34 5.42
+fertig 343 s
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 157.4,
+ "szenen": 55,
+ "lautheit": -16.2,
+ "spitze": -1.3,
+ "video": [
+  34526767,
+  1798358216212771270
+ ],
+ "musik_unter_stimme": 23.0,
+ "musik_in_pausen": -17.1,
+ "geraeusche": -27.0
+}
+Michelangelo wollte die Sixtinische Decke gar nicht malen (Rom, 1508): 35 MB, sofort
+✓ tiktok: {'buffer': '6b30c4e47c55a0d325863105', 'zeit': '2026-12-27T07:59:23.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/rbRrV-dPR_0', 'zeit': None}
+✓ Webseite und App: michelangelo-decke bereitgelegt

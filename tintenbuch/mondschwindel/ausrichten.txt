@@ -1,0 +1,4 @@
+geschätzt: ['achtzehnhundertfünfunddreißig.'] gehört: ['1835']
+geschätzt: ['achtzehnhundertsiebenunddreißig'] gehört: ['1837']
+geschätzt: ['Hundertvierunddreißig'] gehört: ['134']
+204/207 Wörter erkannt, Ende 100.5s

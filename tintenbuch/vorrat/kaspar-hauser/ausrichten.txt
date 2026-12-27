@@ -1,0 +1,6 @@
+geschätzt: ['achtzehnhundertachtundzwanzig.'] gehört: ['1828']
+geschätzt: ['sechzehn.'] gehört: ['16']
+geschätzt: ['denselben'] gehört: ['den', 'selben']
+geschätzt: ['möcht'] gehört: ['möchte']
+geschätzt: ['wo', 'her'] gehört: ['woher']
+173/179 Wörter erkannt, Ende 79.0s

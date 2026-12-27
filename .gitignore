@@ -1,3 +1,10 @@
 out/
 __pycache__/
 .env
+tintenbuch/**/zwischen/
+tintenbuch/**/teile/
+tintenbuch/**/fertig.mp4
+tintenbuch/**/ton.wav
+tintenbuch/**/ton-roh.wav
+tintenbuch/**/stimme-hoeren.mp3
+tintenbuch/**/youtube.mp4

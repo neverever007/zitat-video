@@ -1,0 +1,42 @@
+name: Tintenbuch-Vorrat
+
+# Lädt vorab erzeugte Sprachaufnahmen (tintenbuch/vorrat/<ordner>/stimme.url) und misst die Wortzeiten.
+# Es wird nichts veröffentlicht. Verwendet wird der Vorrat von der Tagesaufgabe (siehe tintenbuch/ANLEITUNG.md).
+on:
+  push:
+    branches: ["claude/vorrat-*"]
+    paths: ["tintenbuch/vorrat/**/stimme.url"]
+
+permissions:
+  contents: write
+
+jobs:
+  stimmen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PYTHONIOENCODING: utf8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r tintenbuch/requirements.txt faster-whisper
+      - name: Aufnahmen laden und Wortzeiten messen
+        run: |
+          for u in tintenbuch/vorrat/*/stimme.url; do
+            D=$(dirname "$u"); URL=$(tr -d '\r\n ' < "$u")
+            case "$URL" in https://*.elevenlabs.io/*|https://elevenlabsusercontent.com/*|https://storage.googleapis.com/*) ;; *) echo "Unerwartete Adresse: $D"; exit 1 ;; esac
+            curl -sSfL --max-time 120 -o "$D/stimme.mp3" "$URL"
+            rm "$u"
+          done
+          for m in tintenbuch/vorrat/*/stimme.mp3; do
+            D=$(dirname "$m"); [ -f "$D/worte.json" ] && continue
+            echo "== $D"; python tintenbuch/ausrichten.py "$D" | tee "$D/ausrichten.txt"
+          done
+      - name: Ergebnis zurücklegen
+        if: always()
+        run: |
+          rm -rf tintenbuch/__pycache__
+          git config user.name "tintenbuch"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A tintenbuch/vorrat; git commit -q -m "Tintenbuch-Vorrat: Aufnahmen und Wortzeiten"; git push -q origin "HEAD:$GITHUB_REF_NAME"

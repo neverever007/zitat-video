@@ -1,5 +1,5 @@
 """
-Zitat des Tages – tägliches Video für Instagram, Threads, Facebook, X, YouTube und TikTok.
+Zitat des Tages – tägliches Video für Threads, Facebook, X, YouTube und TikTok, auf Instagram als Foto.
 
 Ablauf (läuft jeden Morgen in GitHub Actions):
   1. Zitat des Tages aus Supabase holen (dieselbe Funktion wie die App: daily_quote)
@@ -216,8 +216,8 @@ def public_url(name: str) -> str:
     return f"{sb_url()}/storage/v1/object/public/{BUCKET}/{name}"
 
 
-BUCKET_CONFIG = {"public": True, "file_size_limit": 20971520,
-                 "allowed_mime_types": ["video/mp4", "application/json", "image/png", "text/plain", "audio/mpeg"]}
+BUCKET_CONFIG = {"public": True, "file_size_limit": 52428800,
+                 "allowed_mime_types": ["video/mp4", "application/json", "image/png", "image/jpeg", "text/plain", "audio/mpeg"]}
 
 
 def ensure_bucket():
@@ -471,6 +471,9 @@ def rounded_icon(path: Path, size: int):
 CARD_X, CARD_W, PAD = 56, W - 112, 62
 CARD_TOP = 330
 CARD_MAX_BOTTOM = 1450
+TITLE_Y = 118
+HINT_W = W - 200
+MIN_QUOTE = 40  # kleinste Zitatschrift
 STRIP_H = 150
 
 
@@ -497,7 +500,7 @@ class Card:
         self.source_lines = [" ".join(l) for l in wrap_words(self.source.split(), self.source_font, inner)] if self.source else []
 
         # größte Schrift, bei der die Karte noch passt
-        for size in range(74, 38, -2):
+        for size in range(74, MIN_QUOTE - 2, -2):
             font = fonts.get(fonts.serif, size)
             lines = wrap_words(self.words, font, inner)
             lh = int(size * 1.34)
@@ -562,12 +565,12 @@ class Card:
         return img
 
 
-def app_hint(fonts: Fonts):
+def app_hint(fonts: Fonts, line2: str = "kostenlos im Google Play Store"):
     """Schlichter Hinweis auf die App (bewusst kein Button – im Video kann man nicht klicken)."""
     icon_size, gap = 96, 28
     t1 = fonts.get(fonts.serif, 44)
     t2 = fonts.get(fonts.sans, 32)
-    line1, line2 = "Die App „Zitat des Tages“", "kostenlos im Google Play Store"
+    line1 = "Die App „Zitat des Tages“"
     text_w = int(max(t1.getlength(line1), t2.getlength(line2)))
     icon_path = ROOT / "assets" / "app-icon.png"
     has_icon = icon_path.exists()
@@ -586,7 +589,7 @@ def app_hint(fonts: Fonts):
 def store_hint(fonts: Fonts, text: str = ""):
     """Nur TikTok: Frage an die Zuschauer unter der Karte (keine Werbung für App oder Store)."""
     t1 = fonts.get(fonts.serif, 44)
-    lines = [" ".join(l) for l in wrap_words(text.split(), t1, W - 200)] or [""]
+    lines = [" ".join(l) for l in wrap_words(text.split(), t1, HINT_W)] or [""]
     lh = 60
     hw = int(max(t1.getlength(l) for l in lines)) + 4
     img = Image.new("RGBA", (max(hw, 1), lh * len(lines)), (0, 0, 0, 0))
@@ -598,7 +601,7 @@ def store_hint(fonts: Fonts, text: str = ""):
 
 # ---------------------------------------------------------------- Video
 
-def static_frame(card: "Card", fonts: "Fonts", ads: bool, outro: str, bg=None):
+def static_frame(card: "Card", fonts: "Fonts", ads: bool, outro: str, bg=None, hint=None):
     """Alles, was sich im Video nicht bewegt: Hintergrund, Überschrift, Karte, Autor, App-Hinweis.
     bg=None: Farbverlauf; sonst die übergebene Fläche (z. B. transparent fürs Vorschaubild)."""
     bg = gradient_bg() if bg is None else bg
@@ -606,8 +609,8 @@ def static_frame(card: "Card", fonts: "Fonts", ads: bool, outro: str, bg=None):
     td = ImageDraw.Draw(title_layer)
     tfont = fonts.get(fonts.serif, 84)
     title = "Zitat des Tages"
-    td.text(((W - tfont.getlength(title)) / 2, 118), title, font=tfont, fill=CREAM + (255,))
-    td.rounded_rectangle([W / 2 - 60, 252, W / 2 + 60, 262], radius=5, fill=ACCENT_BRIGHT + (255,))
+    td.text(((W - tfont.getlength(title)) / 2, TITLE_Y), title, font=tfont, fill=CREAM + (255,))
+    td.rounded_rectangle([W / 2 - 60, TITLE_Y + 134, W / 2 + 60, TITLE_Y + 144], radius=5, fill=ACCENT_BRIGHT + (255,))
     bg_title = bg.copy()
     bg_title.paste(title_layer, (0, 0), title_layer)
 
@@ -615,7 +618,8 @@ def static_frame(card: "Card", fonts: "Fonts", ads: bool, outro: str, bg=None):
     ImageDraw.Draw(shadow).rounded_rectangle([40, 52, CARD_W + 40, card.height + 52], radius=58, fill=(0, 0, 0, 110))
     shadow = shadow.filter(ImageFilter.GaussianBlur(22))
 
-    hint = app_hint(fonts) if ads else store_hint(fonts, outro)
+    if hint is None:
+        hint = app_hint(fonts) if ads else store_hint(fonts, outro)
     hint_x = (W - hint.width) // 2
     hint_y = min(CARD_TOP + card.height + 64, H - hint.height - 320)
 
@@ -723,6 +727,30 @@ def render(quote: dict, day: dt.date, ads: bool = True) -> Path:
         raise SystemExit("ffmpeg ist fehlgeschlagen.")
     log(f"Video fertig: {video} ({total:.1f} s, {video.stat().st_size / 1e6:.1f} MB)")
     return video
+
+
+def youtube_fassung(video: Path, quote: dict, day: dt.date) -> Path:
+    """Nur für YouTube: unter „Die App …“ steht „Link im Kanalprofil“ statt des Play Stores. Die anderen Plattformen
+    behalten das Original. Der Bereich unter der Karte bewegt sich nicht, deshalb genügt ein Ausschnitt darüber."""
+    from yt_bild import einblenden
+    try:
+        apply_palette(day)
+        fonts = Fonts()
+        card = Card(quote, day, fonts)
+        alt, neu = app_hint(fonts), app_hint(fonts, "kostenlos, Link im Kanalprofil")
+        y = min(CARD_TOP + card.height + 64, H - alt.height - 320)
+        if y < CARD_TOP + card.height + 10:  # sehr langes Zitat: Hinweis läge auf der Karte
+            return video
+        bg = static_frame(card, fonts, True, "", hint=Image.new("RGBA", alt.size, (0, 0, 0, 0))).convert("RGBA")
+        bg.alpha_composite(neu, ((W - neu.width) // 2, y))
+        b = max(alt.width, neu.width) // 2 + 12
+        kasten = (W // 2 - b, y - 8, W // 2 + b, y + alt.height + 12)
+        bild = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        bild.paste(bg.crop(kasten), kasten[:2])
+        return einblenden(video, bild, video.with_name(f"{day.isoformat()}-youtube.mp4"))
+    except Exception:
+        log("Hinweis im Bild nicht möglich, YouTube bekommt das Original:", traceback.format_exc())
+        return video
 
 
 def preview_images(video: Path):
@@ -960,12 +988,16 @@ def timing_options(mode: str, due: dt.datetime):
     return [{"mode": "customScheduled", "dueAt": iso_utc(due)}]
 
 
-def create_post(channel: dict, text: str, video_url: str, mode: str, due: dt.datetime, quote: dict):
+def create_post(channel: dict, text: str, video_url: str, mode: str, due: dt.datetime, quote: dict, bild_url: str = ""):
+    """bild_url: Foto statt Video posten"""
     service = channel["service"]
     base = {"channelId": channel["id"], "text": text, "schedulingType": "automatic"}
     if service not in TEXT_ONLY:
         base["assets"] = [{"video": {"url": video_url, "metadata": {"thumbnailOffset": THUMB_MS}}}]
     meta = metadata_for(service, quote)
+    if bild_url:
+        base["assets"] = [{"image": {"url": bild_url}}]
+        meta = {"instagram": {"type": "post", "shouldShareToFeed": True}} if service == "instagram" else None
     errors = []
     for timing in timing_options(mode, due):
         for m in ([meta, None] if meta else [None]):
@@ -1048,7 +1080,16 @@ def report_status(day: dt.date):
     record_social(day, rows)
 
 
+def instagram_foto(quote: dict, day: dt.date) -> Path:
+    """Zitat des Tages als Foto im Format 4:5. Auf Instagram gibt es statt des Tagesvideos ein Foto (Wunsch des Nutzers vom 27.12.2026)."""
+    import tagesfoto
+    p = OUT / f"{day}-zitat-instagram.jpg"
+    tagesfoto.zitat_bild(quote, day).crop((0, 285, W, 285 + 1350)).save(p, "JPEG", quality=95, subsampling=0)      # aller Text steht zwischen y 296 und 1620
+    return p
+
+
 def run(mode: str, day: dt.date, now: dt.datetime):
+    global THUMB_MS
     due = dt.datetime(day.year, day.month, day.day, POST_HOUR, 0, tzinfo=BERLIN)
     if mode == "status":
         report_status(day)
@@ -1089,8 +1130,19 @@ def run(mode: str, day: dt.date, now: dt.datetime):
     quote = fetch_quote(day)
     log(f"Zitat: „{quote['text']}“ — {quote['author']}")
     video = render(quote, day, ads=True)
-    # TikTok bekommt eine eigene Fassung ohne Werbung
-    video_tiktok = render(quote, day, ads=False) if any(c["service"] == "tiktok" for c in channels) or mode in ("render", "preview") else None
+    # TikTok bekommt einen eigenen gezeichneten Kurzfilm (kurzfilm/film.py). Das Kartenvideo hatte dort dauerhaft null Aufrufe.
+    # Klappt der Film nicht, geht auf TikTok nichts raus: Der nächste stündliche Lauf versucht es erneut, alle anderen Kanäle laufen weiter.
+    thumb = THUMB_MS
+    video_tiktok, text_tiktok, thumb_tiktok, ohne_tiktok = None, "", thumb, []
+    if any(c["service"] == "tiktok" for c in channels) or mode in ("render", "preview"):
+        try:
+            from kurzfilm import film
+            video_tiktok, text_tiktok = film.zitat(quote, day)
+            thumb_tiktok = film.VORSCHAU_MS
+        except Exception:
+            log("TikTok-Kurzfilm fehlgeschlagen:", traceback.format_exc())
+            ohne_tiktok = ["tiktok"]
+            channels = [c for c in channels if c["service"] != "tiktok"]
     if mode == "render":
         return
     ensure_bucket()
@@ -1119,11 +1171,11 @@ def run(mode: str, day: dt.date, now: dt.datetime):
         log("8:00 Uhr ist schon vorbei – poste sofort.")
         mode = "now"
 
-    results, failed, history = {}, [], []
+    results, failed, history = {}, list(ohne_tiktok), []
     for ch in channels:
         try:
             if ch["id"] == youtube_tag.ID:
-                post = youtube_tag.hochladen(video, youtube_title(quote), caption(quote, "youtube", day))
+                post = youtube_tag.hochladen(youtube_fassung(video, quote, day), youtube_title(quote), caption(quote, "youtube", day))
                 results[ch["id"]] = {"service": "youtube", **post}
                 log(f"✓ youtube: direkt hochgeladen {post['link']}")
                 history.append({"platform": "youtube", "status": "sent", "post_id": post["id"], "link": post["link"]})
@@ -1132,7 +1184,15 @@ def run(mode: str, day: dt.date, now: dt.datetime):
             if ch["service"] == "tiktok" and mode in ("now", "scheduled"):
                 d = tiktok_due(day)
                 m = "scheduled" if d > dt.datetime.now(BERLIN) + dt.timedelta(minutes=5) else "now"
-            post = create_post(ch, caption(quote, ch["service"], day), url_tiktok if ch["service"] == "tiktok" else url, m, d, quote)
+            if ch["service"] == "instagram":
+                foto = instagram_foto(quote, day)
+                post = create_post(ch, caption(quote, "instagram", day), "", m, d, quote, bild_url=upload(foto, foto.name, "image/jpeg"))
+                results[ch["id"]] = {"service": "instagram", **post}
+                log(f"✓ instagram (Foto): {post.get('status')} {post.get('dueAt') or ''}")
+                history.append({"platform": "instagram", "status": "scheduled", "post_id": post.get("id"), "message": f"Foto, eingeplant für {post.get('dueAt') or 'sofort'}"})
+                continue
+            THUMB_MS = thumb_tiktok if ch["service"] == "tiktok" else thumb
+            post = create_post(ch, text_tiktok if ch["service"] == "tiktok" else caption(quote, ch["service"], day), url_tiktok if ch["service"] == "tiktok" else url, m, d, quote)
             results[ch["id"]] = {"service": ch["service"], **post}
             log(f"✓ {ch['service']}: {post.get('status')} {post.get('dueAt') or ''}")
             history.append({"platform": ch["service"], "status": "scheduled", "post_id": post.get("id"),

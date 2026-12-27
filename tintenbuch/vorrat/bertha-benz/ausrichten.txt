@@ -1,0 +1,13 @@
+geschätzt: ['zweiundzwanzig'] gehört: ['22']
+geschätzt: ['Carl'] gehört: ['karl']
+geschätzt: ['Carl'] gehört: ['karl']
+geschätzt: ['achtzehnhundertachtundachtzig'] gehört: ['1888']
+geschätzt: ['Carl'] gehört: ['karl']
+geschätzt: ['fünfzehn'] gehört: ['15']
+geschätzt: ['dreizehn.'] gehört: ['13']
+geschätzt: ['hundert'] gehört: ['100']
+geschätzt: ['Ligroin,'] gehört: ['ligroins']
+geschätzt: ['Carl'] gehört: ['karl']
+geschätzt: ['harrte'] gehört: ['harte']
+geschätzt: ['Schick'] gehört: ['schickt']
+342/354 Wörter erkannt, Ende 142.9s

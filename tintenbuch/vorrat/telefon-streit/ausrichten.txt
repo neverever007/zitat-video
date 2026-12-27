@@ -1,0 +1,9 @@
+geschätzt: ['vierzehnte'] gehört: ['14']
+geschätzt: ['achtzehnhundertsechsundsiebzig.'] gehört: ['1876']
+geschätzt: ['„Mister'] gehört: ['mr']
+geschätzt: ['hundert'] gehört: ['100']
+geschätzt: ['der'] gehört: ['er']
+geschätzt: ['gewehrt?'] gehört: ['gewährt']
+geschätzt: ['hunderttausend'] gehört: ['100', '000']
+geschätzt: ['Schick'] gehört: ['schickt']
+333/341 Wörter erkannt, Ende 145.6s

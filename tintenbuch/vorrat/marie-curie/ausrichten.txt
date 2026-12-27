@@ -1,0 +1,6 @@
+geschätzt: ['Neunzehnhundertelf'] gehört: ['1911']
+geschätzt: ['so', 'mit'] gehört: ['somit']
+geschätzt: ['Im'] gehört: ['in']
+geschätzt: ['das'] gehört: ['dass']
+geschätzt: ['Einsteins', 'Rat'] gehört: ['einsteinsrad']
+341/348 Wörter erkannt, Ende 151.0s

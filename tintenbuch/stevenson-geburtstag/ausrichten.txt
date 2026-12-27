@@ -1,0 +1,11 @@
+geschätzt: ['Doktor'] gehört: ['dr']
+geschätzt: ['Mister'] gehört: ['mr']
+geschätzt: ['achtzehnhunderteinundneunzig'] gehört: ['1891']
+geschätzt: ['vierzehn'] gehört: ['14']
+geschätzt: ['vierzig.'] gehört: ['40']
+geschätzt: ['dreizehnten'] gehört: ['13']
+geschätzt: ['Louis.'] gehört: ['lewis']
+geschätzt: ['So', 'weit'] gehört: ['soweit']
+geschätzt: ['Drei'] gehört: ['3']
+geschätzt: ['vierundvierzig'] gehört: ['44']
+359/370 Wörter erkannt, Ende 148.6s

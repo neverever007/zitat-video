@@ -1,0 +1,9 @@
+geschätzt: ['Allan'] gehört: ['allen']
+geschätzt: ['achtzehnhundertneunundvierzig'] gehört: ['1849']
+geschätzt: ['vierzig'] gehört: ['40']
+geschätzt: ['dritten'] gehört: ['3']
+geschätzt: ['wirres', 'Zeug.'] gehört: ['wirreszeug']
+geschätzt: ['meiner'] gehört: ['meine']
+geschätzt: ['siebten'] gehört: ['7']
+geschätzt: ['Poes', 'Geburtstag'] gehört: ['postgeburtstag']
+340/350 Wörter erkannt, Ende 146.6s

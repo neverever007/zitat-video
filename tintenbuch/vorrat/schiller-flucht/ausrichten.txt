@@ -1,0 +1,8 @@
+geschätzt: ['zweiundzwanzig'] gehört: ['22']
+geschätzt: ['siebzehnhundertzweiundachtzig'] gehört: ['1782']
+geschätzt: ['heisere'] gehört: ['heißere']
+geschätzt: ['vierzehn'] gehört: ['14']
+geschätzt: ['Deserteur'] gehört: ['dessertör']
+geschätzt: ['Doktor'] gehört: ['dr']
+geschätzt: ['bleib'] gehört: ['bleibe']
+354/361 Wörter erkannt, Ende 151.5s

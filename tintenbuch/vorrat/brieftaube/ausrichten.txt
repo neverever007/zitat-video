@@ -1,0 +1,7 @@
+geschätzt: ['Retten'] gehört: ['reppen']
+geschätzt: ['neunzehnhundertachtzehn.'] gehört: ['1918']
+geschätzt: ['fünfhundertfünfzig'] gehört: ['550']
+geschätzt: ['Wald', 'fest,'] gehört: ['waldfest']
+geschätzt: ['vierzig'] gehört: ['40']
+geschätzt: ['Hundertvierundneunzig'] gehört: ['194']
+174/181 Wörter erkannt, Ende 84.3s

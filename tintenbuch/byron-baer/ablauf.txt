@@ -1,0 +1,29 @@
+Länge 162.8 Szenen 53 kürzeste/längste 1.34 5.2
+bauen 44 s
+{'musik_unter_stimme': np.float64(23.0), 'musik_in_pausen': np.float64(-20.7), 'geraeusche': np.float64(-27.0)}
+Länge 162.8 Szenen 53 kürzeste/längste 1.34 5.2
+bogen 32 s
+Länge 162.8 Szenen 53 kürzeste/längste 1.34 5.2
+film 1103 s
+Länge 162.8 Szenen 53 kürzeste/längste 1.34 5.2
+fertig 261 s
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 162.8,
+ "szenen": 53,
+ "lautheit": -16.9,
+ "spitze": -1.1,
+ "video": [
+  35411403,
+  1798376076774699052
+ ],
+ "musik_unter_stimme": 23.0,
+ "musik_in_pausen": -20.7,
+ "geraeusche": -27.0
+}
+Lord Byron und der Bär an der Universität (Cambridge, 1807): 35 MB, sofort
+✓ tiktok: {'buffer': '6b310aa57b4f623d926c3210', 'zeit': '2026-12-27T12:56:59.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/midMxGr2ZNw', 'zeit': None}
+✓ Webseite und App: byron-baer bereitgelegt

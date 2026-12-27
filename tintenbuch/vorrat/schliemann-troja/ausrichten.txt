@@ -1,0 +1,10 @@
+geschätzt: ['vierzig'] gehört: ['40']
+geschätzt: ['auf', 'zu', 'arbeiten,'] gehört: ['aufzuarbeiten']
+geschätzt: ['hundert'] gehört: ['100']
+geschätzt: ['reißt'] gehört: ['reist']
+geschätzt: ['Cline'] gehört: ['klein']
+geschätzt: ['achtzehnhundertdreiundsiebzig'] gehört: ['1873']
+geschätzt: ['tausend'] gehört: ['1', '000']
+geschätzt: ['neunzehnhundertfünfundvierzig'] gehört: ['1945']
+geschätzt: ['und'] gehört: []
+356/367 Wörter erkannt, Ende 154.4s

@@ -1,0 +1,10 @@
+geschätzt: ['sechsundzwanzig'] gehört: ['26']
+geschätzt: ['Siebzehn'] gehört: ['17']
+geschätzt: ['fünfunddreißig'] gehört: ['35']
+geschätzt: ['ersten'] gehört: ['1']
+geschätzt: ['vierten'] gehört: ['4']
+geschätzt: ['zwanzig'] gehört: ['20']
+geschätzt: ['schreiben'] gehört: ['schreiden']
+geschätzt: ['sechsundzwanzig'] gehört: ['26']
+geschätzt: ['fünfundzwanzig'] gehört: ['25']
+354/363 Wörter erkannt, Ende 136.3s

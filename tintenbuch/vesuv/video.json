@@ -1,0 +1,14 @@
+{
+ "titel": "Die letzte Nacht der Welt – der Mann, der zum Vesuv fuhr",
+ "thema": "Vesuv 79", "palette": "Schwefelgelb und Asche", "klang": "Altes Klavier, geriebenes Glas, Herzschlag, Cello", "einstieg": "Gegenstand", "epoche": "Antike",
+ "motive": ["Vulkan", "Kissen", "Schiffe", "Steuermann", "Bad", "Abendessen", "Schlaf", "Strand", "Neffe", "Götterbilder", "Asche"],
+ "bild_sekunde": 1.5,
+ "tiktok": "Alle fliehen vor dem Vesuv. Ein Mann fährt genau darauf zu. Wärst du umgekehrt? #geschichte #vesuv #pompeji #rom #zitate",
+ "youtube": {
+  "title": "Alle flohen vor dem Vesuv. Er fuhr hin. (79 n. Chr.) #shorts",
+  "description": "Beim Ausbruch des Vesuvs im Jahr 79 fährt Plinius der Ältere, Befehlshaber der römischen Flotte, auf den Berg zu, um Menschen zu retten. Sein Neffe, Plinius der Jüngere, überlebt und beschreibt die Katastrophe später in zwei Briefen an Tacitus. Zitate: Briefe VI 16 und VI 20, eigene Übersetzung aus dem Lateinischen.\n\nBild und Musik: Mit KI erstellt (Animation und Klangsynthese: Claude). Stimme: KI-Sprachausgabe (ElevenLabs).\n\n#geschichte #vesuv #shorts",
+  "tags": ["Vesuv", "Pompeji", "Plinius der Ältere", "Plinius der Jüngere", "Antike", "Rom", "Geschichte", "Zitate"]
+ },
+ "quellen": ["Plinius der Jüngere, Briefe VI 16 und VI 20 (thelatinlibrary.com)", "Dickinson College Commentaries, Plinius VI 16 und VI 20"],
+ "autoren": [{"name": "Plinius der Jüngere", "ab": 0}]
+}

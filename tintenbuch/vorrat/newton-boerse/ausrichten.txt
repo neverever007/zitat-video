@@ -1,0 +1,10 @@
+geschätzt: ['siebzehnhundertzwanzig'] gehört: ['1720']
+geschätzt: ['Südsee-Gesellschaft.'] gehört: ['südsee', 'gesellschaft']
+geschätzt: ['hundertdreißig'] gehört: ['130']
+geschätzt: ['tausend.'] gehört: ['1', '000']
+geschätzt: ['hundertfünfundsiebzig'] gehört: ['175']
+geschätzt: ['Stukeley'] gehört: ['stucley']
+geschätzt: ['zwanzigtausend'] gehört: ['20', '000']
+geschätzt: ['Schick'] gehört: ['schickt']
+geschätzt: ['todsicheren'] gehört: ['totsicheren']
+328/337 Wörter erkannt, Ende 135.0s

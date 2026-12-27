@@ -1,0 +1,29 @@
+Länge 102.5 Szenen 38 kürzeste/längste 1.32 4.7
+bauen 37 s
+{'musik_unter_stimme': np.float64(23.2), 'musik_in_pausen': np.float64(-20.0), 'geraeusche': np.float64(-27.0)}
+Länge 102.5 Szenen 38 kürzeste/längste 1.32 4.7
+bogen 27 s
+Länge 102.5 Szenen 38 kürzeste/längste 1.32 4.7
+film 918 s
+Länge 102.5 Szenen 38 kürzeste/längste 1.32 4.7
+fertig 268 s
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 102.5,
+ "szenen": 38,
+ "lautheit": -16.7,
+ "spitze": -1.2,
+ "video": [
+  40321482,
+  1798288523956815142
+ ],
+ "musik_unter_stimme": 23.2,
+ "musik_in_pausen": -20.0,
+ "geraeusche": -27.0
+}
+Henry Box Brown – der Mann, der sich selbst verschickte: 40 MB, sofort
+✓ tiktok: {'buffer': '6b2fb4a173b72b98a41bdce2', 'zeit': '2026-12-26T12:37:44.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/8DftuVCrR18', 'zeit': None}
+✓ Webseite und App: box-brown bereitgelegt

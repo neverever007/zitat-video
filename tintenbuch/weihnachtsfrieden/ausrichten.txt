@@ -1,0 +1,5 @@
+geschätzt: ['im'] gehört: ['in']
+geschätzt: ['neunzehnhundertvierzehn.'] gehört: ['1914']
+geschätzt: ['neunzehn'] gehört: ['19']
+geschätzt: ['ihm'] gehört: ['ihn']
+205/209 Wörter erkannt, Ende 100.3s

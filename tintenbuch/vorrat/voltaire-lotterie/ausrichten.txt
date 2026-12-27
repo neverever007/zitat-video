@@ -1,0 +1,10 @@
+geschätzt: ['dreißig'] gehört: ['30']
+geschätzt: ['La', 'Condamine.'] gehört: ['lacondamin']
+geschätzt: ['leiht.'] gehört: ['leidt']
+geschätzt: ['La', 'Condamine'] gehört: ['lacondamin']
+geschätzt: ['La', 'Condamine'] gehört: ['lacondamin']
+geschätzt: ['wiedererkennt.'] gehört: ['wieder', 'erkennt']
+geschätzt: ['La', 'Condamine!“'] gehört: ['lacondamin']
+geschätzt: ['Pelletier-Desforts!“'] gehört: ['pelletier', 'dfort']
+geschätzt: ['Livres'] gehört: ['libre']
+359/372 Wörter erkannt, Ende 155.0s

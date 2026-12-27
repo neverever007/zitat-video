@@ -1,0 +1,13 @@
+geschätzt: ['Jules'] gehört: ['gilles']
+geschätzt: ['achtzig'] gehört: ['80']
+geschätzt: ['achtzehnhundertneunundachtzig,'] gehört: ['1889']
+geschätzt: ['Jules'] gehört: ['gilles']
+geschätzt: ['neunundsiebzig'] gehört: ['79']
+geschätzt: ['fünfundsiebzig'] gehört: ['75']
+geschätzt: ['Ceylon'] gehört: ['cylon']
+geschätzt: ['fünfundzwanzigsten'] gehört: ['25']
+geschätzt: ['zweiundsiebzig'] gehört: ['72']
+geschätzt: ['sechs'] gehört: ['6']
+geschätzt: ['elf'] gehört: ['11']
+geschätzt: ['Jules'] gehört: ['gilles']
+345/357 Wörter erkannt, Ende 145.9s

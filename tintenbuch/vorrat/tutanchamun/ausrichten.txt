@@ -1,0 +1,4 @@
+geschätzt: ['dreitausend'] gehört: ['3000']
+geschätzt: ['neunzehnhundertzweiundzwanzig.'] gehört: ['1922']
+geschätzt: ['Tutanchamun.'] gehört: ['tutanj']
+179/182 Wörter erkannt, Ende 92.3s

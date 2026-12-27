@@ -1,0 +1,7 @@
+geschätzt: ['fünfzehnhundertdrei'] gehört: ['1503']
+geschätzt: ['plündernd'] gehört: ['plündert']
+geschätzt: ['neunundzwanzigsten'] gehört: ['29']
+geschätzt: ['Wehklagen'] gehört: ['weglagen']
+geschätzt: ['Admiral,'] gehört: ['adneral']
+geschätzt: ['Schick'] gehört: ['schickt']
+382/388 Wörter erkannt, Ende 157.5s

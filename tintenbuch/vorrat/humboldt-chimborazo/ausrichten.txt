@@ -1,0 +1,10 @@
+geschätzt: ['achtzehnhundertzwei'] gehört: ['1802']
+geschätzt: ['sechstausend'] gehört: ['6000']
+geschätzt: ['Montúfar'] gehört: ['montufa']
+geschätzt: ['fünftausend'] gehört: ['5000']
+geschätzt: ['Grat,'] gehört: ['grad']
+geschätzt: ['hundert'] gehört: ['100']
+geschätzt: ['fünftausendneunhundert'] gehört: ['5', '900']
+geschätzt: ['Äquator'] gehört: ['equator']
+geschätzt: ['Chimborazo'] gehört: ['chimboratho']
+369/378 Wörter erkannt, Ende 154.6s

@@ -1,0 +1,3 @@
+geschätzt: ['loswerden:'] gehört: ['los', 'werden']
+geschätzt: ['achtzehnhundertdreiundneunzig'] gehört: ['1893']
+206/208 Wörter erkannt, Ende 92.6s

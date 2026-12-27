@@ -1,0 +1,29 @@
+Länge 87.3 Szenen 32 kürzeste/längste 1.36 4.64
+bauen 29 s
+{'musik_unter_stimme': np.float64(22.6), 'musik_in_pausen': np.float64(-22.3), 'geraeusche': np.float64(-27.0)}
+Länge 87.3 Szenen 32 kürzeste/längste 1.36 4.64
+bogen 22 s
+Länge 87.3 Szenen 32 kürzeste/längste 1.36 4.64
+film 674 s
+Länge 87.3 Szenen 32 kürzeste/längste 1.36 4.64
+fertig 233 s
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 87.3,
+ "szenen": 32,
+ "lautheit": -16.3,
+ "spitze": -1.2,
+ "video": [
+  38484398,
+  1798201718646462720
+ ],
+ "musik_unter_stimme": 22.6,
+ "musik_in_pausen": -22.3,
+ "geraeusche": -27.0
+}
+Fünf Kinder – der Mann, der die Pest aufschrieb: 38 MB, sofort
+✓ tiktok: {'buffer': '6b2e618b73b72b98a4aaac86', 'zeit': '2026-12-25T12:30:58.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/XoDLsaWVVrg', 'zeit': None}
+✓ Webseite und App: siena bereitgelegt

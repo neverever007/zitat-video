@@ -1,0 +1,7 @@
+geschätzt: ['achtzehnhundertneunundvierzig.'] gehört: ['1849']
+geschätzt: ['dreizehn'] gehört: ['13']
+geschätzt: ['siebzig'] gehört: ['70']
+geschätzt: ['siebenhundert'] gehört: ['700']
+geschätzt: ['neunzig'] gehört: ['90']
+geschätzt: ['genaues', 'Geburtsjahr', 'kennt', 'niemand.', 'Bei', 'Sklaven', 'schrieb'] gehört: ['blieb']
+157/169 Wörter erkannt, Ende 80.2s

@@ -1,0 +1,6 @@
+geschätzt: ['hundert'] gehört: ['100']
+geschätzt: ['tausend'] gehört: ['1', '000']
+geschätzt: ['Tanganjikasee,'] gehört: ['ganganjikasee']
+geschätzt: ['„Doktor'] gehört: ['dr']
+geschätzt: ['tausend'] gehört: ['1', '000']
+169/174 Wörter erkannt, Ende 77.3s

@@ -1,0 +1,59 @@
+name: Tagesfoto auf TikTok
+
+# Zitat und Wort des Tages als Foto-Beitrag, zusätzlich zu den Videos (tagesfoto.py).
+# Der Zeitplan gilt erst, wenn diese Datei auf master liegt. Ein Push auf den Zweig legt nur Entwürfe in Buffer an.
+on:
+  schedule:
+    # Mehrere Starts, weil GitHub oft verspätet beginnt; jeder Kanal wird nur einmal eingeplant (Merker im Speicher)
+    - cron: "20 6 * * *"
+      timezone: "Europe/Berlin"
+    - cron: "20 9 * * *"
+      timezone: "Europe/Berlin"
+    - cron: "20 12 * * *"
+      timezone: "Europe/Berlin"
+  push:
+    branches: ["claude/tagesfoto"]
+    paths: ["tagesfoto.py", ".github/workflows/tagesfoto.yml"]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "draft = nur Entwürfe in Buffer, scheduled = für heute Abend einplanen, render = nur Bilder"
+        type: choice
+        options: [draft, scheduled, render, jetzt]
+        default: draft
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tagesfoto
+  cancel-in-progress: false
+
+jobs:
+  foto:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Schriften
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-roboto-unhinted > /dev/null && fc-cache -f
+      - run: pip install -q -r requirements.txt
+      - name: Bilder bauen und an Buffer geben
+        env:
+          PYTHONIOENCODING: utf8
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          BUFFER_API_KEY_3: ${{ secrets.BUFFER_API_KEY_3 }}
+          MODE: ${{ github.event_name == 'schedule' && 'scheduled' || github.event.inputs.mode || 'draft' }}
+        run: python tagesfoto.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tagesfoto
+          path: out/*.jpg
+          retention-days: 7
+          if-no-files-found: ignore

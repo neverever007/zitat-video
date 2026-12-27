@@ -1,0 +1,3 @@
+geschätzt: ['achtzehnhundertsiebenundfünfzig'] gehört: ['1857']
+geschätzt: ['hakt'] gehört: ['hagt']
+344/346 Wörter erkannt, Ende 141.9s

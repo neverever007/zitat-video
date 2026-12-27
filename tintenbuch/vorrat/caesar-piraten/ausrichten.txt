@@ -1,0 +1,2 @@
+geschätzt: ['fünfzig.'] gehört: ['50']
+180/181 Wörter erkannt, Ende 77.5s

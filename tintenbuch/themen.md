@@ -1,0 +1,25 @@
+# Themen für die Tintenbuch-Reihe (meist düster, jedes mit echtem Zitat)
+
+Regel: Vor dem Sprechtext den genauen Wortlaut an einer Quelle prüfen. Legenden im Video als Legende benennen.
+
+| Thema | Einstieg (Entwurf) | Zitat | Stand der Prüfung |
+|---|---|---|---|
+| Die Leichensynode, Rom 897 | „Ein Papst stellt seinen Vorgänger vor Gericht. Der ist seit Monaten tot.“ | Stephans Frage an den Leichnam: warum er als Bischof von Porto den römischen Stuhl an sich gerissen habe (Liutprand von Cremona) | fertig (Ordner leichensynode) |
+| Der Vesuv, 79 n. Chr. | „Sie binden sich Kissen auf den Kopf. Denn vom Himmel fallen Steine.“ | „Den Mutigen hilft das Glück“ und die letzte Nacht der Welt (Plinius der Jüngere, Briefe VI 16 und VI 20) | fertig (Ordner vesuv) |
+| Anne Boleyn, London 1536 | „Kurz vor ihrer Hinrichtung lacht die Königin.“ | Der Henker sei sehr gut, und sie habe einen kleinen Hals (Brief von William Kingston an Cromwell) | fertig (Ordner anne-boleyn) |
+| Scotts Rückweg vom Südpol, 1912 | „Am Ende der Welt liegt ein Brief für ihn.“ | Furchtbarer Ort; Oates' letzte Worte; letzter Eintrag (Scotts Tagebuch) | fertig (Ordner suedpol) |
+| Die Pest in Siena, 1348 | „Fünf Kinder begräbt dieser Mann.“ | Er begrub seine fünf Kinder mit eigenen Händen (Chronik des Agnolo di Tura) | fertig (Ordner siena) |
+| Der Weihnachtsfrieden, Flandern 1914 | „Mitten im Krieg schneidet ein Soldat seinem Feind die Haare.“ | Williamson, Bairnsfather, Stockwell | fertig (Ordner weihnachtsfrieden) |
+| Franklin und der Truthahn, Philadelphia 1750 | „Ein Genie will einen Truthahn mit Strom töten.“ | Der Schlag durch den ganzen Körper; Bitte um Stillschweigen (Brief vom 25. Dezember 1750) | fertig (Ordner franklin-truthahn) |
+| Henry Box Brown, Richmond 1849 | „Ein Mann verschickt sich selbst. In die Freiheit.“ | Die anschwellenden Augen; „Wie geht es Ihnen, meine Herren?“ (Narrative 1851, Zeugenberichte) | fertig (Ordner box-brown) |
+| Der große Mondschwindel, New York 1835 | „Auf dem Mond leben Menschen. Mit Flügeln.“ | Beschreibung der Mondmenschen (The Sun); Herschels Klage über den Schwindel (Brief 1837) | fertig (Ordner mondschwindel) |
+| Michelangelo und die Sixtinische Decke, Rom 1508 | „Das berühmteste Deckenbild der Welt stammt von einem Mann, der nicht malen wollte.“ | Der tropfende Pinsel und „ein Maler bin ich auch nicht“ (Gedicht an Giovanni da Pistoia); Antwort an den Papst (Vasari) | fertig (Ordner michelangelo-decke) |
+| Lord Byron und sein Bär, Cambridge 1807 | „Ein Student kommt mit einem Bären an die Universität Cambridge.“ | Der zahme Bär (Brief an Elizabeth Pigot); Inschrift auf dem Hundegrab; Shelleys Tierliste | fertig (Ordner byron-baer) |
+| Robert Louis Stevenson verschenkt seinen Geburtstag, Samoa 1891 | „Kann man seinen Geburtstag verschenken?“ | Verzicht auf den Geburtstag, Gebrauch, Ersatzempfänger (Schenkungsurkunde für Annie Ide) | fertig (Ordner stevenson-geburtstag) |
+| Mary Easty, Salem 1692 | „Sie bittet die Richter nicht um ihr Leben.“ | Es möge kein unschuldiges Blut mehr vergossen werden (Bittschrift) | siehe belege.md; ein Wortlaut noch einfach belegt |
+| Giordano Bruno, Rom 1600 | „Seine Richter haben mehr Angst als er.“ | Satz an die Richter (Brief von Kaspar Schoppe) | Brief bestätigt; Wortlaut des Satzes noch offen |
+| Inês de Castro, Portugal um 1361 | „Er soll eine Tote zur Königin gekrönt haben.“ | noch offen | Umbettung überliefert, Krönung der Leiche ist Legende |
+
+Zurückgestellt: Danton („Zeig dem Volk meinen Kopf“), Quelle in der Suche nur schwach belegt.
+
+Vorgeprüfte Wortlaute stehen in `belege.md` (Vesuv, Scott, Anne Boleyn, Siena).

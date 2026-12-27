@@ -1,0 +1,56 @@
+name: YouTube-Beschreibungen, Hinweis auf App und Webseite
+
+# Lange Videos: Hinweis mit Link zur App und zur Webseite. Shorts: ohne Links, dafür Hinweis aufs Kanalprofil (yt_hinweis.py).
+# Neue Videos bekommen ihn schon beim Hochladen; der tägliche Lauf holt nur Liegengebliebenes nach.
+on:
+  workflow_dispatch:
+    inputs:
+      aendern:
+        description: "ja = wirklich ändern, sonst nur anzeigen"
+        required: true
+        default: nein
+      hoechstens:
+        description: "Höchstens so viele Änderungen je Kanal (jede kostet 50 von 10.000 Punkten am Tag)"
+        default: "60"
+  schedule:
+    - cron: "35 11 * * *"
+
+concurrency:
+  group: youtube-hinweis
+  cancel-in-progress: false
+
+jobs:
+  hinweis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - {app: zitat, name: app, kanal: 'UCLG5ESCrAukZZx99YHLMfew', pre: YOUTUBE_APP}
+          - {app: zitat, name: zitat, kanal: 'UC_NewM6PsZnW22qv5WR_2Ww', pre: YOUTUBE_ZDT}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q google-api-python-client google-auth
+      - name: Beschreibungen ergänzen
+        env:
+          APP: ${{ matrix.app }}
+          KANAL: ${{ matrix.kanal }}
+          AENDERN: ${{ github.event_name == 'schedule' && 'ja' || github.event.inputs.aendern }}
+          HOECHSTENS: ${{ github.event.inputs.hoechstens || '60' }}
+          YT_CLIENT_ID: ${{ secrets[format('{0}_CLIENT_ID', matrix.pre)] }}
+          YT_CLIENT_SECRET: ${{ secrets[format('{0}_CLIENT_SECRET', matrix.pre)] }}
+          YT_REFRESH_TOKEN: ${{ secrets[format('{0}_REFRESH_TOKEN', matrix.pre)] }}
+        run: python yt_hinweis.py
+      - name: Alte Beschreibungen sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alte-beschreibungen-${{ matrix.name }}
+          path: alte_beschreibungen.json
+          retention-days: 90
+          if-no-files-found: ignore

@@ -1,0 +1,3 @@
+geschätzt: ['neunzehnhundertachtundzwanzig'] gehört: ['1928']
+geschätzt: ['neunzehnhundertfünfundvierzig.'] gehört: ['1945']
+196/198 Wörter erkannt, Ende 92.4s

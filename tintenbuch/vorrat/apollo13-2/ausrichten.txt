@@ -1,0 +1,8 @@
+geschätzt: ['dreizehn'] gehört: ['13']
+geschätzt: ['Sauerstofftank'] gehört: ['sauerstoff', 'tank']
+geschätzt: ['siebzehnten'] gehört: ['17']
+geschätzt: ['Swigert'] gehört: ['swiggert']
+geschätzt: ['Swigerts'] gehört: ['swiggerts']
+geschätzt: ['dem'] gehört: ['den']
+geschätzt: ['Schick'] gehört: ['schickt']
+345/352 Wörter erkannt, Ende 141.4s

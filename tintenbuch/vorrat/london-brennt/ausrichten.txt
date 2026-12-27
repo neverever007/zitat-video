@@ -1,0 +1,8 @@
+geschätzt: ['zweiten'] gehört: ['2']
+geschätzt: ['sechzehnhundertsechsundsechzig.'] gehört: ['1666']
+geschätzt: ['weiterspringt.'] gehört: ['weiter', 'springt']
+geschätzt: ['Sankt'] gehört: ['st']
+geschätzt: ['dreizehntausend'] gehört: ['13', '000']
+geschätzt: ['achtzig'] gehört: ['80']
+geschätzt: ['Brand'] gehört: ['brandt']
+164/171 Wörter erkannt, Ende 78.6s

@@ -1,0 +1,4 @@
+geschätzt: ['achtzehnhundertneunundvierzig.'] gehört: ['1849']
+geschätzt: ['Ein', 'Laut,'] gehört: ['einlaut']
+geschätzt: ['Ihnen,'] gehört: ['ihn']
+214/218 Wörter erkannt, Ende 99.1s

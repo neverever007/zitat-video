@@ -1,0 +1,9 @@
+geschätzt: ['Neunzehnhundertachtunddreißig'] gehört: ['1938']
+geschätzt: ['Reuel'] gehört: ['royal']
+geschätzt: ['bedaure,'] gehört: ['bedauere']
+geschätzt: ['arisch'] gehört: ['aarisch']
+geschätzt: ['stamme'] gehört: ['stammt']
+geschätzt: ['bedaure,'] gehört: ['bedauere']
+geschätzt: ['neunzehnhundertsiebenundfünfzig,'] gehört: ['1957']
+geschätzt: ['Ja'] gehört: ['jahr']
+346/354 Wörter erkannt, Ende 144.7s

@@ -1,0 +1,4 @@
+geschätzt: ['fünfzehnhundertsechsunddreißig.'] gehört: ['1536']
+geschätzt: ['neunzehnten'] gehört: ['19']
+geschätzt: ['vierundvierzig'] gehört: ['44']
+188/191 Wörter erkannt, Ende 89.2s

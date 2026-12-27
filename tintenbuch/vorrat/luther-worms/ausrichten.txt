@@ -1,0 +1,9 @@
+geschätzt: ['irrt.'] gehört: ['ird']
+geschätzt: ['fünfzehnhunderteinundzwanzig'] gehört: ['1521']
+geschätzt: ['dem', 'Fünften,'] gehört: ['v']
+geschätzt: ['einundzwanzig'] gehört: ['21']
+geschätzt: ['widerruft.'] gehört: ['wieder', 'ruft']
+geschätzt: ['falschliegt,'] gehört: ['falsch', 'liegt']
+geschätzt: ['„Widerrufen'] gehört: ['wiederrufen']
+geschätzt: ['dazugeschrieben,'] gehört: ['dazu', 'geschrieben']
+356/365 Wörter erkannt, Ende 153.2s

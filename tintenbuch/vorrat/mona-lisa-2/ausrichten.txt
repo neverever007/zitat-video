@@ -1,0 +1,10 @@
+geschätzt: ['Peruggia,'] gehört: ['perugia']
+geschätzt: ['Peruggia'] gehört: ['perugia']
+geschätzt: ['Peruggia'] gehört: ['perugia']
+geschätzt: ['neunzehnhundertdreizehn'] gehört: ['1913']
+geschätzt: ['ihm'] gehört: ['ihn']
+geschätzt: ['Peruggia,'] gehört: ['perugia']
+geschätzt: ['zurückkommt.“'] gehört: ['zurück', 'kommt']
+geschätzt: ['Peruggia'] gehört: ['perugia']
+geschätzt: ['Gedränge'] gehört: ['gedrängel']
+358/367 Wörter erkannt, Ende 144.1s

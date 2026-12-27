@@ -1,0 +1,29 @@
+Länge 97.8 Szenen 30 kürzeste/längste 1.52 5.48
+bauen 38 s
+{'musik_unter_stimme': np.float64(22.8), 'musik_in_pausen': np.float64(-21.7), 'geraeusche': np.float64(-27.0)}
+Länge 97.8 Szenen 30 kürzeste/längste 1.52 5.48
+bogen 18 s
+Länge 97.8 Szenen 30 kürzeste/längste 1.52 5.48
+film 716 s
+Länge 97.8 Szenen 30 kürzeste/längste 1.52 5.48
+fertig 235 s
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 97.8,
+ "szenen": 30,
+ "lautheit": -15.7,
+ "spitze": -1.0,
+ "video": [
+  42765847,
+  1798183745142951019
+ ],
+ "musik_unter_stimme": 22.8,
+ "musik_in_pausen": -21.7,
+ "geraeusche": -27.0
+}
+Der Brief am Südpol – Scotts letzter Weg: 43 MB, sofort
+✓ tiktok: {'buffer': '6b2e1b581444d0e1aa325e8a', 'zeit': '2026-12-25T07:31:26.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/1WQuaBW6usw', 'zeit': None}
+✓ Webseite und App: suedpol bereitgelegt

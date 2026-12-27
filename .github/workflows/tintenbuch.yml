@@ -1,0 +1,109 @@
+name: Tintenbuch-Video
+
+# Der Cloud-Agent (Claude, geplante Aufgabe) schiebt je Video einen Zweig claude/tintenbuch-<ordner> mit tintenbuch/AUFTRAG.json:
+#   stufe "stimme": stimme.url laden, Wortzeiten bestimmen, stimme.mp3 + worte.json in den Zweig legen
+#   stufe "film":   rechnen, Endkontrolle, veröffentlichen, Ergebnis in den Zweig und (nur bei Erfolg) nach master
+#   stufe "nachholen" (ordner "nachholen"): kein neues Video, nur Liegengebliebenes für YouTube, Webseite und App
+#   stufe "probe":  wie film, aber ohne Veröffentlichen
+on:
+  push:
+    branches: ["claude/tintenbuch-*"]
+    paths: ["tintenbuch/AUFTRAG.json"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tintenbuch-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  video:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90   # Videos von 2 bis 3 Minuten rechnen rund 30 bis 45 Minuten
+    env:
+      PYTHONIOENCODING: utf8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Auftrag lesen
+        id: a
+        run: |
+          python - <<'P' >> "$GITHUB_OUTPUT"
+          import json, re
+          a = json.load(open("tintenbuch/AUFTRAG.json"))
+          assert re.fullmatch(r"[a-z0-9-]{3,40}", a["ordner"]) and a["stufe"] in ("stimme", "film", "probe", "nachholen") and re.fullmatch(r"[0-9T:+-]*", a.get("zeit", ""))
+          print("ordner=" + a["ordner"]); print("stufe=" + a["stufe"]); print("zeit=" + a.get("zeit", ""))
+          P
+      - name: Schriften bereitlegen
+        run: |
+          if [ ! -f tintenbuch/schriften/EBGaramond12-Bold.otf ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq fonts-ebgaramond > /dev/null
+            mkdir -p tintenbuch/schriften
+            dpkg -L fonts-ebgaramond | grep -E "EBGaramond12-(Bold|Italic|Regular)\.(otf|ttf)$" | xargs -I{} cp {} tintenbuch/schriften/
+            cp /usr/share/doc/fonts-ebgaramond/copyright tintenbuch/schriften/LIZENZ.txt; ls tintenbuch/schriften
+          fi
+      - name: Pakete
+        run: pip install -q -r tintenbuch/requirements.txt -r requirements.txt
+      - name: Stimme und Wortzeiten
+        if: steps.a.outputs.stufe == 'stimme'
+        env:
+          D: tintenbuch/${{ steps.a.outputs.ordner }}
+        run: |
+          pip install -q faster-whisper
+          URL=$(tr -d '\r\n ' < "$D/stimme.url")
+          case "$URL" in https://*.elevenlabs.io/*|https://elevenlabsusercontent.com/*|https://storage.googleapis.com/*) ;; *) echo "Unerwartete Adresse"; exit 1 ;; esac
+          curl -sSfL --max-time 120 -o "$D/stimme.mp3" "$URL"
+          python tintenbuch/ausrichten.py "$D" | tee "$D/ausrichten.txt"
+          git rm -q --cached "$D/stimme.url"; rm "$D/stimme.url"
+      - name: Rechnen und Endkontrolle
+        if: steps.a.outputs.stufe != 'stimme' && steps.a.outputs.stufe != 'nachholen'
+        env:
+          D: tintenbuch/${{ steps.a.outputs.ordner }}
+        run: |
+          set -o pipefail
+          { python tintenbuch/film.py "$D" bauen && python "$D/klang.py" && python tintenbuch/film.py "$D" bogen && python tintenbuch/film.py "$D" film && python tintenbuch/film.py "$D" fertig && python tintenbuch/pruefen.py "$D"; } 2>&1 | tee "$D/ablauf.txt"
+      - name: Video als Download anhängen
+        if: always() && steps.a.outputs.stufe != 'stimme' && steps.a.outputs.stufe != 'nachholen'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tintenbuch-${{ steps.a.outputs.ordner }}
+          path: tintenbuch/${{ steps.a.outputs.ordner }}/fertig.mp4
+          retention-days: 5
+          if-no-files-found: ignore
+      - name: Veröffentlichen
+        if: steps.a.outputs.stufe == 'film' || steps.a.outputs.stufe == 'nachholen'
+        env:
+          D: tintenbuch/${{ steps.a.outputs.ordner }}
+          ZEIT: ${{ steps.a.outputs.zeit }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_API_KEY_2: ${{ secrets.BUFFER_API_KEY_2 }}
+          BUFFER_API_KEY_3: ${{ secrets.BUFFER_API_KEY_3 }}
+          YOUTUBE_APP_CLIENT_ID: ${{ secrets.YOUTUBE_APP_CLIENT_ID }}
+          YOUTUBE_APP_CLIENT_SECRET: ${{ secrets.YOUTUBE_APP_CLIENT_SECRET }}
+          YOUTUBE_APP_REFRESH_TOKEN: ${{ secrets.YOUTUBE_APP_REFRESH_TOKEN }}
+        run: |
+          set -o pipefail
+          mkdir -p "$D"; python tintenbuch/posten.py "$D" "$ZEIT" 2>&1 | tee -a "$D/ablauf.txt"
+      - name: Ergebnis zurücklegen
+        if: always()
+        env:
+          D: tintenbuch/${{ steps.a.outputs.ordner }}
+          STAND: ${{ job.status }}
+          STUFE: ${{ steps.a.outputs.stufe }}
+        run: |
+          printf '{"stufe": "%s", "ergebnis": "%s", "lauf": "%s"}\n' "$STUFE" "$STAND" "$GITHUB_RUN_ID" > "$D/stand.json"
+          rm -rf "$D/zwischen" "$D/teile" tintenbuch/__pycache__ "$D/__pycache__"
+          git config user.name "tintenbuch"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tintenbuch; git commit -q -m "Tintenbuch ${D#tintenbuch/}: $STUFE $STAND"
+          git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"
+          if { [ "$STUFE" = film ] || [ "$STUFE" = nachholen ]; } && [ "$STAND" = success ]; then
+            git fetch -q origin master && git rebase -q origin/master && git push -q origin HEAD:master
+          fi

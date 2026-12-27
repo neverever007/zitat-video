@@ -1,0 +1,6 @@
+geschätzt: ['achtzehnhundertachtunddreißig'] gehört: ['1838']
+geschätzt: ['neunundzwanzig.'] gehört: ['29']
+geschätzt: ['Cousine'] gehört: ['kusine']
+geschätzt: ['Wedgwood,'] gehört: ['wedgewood']
+geschätzt: ['dreiundvierzig'] gehört: ['43']
+348/353 Wörter erkannt, Ende 154.5s

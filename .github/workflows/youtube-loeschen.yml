@@ -1,12 +1,13 @@
-name: YouTube-Videos löschen
+name: App-Videos vom alten YouTube-Kanal löschen
 
-# Nur manuell: löscht die angegebenen Videos vom Kanal und listet übrige Shorts mit gesperrten Autoren.
+# Einmalige Aufräumaktion nach der Trennung der Kanäle; Liste steht in youtube_loeschen.py.
 on:
   workflow_dispatch:
     inputs:
-      video_ids:
-        description: "Video-IDs, durch Leerzeichen getrennt"
+      loeschen:
+        description: "ja = endgültig löschen, sonst nur anzeigen"
         required: true
+        default: nein
 
 jobs:
   loeschen:
@@ -17,14 +18,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
-      - run: pip install -r requirements.txt google-api-python-client google-auth
-      - name: Löschen
+      - run: pip install -q google-api-python-client google-auth
+      - run: python youtube_loeschen.py
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          YOUTUBE_ZDT_CLIENT_ID: ${{ secrets.YOUTUBE_ZDT_CLIENT_ID }}
-          YOUTUBE_ZDT_CLIENT_SECRET: ${{ secrets.YOUTUBE_ZDT_CLIENT_SECRET }}
-          YOUTUBE_ZDT_REFRESH_TOKEN: ${{ secrets.YOUTUBE_ZDT_REFRESH_TOKEN }}
-          VIDEO_IDS: ${{ github.event.inputs.video_ids }}
-        run: python youtube_loeschen.py
+          LOESCHEN: ${{ github.event.inputs.loeschen }}
+          YOUTUBE_APP_CLIENT_ID: ${{ secrets.YOUTUBE_APP_CLIENT_ID }}
+          YOUTUBE_APP_CLIENT_SECRET: ${{ secrets.YOUTUBE_APP_CLIENT_SECRET }}
+          YOUTUBE_APP_REFRESH_TOKEN: ${{ secrets.YOUTUBE_APP_REFRESH_TOKEN }}
