@@ -76,3 +76,7 @@ Quellen: Wikipedia Christmas truce (geöffnet und gelesen); Suchergebnisse zu Th
 ## Lord Byron und sein Bär, Cambridge 1807 (verwendet: Ordner byron-baer)
 - Zitate und Angaben mit Fundstellen stehen in `byron-baer/skript.md`.
 - Nicht behaupten: dass der Bär sicher im College wohnte, was aus ihm wurde, genauer Todestag des Hundes.
+
+## Robert Louis Stevenson verschenkt seinen Geburtstag, Samoa 1891 (verwendet: Ordner stevenson-geburtstag)
+- Zitate und Angaben mit Fundstellen stehen in `stevenson-geburtstag/skript.md`.
+- Nicht behaupten: Vererbung im Testament, dass Annie danach immer am 13. November feierte, Name der heutigen Besitzerin.
