@@ -1,6 +1,6 @@
 name: YouTube-Beschreibungen, Hinweis auf App und Webseite
 
-# Ergänzt bei allen Videos und Shorts, denen er fehlt, den Hinweis mit Link zur App und zur Webseite (yt_hinweis.py).
+# Lange Videos: Hinweis mit Link zur App und zur Webseite. Shorts: ohne Links, dafür Hinweis aufs Kanalprofil (yt_hinweis.py).
 # Neue Videos bekommen ihn schon beim Hochladen; der tägliche Lauf holt nur Liegengebliebenes nach.
 on:
   workflow_dispatch:
