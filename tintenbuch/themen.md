@@ -14,6 +14,7 @@ Regel: Vor dem Sprechtext den genauen Wortlaut an einer Quelle prüfen. Legenden
 | Henry Box Brown, Richmond 1849 | „Ein Mann verschickt sich selbst. In die Freiheit.“ | Die anschwellenden Augen; „Wie geht es Ihnen, meine Herren?“ (Narrative 1851, Zeugenberichte) | fertig (Ordner box-brown) |
 | Der große Mondschwindel, New York 1835 | „Auf dem Mond leben Menschen. Mit Flügeln.“ | Beschreibung der Mondmenschen (The Sun); Herschels Klage über den Schwindel (Brief 1837) | fertig (Ordner mondschwindel) |
 | Michelangelo und die Sixtinische Decke, Rom 1508 | „Das berühmteste Deckenbild der Welt stammt von einem Mann, der nicht malen wollte.“ | Der tropfende Pinsel und „ein Maler bin ich auch nicht“ (Gedicht an Giovanni da Pistoia); Antwort an den Papst (Vasari) | fertig (Ordner michelangelo-decke) |
+| Lord Byron und sein Bär, Cambridge 1807 | „Ein Student kommt mit einem Bären an die Universität Cambridge.“ | Der zahme Bär (Brief an Elizabeth Pigot); Inschrift auf dem Hundegrab; Shelleys Tierliste | fertig (Ordner byron-baer) |
 | Mary Easty, Salem 1692 | „Sie bittet die Richter nicht um ihr Leben.“ | Es möge kein unschuldiges Blut mehr vergossen werden (Bittschrift) | siehe belege.md; ein Wortlaut noch einfach belegt |
 | Giordano Bruno, Rom 1600 | „Seine Richter haben mehr Angst als er.“ | Satz an die Richter (Brief von Kaspar Schoppe) | Brief bestätigt; Wortlaut des Satzes noch offen |
 | Inês de Castro, Portugal um 1361 | „Er soll eine Tote zur Königin gekrönt haben.“ | noch offen | Umbettung überliefert, Krönung der Leiche ist Legende |

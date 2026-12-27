@@ -72,3 +72,7 @@ Quellen: Wikipedia Christmas truce (geöffnet und gelesen); Suchergebnisse zu Th
 ## Michelangelo und die Sixtinische Decke, Rom 1508 (verwendet: Ordner michelangelo-decke)
 - Zitate und Angaben mit Fundstellen stehen in `michelangelo-decke/skript.md`.
 - Nicht behaupten: ganz ohne Gehilfen gemalt, im Liegen gemalt, an der Decke sei nirgends Gold.
+
+## Lord Byron und sein Bär, Cambridge 1807 (verwendet: Ordner byron-baer)
+- Zitate und Angaben mit Fundstellen stehen in `byron-baer/skript.md`.
+- Nicht behaupten: dass der Bär sicher im College wohnte, was aus ihm wurde, genauer Todestag des Hundes.
