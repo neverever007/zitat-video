@@ -42,7 +42,7 @@ if VL:
     if M.get("aufbau"): fehler(M["aufbau"] != l.get("aufbau"), f"Aufbau wie im letzten Video: {M['aufbau']}")
     for k, w in () if reihe else (("palette", "Farbwelt"), ("klang", "Musik"), ("einstieg", "Einstieg"), ("epoche", "Epoche")): fehler(M[k] != l[k], f"{w} wie im letzten Video: {M[k]}")
     neu = set(M["motive"]); alt = set(m for v in VL[-3:] for m in v["motive"]); fehler(reihe or len(neu & alt) <= len(neu) * .4, f"zu viele Motive der letzten drei Videos: {sorted(neu & alt)}")
-# Vorrat zuerst (ab 1.1.2027), Hashtags, Länge neuer Folgen
+# Vorrat zuerst, Hashtags, Länge neuer Folgen
 from naechstes import naechstes
 import datetime as _dt
 rest = naechstes(); fehler((O / "vorrat.json").exists() or not rest, f"Es gibt noch Vorrat, zuerst diesen verwenden: {rest and rest['ordner']}")
