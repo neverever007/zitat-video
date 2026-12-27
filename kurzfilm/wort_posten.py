@@ -62,7 +62,13 @@ def faellig_am(day, jetzt):
 
 def bauen(day):
     """(Video, Beschreibung, Vorschaubild in ms)"""
-    w, weitere = wort_laden(day)
+    try:
+        w, weitere = wort_laden(day)
+    except RuntimeError:
+        d = Path(__file__).resolve().parent.parent / "wortfilm" / "drehbuch" / f"{day}.txt"
+        if os.environ.get("MODE") != "probe" or not d.exists():
+            raise
+        w, weitere = {"wort": d.read_text(encoding="utf8").split("\n")[0].strip()}, []      # künftige Wörter sind öffentlich noch nicht lesbar
     try:
         import bauen as wf
         return (*wf.film(w, weitere, day), wf.VORSCHAU_MS)
@@ -70,6 +76,8 @@ def bauen(day):
         print(f"::warning::Wort-Film im Tintenbuch-Stil nicht gelungen ({str(x)[:300]}), der frühere Kurzfilm springt ein")
         if os.environ.get("MODE") == "probe":
             raise
+    sys.path.insert(0, str(Path(__file__).resolve().parent))      # hier ist kurzfilm/film.py gemeint, nicht tintenbuch/film.py
+    sys.modules.pop("film", None)
     import film
     return (*film.wort(w, weitere, day), film.VORSCHAU_MS)
 
