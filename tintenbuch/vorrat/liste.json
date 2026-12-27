@@ -432,6 +432,286 @@
   ]
  },
  {
+  "ordner": "apollo13-1",
+  "titel": "Houston, wir hatten ein Problem (Teil 1)",
+  "epoche": "1970 Weltall",
+  "stimmung": "nüchtern, dann atemlos",
+  "stil": 3,
+  "aufbau": "Vom falschen Filmzitat zur Wahrheit",
+  "aufruf": "Folgen für Teil 2",
+  "suchbegriffe": [
+   "Apollo 13",
+   "NASA",
+   "Mondflug",
+   "Jim Lovell",
+   "Houston wir haben ein Problem"
+  ],
+  "serie": "apollo13",
+  "teil": 1
+ },
+ {
+  "ordner": "apollo13-2",
+  "titel": "Gerettet mit Klebeband und einer Socke (Teil 2)",
+  "epoche": "1970 Weltall",
+  "stimmung": "erfinderisch, erleichtert",
+  "stil": 3,
+  "aufbau": "Bastelanleitung unter Zeitdruck",
+  "aufruf": "Weiterleiten an jemanden, der alles mit Klebeband repariert",
+  "suchbegriffe": [
+   "Apollo 13",
+   "NASA",
+   "Jim Lovell",
+   "Klebeband",
+   "Rettung im Weltall"
+  ],
+  "serie": "apollo13",
+  "teil": 2
+ },
+ {
+  "ordner": "christie-verschwunden",
+  "titel": "Agatha Christie ist verschwunden (England, 1926)",
+  "epoche": "1926 England",
+  "stimmung": "rätselhaft, elegant",
+  "stil": 3,
+  "aufbau": "Krimi mit der Autorin als Fall",
+  "aufruf": "Lösung in die Kommentare",
+  "suchbegriffe": [
+   "Agatha Christie",
+   "verschwunden 1926",
+   "Krimi",
+   "wahre Geschichte",
+   "ungelöste Rätsel"
+  ]
+ },
+ {
+  "ordner": "newton-boerse",
+  "titel": "Isaac Newton verliert ein Vermögen (London, 1720)",
+  "epoche": "1720 London",
+  "stimmung": "ironisch, lehrreich",
+  "stil": 3,
+  "aufbau": "Steile Kurve nach oben und nach unten",
+  "aufruf": "Weiterleiten an jemanden, der gerade einen todsicheren Tipp hat",
+  "suchbegriffe": [
+   "Isaac Newton",
+   "Südseeblase",
+   "Börsencrash 1720",
+   "Geschichte des Geldes",
+   "Schwerkraft"
+  ]
+ },
+ {
+  "ordner": "kant-lampe",
+  "titel": "Der Merkzettel von Immanuel Kant (Königsberg, 1802)",
+  "epoche": "1802 Königsberg",
+  "stimmung": "liebevoll, wehmütig",
+  "stil": 3,
+  "aufbau": "Ein Zettel als Rätsel",
+  "aufruf": "Weiterleiten an jemanden, der jeden Tag alles gleich macht",
+  "suchbegriffe": [
+   "Immanuel Kant",
+   "Philosophie",
+   "Königsberg",
+   "Diener Lampe",
+   "Gewohnheiten"
+  ]
+ },
+ {
+  "ordner": "titanic-1",
+  "titel": "Die letzte Eiswarnung (Teil 1)",
+  "epoche": "1912 Atlantik",
+  "stimmung": "beklemmend, still",
+  "stil": 3,
+  "aufbau": "Kette von kleinen Fehlern",
+  "aufruf": "Folgen für Teil 2",
+  "suchbegriffe": [
+   "Titanic",
+   "Eisberg",
+   "Untergang 1912",
+   "Eiswarnung",
+   "Funker Jack Phillips"
+  ],
+  "serie": "titanic",
+  "teil": 1
+ },
+ {
+  "ordner": "titanic-2",
+  "titel": "Zwei Stunden und vierzig Minuten (Teil 2)",
+  "epoche": "1912 Atlantik",
+  "stimmung": "bewegend, würdevoll",
+  "stil": 3,
+  "aufbau": "Drei Menschen, drei Entscheidungen",
+  "aufruf": "Weiterleiten an den Menschen, bei dem man bleiben würde",
+  "suchbegriffe": [
+   "Titanic",
+   "Ida Straus",
+   "Rettungsboote",
+   "Carpathia",
+   "Untergang 1912"
+  ],
+  "serie": "titanic",
+  "teil": 2
+ },
+ {
+  "ordner": "parks-bus",
+  "titel": "Sie blieb einfach sitzen (Montgomery, 1955)",
+  "epoche": "1955 USA",
+  "stimmung": "ruhig, stark",
+  "stil": 3,
+  "aufbau": "Ein Nein und seine Folgen",
+  "aufruf": "Speichern für den Tag, an dem man Mut braucht",
+  "suchbegriffe": [
+   "Rosa Parks",
+   "Bürgerrechtsbewegung",
+   "Montgomery Busboykott",
+   "Martin Luther King",
+   "starke Frauen"
+  ]
+ },
+ {
+  "ordner": "voltaire-lotterie",
+  "titel": "Voltaire knackt die Lotterie (Paris, 1729)",
+  "epoche": "1729 Paris",
+  "stimmung": "schelmisch, flott",
+  "stil": 3,
+  "aufbau": "Der Trick wird erklärt",
+  "aufruf": "Weiterleiten an den Menschen, mit dem man den Gewinn teilen würde",
+  "suchbegriffe": [
+   "Voltaire",
+   "Lotterie Trick",
+   "Paris 1729",
+   "Mathematik",
+   "Philosophen"
+  ]
+ },
+ {
+  "ordner": "bertha-benz",
+  "titel": "Bertha Benz und die heimliche Autofahrt (Mannheim, 1888)",
+  "epoche": "1888 Deutschland",
+  "stimmung": "fröhlich, tatkräftig",
+  "stil": 3,
+  "aufbau": "Roadtrip mit Pannen",
+  "aufruf": "Weiterleiten an die beste Beifahrerin oder Fahrerin",
+  "suchbegriffe": [
+   "Bertha Benz",
+   "erste Autofahrt",
+   "Carl Benz",
+   "Mannheim Pforzheim",
+   "starke Frauen"
+  ]
+ },
+ {
+  "ordner": "telefon-streit",
+  "titel": "Wer hat das Telefon erfunden? (Boston, 1876)",
+  "epoche": "1876 USA",
+  "stimmung": "spannend, leicht",
+  "stil": 3,
+  "aufbau": "Zwei Rivalen, ein Tag",
+  "aufruf": "Weiterleiten an jemanden, mit dem man viel zu lange telefoniert",
+  "suchbegriffe": [
+   "Alexander Graham Bell",
+   "Elisha Gray",
+   "Erfindung Telefon",
+   "Patentstreit",
+   "Technikgeschichte"
+  ]
+ },
+ {
+  "ordner": "heine-buecher",
+  "titel": "Der Satz, der hundert Jahre zu früh kam (Heinrich Heine)",
+  "epoche": "1843 Paris",
+  "stimmung": "ernst, poetisch",
+  "stil": 3,
+  "aufbau": "Ein Satz und seine Geschichte",
+  "aufruf": "Speichern für den nächsten Gang über den Bebelplatz",
+  "suchbegriffe": [
+   "Heinrich Heine",
+   "Bücherverbrennung",
+   "Nachtgedanken",
+   "Deutschunterricht",
+   "Exil"
+  ]
+ },
+ {
+  "ordner": "earhart",
+  "titel": "Der letzte Funkspruch von Amelia Earhart (Pazifik, 1937)",
+  "epoche": "1937 Pazifik",
+  "stimmung": "weit, sehnsüchtig",
+  "stil": 3,
+  "aufbau": "Drei Flüge",
+  "aufruf": "Vermutung in die Kommentare",
+  "suchbegriffe": [
+   "Amelia Earhart",
+   "verschwunden",
+   "Pilotin",
+   "Howland Island",
+   "ungelöste Rätsel"
+  ]
+ },
+ {
+  "ordner": "luther-worms",
+  "titel": "Luther vor dem Kaiser (Worms, 1521)",
+  "epoche": "1521 Worms",
+  "stimmung": "gespannt, trotzig",
+  "stil": 3,
+  "aufbau": "Vorladung mit Bedenkzeit",
+  "aufruf": "Speichern für die nächste Prüfung oder Mutprobe",
+  "suchbegriffe": [
+   "Martin Luther",
+   "Reichstag zu Worms",
+   "Wartburg",
+   "Reformation",
+   "Hier stehe ich"
+  ]
+ },
+ {
+  "ordner": "schliemann-troja",
+  "titel": "Er fand Troja und machte es kaputt (Türkei, 1873)",
+  "epoche": "1873 Osmanisches Reich",
+  "stimmung": "golden, zwiespältig",
+  "stil": 3,
+  "aufbau": "Lügen und Wahrheiten im Wechsel",
+  "aufruf": "Speichern für den nächsten Museumsbesuch in Berlin",
+  "suchbegriffe": [
+   "Heinrich Schliemann",
+   "Troja",
+   "Schatz des Priamos",
+   "Archäologie",
+   "Goldmaske Agamemnon"
+  ]
+ },
+ {
+  "ordner": "tolstoi-flucht",
+  "titel": "Tolstoi läuft von zu Hause weg (Russland, 1910)",
+  "epoche": "1910 Russland",
+  "stimmung": "nächtlich, schmerzlich",
+  "stil": 3,
+  "aufbau": "Mitten in der Nacht",
+  "aufruf": "Weiterleiten an ein Paar, das seit Ewigkeiten zusammen ist",
+  "suchbegriffe": [
+   "Leo Tolstoi",
+   "Krieg und Frieden",
+   "Sofja Tolstaja",
+   "Astapowo",
+   "Weltliteratur"
+  ]
+ },
+ {
+  "ordner": "kolumbus-mond",
+  "titel": "Kolumbus und der gestohlene Mond (Jamaika, 1504)",
+  "epoche": "1504 Jamaika",
+  "stimmung": "listig, unbehaglich",
+  "stil": 3,
+  "aufbau": "Ein Bluff mit Sanduhr",
+  "aufruf": "Weiterleiten an jemanden, der blufft, ohne rot zu werden",
+  "suchbegriffe": [
+   "Christoph Kolumbus",
+   "Mondfinsternis 1504",
+   "Jamaika",
+   "Astronomie",
+   "Seefahrt"
+  ]
+ },
+ {
   "ordner": "kafka",
   "titel": "Kafkas letzter Wunsch (Prag, 1924)",
   "epoche": "1924 Prag",
