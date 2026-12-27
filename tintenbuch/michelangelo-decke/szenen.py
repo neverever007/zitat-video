@@ -281,7 +281,7 @@ def s15():
 def s16():
     L = [putz(.8, 20)]; e = E(1.0); freskokopf(e, 540, 560, 1.4); L.append(e); r = np.random.default_rng(8)
     for i, (x, y, a) in enumerate(((250, 300, 120), (700, 420, 130), (450, 800, 110), (820, 780, 120), (380, 500, 80), (640, 660, 70), (560, 230, 70))):
-        g = E(1.0, mitte=(x, y), weg=lambda t, i=i: (0, 0, weich((t - .25 * i) / .9), 0, 1)); [g.f(kreis(x + r.normal(0, a * .42), y + r.normal(0, a * .42), r.uniform(.16, .38) * a), mal(SCHIMMEL, r.uniform(.55, 1.25))) for _ in range(26)]; [g.f(kreis(x + r.normal(0, a * .5), y + r.normal(0, a * .5), 5), (196, 212, 176)) for _ in range(16)]; L.append(g)
+        g = E(1.0, mitte=(x, y), weg=lambda t, i=i: (0, 0, .03 + .97 * weich((t - .25 * i) / .9), 0, 1 if t > .25 * i else 0)); [g.f(kreis(x + r.normal(0, a * .42), y + r.normal(0, a * .42), r.uniform(.16, .38) * a), mal(SCHIMMEL, r.uniform(.55, 1.25))) for _ in range(26)]; [g.f(kreis(x + r.normal(0, a * .5), y + r.normal(0, a * .5), 5), (196, 212, 176)) for _ in range(16)]; L.append(g)
     return L
 def s17():
     L = [grund((84, 78, 104), (44, 34, 50), 22, .45)]; L.append(E(.1, True).schein(540, 420, 620, (200, 180, 220), .3)); e = E(1.0, mitte=(540, 900), weg=lambda t: (0, 14 * weich(t / 1.5), 1, 0, 1)); mich(e, form(540, 520, 1.2), 1, "zu", "schmerz", 0, 9); L.append(e)
