@@ -1,0 +1,32 @@
+Länge 159.3 Szenen 56 kürzeste/längste 1.48 4.94
+bauen 41 s
+{'musik_unter_stimme': np.float64(23.1), 'musik_in_pausen': np.float64(-19.9), 'geraeusche': np.float64(-27.0)}
+Länge 159.3 Szenen 56 kürzeste/längste 1.48 4.94
+bogen 30 s
+Länge 159.3 Szenen 56 kürzeste/längste 1.48 4.94
+film 955 s
+Länge 159.3 Szenen 56 kürzeste/längste 1.48 4.94
+fertig 270 s
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 159.3,
+ "szenen": 56,
+ "lautheit": -16.0,
+ "spitze": -1.4,
+ "video": [
+  33911507,
+  1798479163664402679
+ ],
+ "musik_unter_stimme": 23.1,
+ "musik_in_pausen": -19.9,
+ "geraeusche": -27.0
+}
+Einsteins Gehirn im Apfelwein-Karton (Princeton, 1955): 34 MB, sofort
+✓ tiktok: {'buffer': '6b329d56fc98c371423f1cc0', 'zeit': '2026-12-28T17:35:05.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/pWy-u-5nvgU', 'zeit': None}
+✓ instagram: {'buffer': '6b329e9d9efd29bb47281ece', 'kanal': 'zitatdestagesde', 'zeit': '2026-12-28T17:40:37.000Z'}
+✓ Webseite und App: einstein-gehirn bereitgelegt
+  Vorschaubild gesendet: einstein-gehirn
+✓ Vorschaubild von YouTube bestätigt: einstein-gehirn
