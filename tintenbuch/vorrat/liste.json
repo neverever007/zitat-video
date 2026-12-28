@@ -1,23 +1,5 @@
 [
  {
-  "ordner": "dostojewski-1",
-  "titel": "Dostojewski vor dem Erschießungskommando (Teil 1)",
-  "epoche": "1849 Russland",
-  "stimmung": "atemlos, bewegend",
-  "stil": 3,
-  "aufbau": "Mitten in der Szene",
-  "aufruf": "Folgen für Teil 2",
-  "suchbegriffe": [
-   "Dostojewski",
-   "Scheinhinrichtung",
-   "Sankt Petersburg 1849",
-   "Schuld und Sühne",
-   "russische Literatur"
-  ],
-  "serie": "dostojewski",
-  "teil": 1
- },
- {
   "ordner": "dostojewski-2",
   "titel": "Sechsundzwanzig Tage für einen Roman (Teil 2)",
   "epoche": "1866 Russland",
