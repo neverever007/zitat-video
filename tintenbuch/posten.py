@@ -98,23 +98,28 @@ def youtube_bilder(warten=900):
     for n in [v["ordner"] for v in json.load(open(O.parent / "verlauf.json", encoding="utf8"))]:
         if not (O.parent / n / "video.json").exists(): continue
         d = done if n == O.name else (lambda q: q.json() if q.ok else {})(requests.get(f"{SB}/object/{BUCKET}/{n}.json", headers=mv.sb_headers(), timeout=30))
-        if isinstance(d.get("youtube"), dict) and d["youtube"].get("youtube") and (not d.get("youtube_bild") or neu(n) > d.get("youtube_version", 1)): offen[n] = d
+        if isinstance(d.get("youtube"), dict) and d["youtube"].get("youtube"): offen[n] = d
     if not offen: return
-    yt, _ = client(); ende = time.time() + warten; vid = lambda n: offen[n]["youtube"]["youtube"].rsplit("/", 1)[-1]
+    yt, _ = client(); ende = time.time() + warten; gesetzt = {}; vid = lambda n: offen[n]["youtube"]["youtube"].rsplit("/", 1)[-1]
     while offen:
-        da = {v["id"]: v for v in yt.videos().list(part="status,processingDetails", id=",".join([vid(n) for n in offen][:50])).execute()["items"]}
+        da = {v["id"]: v for v in yt.videos().list(part="status,processingDetails,contentDetails", id=",".join([vid(n) for n in offen][:50])).execute()["items"]}
         for n in list(offen):
             v = da.get(vid(n))
             if v is None: print(f"… Vorschaubild {n}: Video nicht auf dem Kanal gefunden"); del offen[n]; continue
             if v["status"]["uploadStatus"] != "processed" or v.get("processingDetails", {}).get("processingStatus") == "processing": continue
             d, b = offen[n], O.parent / n / "vorschau.jpg"
+            # YouTube nimmt manches Bild an, ohne es zu übernehmen: erledigt ist es erst, wenn hasCustomThumbnail stimmt
+            if v["contentDetails"].get("hasCustomThumbnail") and neu(n) <= d.get("youtube_version", 1):
+                if n in gesetzt: print(f"✓ Vorschaubild von YouTube bestätigt: {n}")
+                del offen[n]; continue
+            if n in gesetzt and time.time() - gesetzt[n][1] < 60: continue
+            if gesetzt.get(n, (0,))[0] >= 4: print(f"✗ Vorschaubild {n}: viermal gesetzt, von YouTube nicht übernommen"); del offen[n]; continue
             try:
                 if neu(n) > d.get("youtube_version", 1): yt.videos().update(part="snippet", body={"id": v["id"], "snippet": snippet(lies(n)["youtube"], short=True)}).execute()
                 if not b.exists(): subprocess.run([sys.executable, str(O.parent / "vorschau.py"), str(b.parent)], check=True)
                 yt.thumbnails().set(videoId=v["id"], media_body=MediaFileUpload(str(b), mimetype="image/jpeg")).execute(); d["youtube_bild"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"); d["youtube_version"] = neu(n)
-                lege(f"{n}.json", json.dumps(d, ensure_ascii=False).encode(), "application/json"); json.dump(d, open(b.parent / "veroeffentlicht.json", "w", encoding="utf8"), ensure_ascii=False, indent=1); print(f"✓ Vorschaubild auf YouTube: {n}")
-            except Exception as x: print(f"✗ Vorschaubild {n}: {str(x)[:300]}")
-            del offen[n]
+                lege(f"{n}.json", json.dumps(d, ensure_ascii=False).encode(), "application/json"); json.dump(d, open(b.parent / "veroeffentlicht.json", "w", encoding="utf8"), ensure_ascii=False, indent=1); print(f"  Vorschaubild gesendet: {n}"); gesetzt[n] = (gesetzt.get(n, (0,))[0] + 1, time.time()); time.sleep(4)
+            except Exception as x: print(f"✗ Vorschaubild {n}: {str(x)[:300]}"); del offen[n]
         if offen and time.time() > ende: print(f"… Vorschaubild folgt beim nächsten Lauf (YouTube verarbeitet noch): {', '.join(offen)}"); return
         if offen: time.sleep(20)
 def bilder_uebersicht():
