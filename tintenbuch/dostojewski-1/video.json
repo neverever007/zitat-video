@@ -1,5 +1,5 @@
 {
- "titel": "Dostojewski vor dem Erschießungskommando, Teil 1 (Sankt Petersburg, 1849)",
+ "titel": "Dostojewski, Teil 1 – die Scheinhinrichtung (Sankt Petersburg, 1849)",
  "thema": "Dostojewski und die Scheinhinrichtung 1849",
  "palette": "Morgenrosa, Bleigrau und Zinnober",
  "klang": "Russischer Männerchor, Trommelwirbel, Balalaika-Tremolo, Cello, Stille beim Schuss, hastiger Klavierwalzer am Spieltisch",
@@ -48,10 +48,14 @@
   "Sanduhr",
   "Frau in der Tür"
  ],
- "vorschau_text": ["Die gespielte", "Hinrichtung", "Teil 1"], "bild_sekunde": 3.6,
+ "vorschau_text": [
+  "Dostojewski",
+  "Teil 1"
+ ],
+ "bild_sekunde": 3.6,
  "tiktok": "Fjodor Dostojewski stand 1849 in Sankt Petersburg vor dem Erschießungskommando und rechnete mit seinen letzten Minuten. Doch die Hinrichtung war eine Scheinhinrichtung, die der Zar geplant hatte. Noch am selben Tag schrieb der spätere Autor von Schuld und Sühne seinem Bruder einen Brief, aus dem bis heute zitiert wird. Teil 1 von 2. Mit KI erstellt. #dostojewski #schuldundsühne #russischeliteratur #geschichte",
  "youtube": {
-  "title": "Dostojewski vor dem Erschießungskommando: Die Scheinhinrichtung von 1849 (Teil 1) #shorts",
+  "title": "Dostojewski, Teil 1: Die Scheinhinrichtung von 1849 #shorts",
   "description": "Fjodor Dostojewski war 28 Jahre alt, als er im Dezember 1849 in Sankt Petersburg hingerichtet werden sollte. Er hatte einen verbotenen Brief vorgelesen, der den Zaren und die Kirche kritisierte. Die Soldaten legten schon an, da kam die Begnadigung: Es war eine Scheinhinrichtung. Danach folgten Straflager in Sibirien und Militärdienst, und später Romane wie Schuld und Sühne, die zu den wichtigsten der russischen Literatur gehören. Das ist Teil 1, in Teil 2 geht es um einen Roman in 26 Tagen.\n\nZitate: Fjodor Dostojewski, Brief an seinen Bruder Michail, 22. Dezember 1849 (russischer Kalender). Eigene Übersetzungen, das erste Zitat gekürzt. Schriftstücke im Bild sind nachempfunden.\n\nBild und Musik: Mit KI erstellt (Animation und Klangsynthese: Claude). Stimme: KI-Sprachausgabe (ElevenLabs).\n\n#dostojewski #russischeliteratur #geschichte #shorts",
   "tags": [
    "Dostojewski",
@@ -79,5 +83,7 @@
    "name": "Fjodor Dostojewski",
    "ab": 0
   }
- ]
+ ],
+ "vorschau_zusatz": "Die Scheinhinrichtung",
+ "youtube_version": 2
 }

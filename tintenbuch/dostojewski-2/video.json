@@ -1,5 +1,5 @@
 {
- "titel": "Dostojewski und der Roman in 26 Tagen, Teil 2 (Sankt Petersburg, 1866)",
+ "titel": "Dostojewski, Teil 2 – ein Roman in 26 Tagen (Sankt Petersburg, 1866)",
  "thema": "Dostojewski, Anna Snitkina und Der Spieler 1866",
  "palette": "Smaragdgrün, Lampengold und Flieder",
  "klang": "Hastiger Klavierwalzer in Moll und tickende Uhr, für Anna langsamer Walzer in Dur mit Harfe, Cello und Glockenspiel, Balalaika und Chor",
@@ -53,10 +53,14 @@
   "Laptop um 23.59 Uhr",
   "Smartphone"
  ],
- "vorschau_text": ["Ein Roman", "in 26 Tagen", "Teil 2"], "bild_sekunde": 4.3,
+ "vorschau_text": [
+  "Dostojewski",
+  "Teil 2"
+ ],
+ "bild_sekunde": 4.3,
  "tiktok": "Fjodor Dostojewski hatte 1866 noch sechsundzwanzig Tage für einen ganzen Roman, sonst hätte er die Rechte an seinen Büchern für neun Jahre verloren. Der spielsüchtige Autor holte sich Hilfe von der jungen Stenografin Anna Snitkina, der späteren Anna Dostojewskaja. So entstand Der Spieler, ein Roman über Roulette, und aus der Arbeit wurde eine Liebesgeschichte. Teil 2 von 2. Mit KI erstellt. #dostojewski #derspieler #liebesgeschichte #russischeliteratur #geschichte",
  "youtube": {
-  "title": "Dostojewski schreibt einen Roman in 26 Tagen und findet die Liebe (Teil 2) #shorts",
+  "title": "Dostojewski, Teil 2: Ein Roman in 26 Tagen und die große Liebe #shorts",
   "description": "Fjodor Dostojewski war spielsüchtig und brauchte 1866 dringend Geld. Deshalb unterschrieb er einen gefährlichen Vertrag: Bis zum 1. November musste ein neuer Roman fertig sein, sonst durfte der Verleger neun Jahre lang alles umsonst drucken. Mit der Stenografin Anna Snitkina, später Anna Dostojewskaja, schaffte er es in 26 Tagen. Der Roman heißt Der Spieler und handelt vom Roulette. Danach wurde aus der Zusammenarbeit eine Liebesgeschichte. Das ist Teil 2, in Teil 1 geht es um Dostojewskis Scheinhinrichtung.\n\nZitate: Fjodor Dostojewski in einem Brief über das Kasino; Fjodor Dostojewski und Anna Snitkina nach Annas Erinnerungen. Eigene Übersetzungen, das zweite Zitat gekürzt. Schriftstücke im Bild sind nachempfunden.\n\nBild und Musik: Mit KI erstellt (Animation und Klangsynthese: Claude). Stimme: KI-Sprachausgabe (ElevenLabs).\n\n#dostojewski #derspieler #russischeliteratur #shorts",
   "tags": [
    "Dostojewski",
@@ -85,5 +89,7 @@
    "name": "Fjodor Dostojewski",
    "ab": 0
   }
- ]
+ ],
+ "vorschau_zusatz": "Ein Roman in 26 Tagen",
+ "youtube_version": 2
 }

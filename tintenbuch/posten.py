@@ -92,11 +92,13 @@ def youtube_bilder(warten=900):
     import time
     from googleapiclient.http import MediaFileUpload
     from youtube_app import client
+    from youtube_upload import snippet
+    lies = lambda n: json.load(open(O.parent / n / "video.json", encoding="utf8")); neu = lambda n: lies(n).get("youtube_version", 1)   # in video.json erhöht: Bild, Titel und Beschreibung auf YouTube erneuern
     offen = {}
     for n in [v["ordner"] for v in json.load(open(O.parent / "verlauf.json", encoding="utf8"))]:
         if not (O.parent / n / "video.json").exists(): continue
         d = done if n == O.name else (lambda q: q.json() if q.ok else {})(requests.get(f"{SB}/object/{BUCKET}/{n}.json", headers=mv.sb_headers(), timeout=30))
-        if isinstance(d.get("youtube"), dict) and d["youtube"].get("youtube") and not d.get("youtube_bild"): offen[n] = d
+        if isinstance(d.get("youtube"), dict) and d["youtube"].get("youtube") and (not d.get("youtube_bild") or neu(n) > d.get("youtube_version", 1)): offen[n] = d
     if not offen: return
     yt, _ = client(); ende = time.time() + warten; vid = lambda n: offen[n]["youtube"]["youtube"].rsplit("/", 1)[-1]
     while offen:
@@ -107,8 +109,9 @@ def youtube_bilder(warten=900):
             if v["status"]["uploadStatus"] != "processed" or v.get("processingDetails", {}).get("processingStatus") == "processing": continue
             d, b = offen[n], O.parent / n / "vorschau.jpg"
             try:
+                if neu(n) > d.get("youtube_version", 1): yt.videos().update(part="snippet", body={"id": v["id"], "snippet": snippet(lies(n)["youtube"], short=True)}).execute()
                 if not b.exists(): subprocess.run([sys.executable, str(O.parent / "vorschau.py"), str(b.parent)], check=True)
-                yt.thumbnails().set(videoId=v["id"], media_body=MediaFileUpload(str(b), mimetype="image/jpeg")).execute(); d["youtube_bild"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+                yt.thumbnails().set(videoId=v["id"], media_body=MediaFileUpload(str(b), mimetype="image/jpeg")).execute(); d["youtube_bild"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"); d["youtube_version"] = neu(n)
                 lege(f"{n}.json", json.dumps(d, ensure_ascii=False).encode(), "application/json"); json.dump(d, open(b.parent / "veroeffentlicht.json", "w", encoding="utf8"), ensure_ascii=False, indent=1); print(f"✓ Vorschaubild auf YouTube: {n}")
             except Exception as x: print(f"✗ Vorschaubild {n}: {str(x)[:300]}")
             del offen[n]
