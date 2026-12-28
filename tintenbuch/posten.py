@@ -123,15 +123,25 @@ def youtube_bilder(warten=900):
         if offen and time.time() > ende: print(f"… Vorschaubild folgt beim nächsten Lauf (YouTube verarbeitet noch): {', '.join(offen)}"); return
         if offen: time.sleep(20)
 def bilder_uebersicht():
-    """Alle Videos des Kanals ohne eigenes Vorschaubild nennen (nur lesen)"""
+    """Nur lesen: die Bilder, die YouTube wirklich ausliefert, als Tafel nachholen/youtube-bilder.jpg; daneben, wie oft hasCustomThumbnail bei vier Abfragen stimmt (der Wert schwankt)"""
+    import io, time
+    from PIL import Image, ImageDraw
     from youtube_app import client
-    yt, pl = client(); ids, seite, ohne = [], None, []
+    yt, pl = client(); ids, seite, V, ja = [], None, {}, {}
     while True:
         r = yt.playlistItems().list(part="contentDetails", playlistId=pl, maxResults=50, pageToken=seite).execute(); ids += [i["contentDetails"]["videoId"] for i in r["items"]]; seite = r.get("nextPageToken")
         if not seite: break
-    for i in range(0, len(ids), 50): ohne += [v for v in yt.videos().list(part="snippet,contentDetails,status", id=",".join(ids[i:i + 50])).execute()["items"] if not v["contentDetails"].get("hasCustomThumbnail")]
-    print(f"Übersicht: {len(ids)} Videos auf dem Kanal, {len(ohne)} ohne eigenes Vorschaubild")
-    for v in ohne: print(f"  ohne Bild: {v['id']} | {v['status']['privacyStatus']} | {v['contentDetails'].get('duration')} | {v['contentDetails'].get('hasCustomThumbnail')} | {v['snippet']['title']}")
+    for k in range(4):
+        for i in range(0, len(ids), 50):
+            for v in yt.videos().list(part="snippet,contentDetails", id=",".join(ids[i:i + 50])).execute()["items"]: V[v["id"]] = v; ja[v["id"]] = ja.get(v["id"], 0) + bool(v["contentDetails"].get("hasCustomThumbnail"))
+        time.sleep(5)
+    sp = 10; T = Image.new("RGB", (sp * 200, -(-len(ids) // sp) * 170)); d = ImageDraw.Draw(T)
+    for k, n in enumerate(ids):
+        th = V[n]["snippet"]["thumbnails"]; u = max(th.values(), key=lambda x: x.get("width", 0))["url"]; x, y = k % sp * 200, k // sp * 170
+        try: b = Image.open(io.BytesIO(requests.get(u, timeout=30, headers={"Cache-Control": "no-cache"}).content)).convert("RGB"); b.thumbnail((196, 150)); T.paste(b, (x, y))
+        except Exception as e: print(f"  {n}: Bild nicht ladbar {str(e)[:80]}")
+        d.text((x + 2, y + 153), f"{k} {n} {ja[n]}/4", fill="white"); print(f"  {k} | {n} | {ja[n]}/4 | {u.rsplit('/', 1)[-1][:40]} | {V[n]['snippet']['title']}")
+    T.save(O / "youtube-bilder.jpg", quality=88); print(f"Übersicht: {len(ids)} Videos")
 def bilder_sicher():
     try: youtube_bilder()
     except Exception as x: print(f"✗ Vorschaubilder: {str(x)[:300]}")   # hält den Ablauf nicht auf, der nächste Lauf holt es nach
