@@ -117,13 +117,23 @@ def youtube_bilder(warten=900):
             del offen[n]
         if offen and time.time() > ende: print(f"… Vorschaubild folgt beim nächsten Lauf (YouTube verarbeitet noch): {', '.join(offen)}"); return
         if offen: time.sleep(20)
+def bilder_uebersicht():
+    """Alle Videos des Kanals ohne eigenes Vorschaubild nennen (nur lesen)"""
+    from youtube_app import client
+    yt, pl = client(); ids, seite, ohne = [], None, []
+    while True:
+        r = yt.playlistItems().list(part="contentDetails", playlistId=pl, maxResults=50, pageToken=seite).execute(); ids += [i["contentDetails"]["videoId"] for i in r["items"]]; seite = r.get("nextPageToken")
+        if not seite: break
+    for i in range(0, len(ids), 50): ohne += [v for v in yt.videos().list(part="snippet,contentDetails,status", id=",".join(ids[i:i + 50])).execute()["items"] if not v["contentDetails"].get("hasCustomThumbnail")]
+    print(f"Übersicht: {len(ids)} Videos auf dem Kanal, {len(ohne)} ohne eigenes Vorschaubild")
+    for v in ohne: print(f"  ohne Bild: {v['id']} | {v['status']['privacyStatus']} | {v['contentDetails'].get('duration')} | {v['contentDetails'].get('hasCustomThumbnail')} | {v['snippet']['title']}")
 def bilder_sicher():
     try: youtube_bilder()
     except Exception as x: print(f"✗ Vorschaubilder: {str(x)[:300]}")   # hält den Ablauf nicht auf, der nächste Lauf holt es nach
 def webseite_sicher():
     try: webseite()
     except Exception as x: fehler.append("webseite"); print(f"✗ webseite: {str(x)[:300]}")
-if NUR_NACHHOLEN: nachholen(); webseite_sicher(); bilder_sicher(); sys.exit(1 if fehler else 0)
+if NUR_NACHHOLEN: nachholen(); webseite_sicher(); bilder_sicher(); bilder_uebersicht(); sys.exit(1 if fehler else 0)
 print(f"{T}: {mb:.0f} MB, " + (f"geplant für {due}" if due else "sofort")); versuche("tiktok", tiktok); versuche("youtube", youtube)
 import instagram as ig
 if isinstance(done.get("tiktok"), dict):      # das Video liegt dann sicher im Zwischenspeicher; Instagram darf den Ablauf nicht aufhalten
