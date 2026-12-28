@@ -5,3 +5,17 @@
 ✓ youtube nachgeholt, leichensynode: {'youtube': 'https://youtube.com/shorts/dM2dXGm_WUo', 'zeit': None}
 ✓ youtube nachgeholt, vesuv: {'youtube': 'https://youtube.com/shorts/DAeiwi8Grh0', 'zeit': '2026-12-24T17:00:00Z'}
 ✓ youtube nachgeholt, anne-boleyn: {'youtube': 'https://youtube.com/shorts/jz5hxNCJULY', 'zeit': None}
+✓ Vorschaubild auf YouTube: leichensynode
+✓ Vorschaubild auf YouTube: vesuv
+✓ Vorschaubild auf YouTube: anne-boleyn
+✓ Vorschaubild auf YouTube: suedpol
+✓ Vorschaubild auf YouTube: siena
+✓ Vorschaubild auf YouTube: weihnachtsfrieden
+✓ Vorschaubild auf YouTube: franklin-truthahn
+✓ Vorschaubild auf YouTube: box-brown
+✓ Vorschaubild auf YouTube: mondschwindel
+✓ Vorschaubild auf YouTube: michelangelo-decke
+✓ Vorschaubild auf YouTube: byron-baer
+✓ Vorschaubild auf YouTube: stevenson-geburtstag
+✓ Vorschaubild auf YouTube: dostojewski-1
+✓ Vorschaubild auf YouTube: dostojewski-2
