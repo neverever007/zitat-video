@@ -1,16 +1,14 @@
 {
- "bestanden": false,
- "fehler": [
-  "unerlaubtes Zeichen im Titel"
- ],
+ "bestanden": true,
+ "fehler": [],
  "hinweise": [],
  "laenge": 152.9,
  "szenen": 55,
  "lautheit": -16.4,
  "spitze": -1.3,
  "video": [
-  33620257,
-  1798529885398128390
+  33619751,
+  1798531289258225359
  ],
  "musik_unter_stimme": 23.0,
  "musik_in_pausen": -20.3,
