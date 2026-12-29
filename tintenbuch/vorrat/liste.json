@@ -1,23 +1,5 @@
 [
  {
-  "ordner": "mona-lisa-1",
-  "titel": "Wer hat die Mona Lisa gestohlen? (Teil 1)",
-  "epoche": "1911 Paris",
-  "stimmung": "Krimi, komisch",
-  "stil": 3,
-  "aufbau": "Kriminalfall mit offenem Ende",
-  "aufruf": "Tipp in die Kommentare",
-  "suchbegriffe": [
-   "Mona Lisa gestohlen",
-   "Louvre Diebstahl 1911",
-   "Leonardo da Vinci",
-   "Picasso",
-   "Paris"
-  ],
-  "serie": "mona-lisa",
-  "teil": 1
- },
- {
   "ordner": "mona-lisa-2",
   "titel": "Der Mann mit der Mona Lisa im Koffer (Teil 2)",
   "epoche": "1913 Florenz",
