@@ -67,7 +67,7 @@ def zeilen(ws, font, maxw):
         if c and _d.textlength(" ".join(x[0] for x in c + [w]), font=font) > maxw: L.append(c); c = [w]
         else: c.append(w)
     L.append(c)
-    if len(L) >= 2 and len(L[-1]) == 1 and len(L[-2]) > 2: L[-1] = L[-2][-1:] + L[-1]; L[-2] = L[-2][:-1]
+    if len(L) >= 2 and len(L[-1]) == 1 and len(L[-2]) > 2 and _d.textlength(L[-2][-1][0] + " " + L[-1][0][0], font=font) <= maxw: L[-1] = L[-2][-1:] + L[-1]; L[-2] = L[-2][:-1]
     return L
 
 
