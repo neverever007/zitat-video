@@ -1,0 +1,27 @@
+Länge 154.4 Szenen 56 kürzeste/längste 1.56 5.04
+bauen 50 s
+{'musik_unter_stimme': np.float64(22.7), 'musik_in_pausen': np.float64(-20.5), 'geraeusche': np.float64(-27.0)}
+Länge 154.4 Szenen 56 kürzeste/längste 1.56 5.04
+bogen 41 s
+Länge 154.4 Szenen 56 kürzeste/längste 1.56 5.04
+film 1390 s
+Länge 154.4 Szenen 56 kürzeste/längste 1.56 5.04
+fertig 338 s
+{
+ "bestanden": false,
+ "fehler": [
+  "Untertitel zu breit: der in zwei verschiedenen Naturwissenschaften"
+ ],
+ "hinweise": [],
+ "laenge": 154.4,
+ "szenen": 56,
+ "lautheit": -16.9,
+ "spitze": -1.3,
+ "video": [
+  33325939,
+  1798566167785817749
+ ],
+ "musik_unter_stimme": 22.7,
+ "musik_in_pausen": -20.5,
+ "geraeusche": -27.0
+}
