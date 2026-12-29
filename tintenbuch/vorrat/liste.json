@@ -1,23 +1,5 @@
 [
  {
-  "ordner": "mona-lisa-2",
-  "titel": "Der Mann mit der Mona Lisa im Koffer (Teil 2)",
-  "epoche": "1913 Florenz",
-  "stimmung": "verblüffend",
-  "stil": 3,
-  "aufbau": "Erzählt aus der Sicht des Täters",
-  "aufruf": "Speichern für den nächsten Museumsbesuch",
-  "suchbegriffe": [
-   "Vincenzo Peruggia",
-   "Mona Lisa Dieb",
-   "Louvre 1911",
-   "Florenz",
-   "Kunstraub"
-  ],
-  "serie": "mona-lisa",
-  "teil": 2
- },
- {
   "ordner": "napoleon-1",
   "titel": "Napoleon kommt zurück (Teil 1)",
   "epoche": "1815 Frankreich",
