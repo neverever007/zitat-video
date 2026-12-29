@@ -21,6 +21,7 @@ Regel: Vor dem Sprechtext den genauen Wortlaut an einer Quelle prüfen. Legenden
 | Einsteins Gehirn, Princeton 1955 | „Warum lag Einsteins Gehirn jahrzehntelang in einer Kiste für Apfelwein?“ | Verbrannt werden, damit niemand die Knochen anbetet (zu Abraham Pais); Harveys Rechtfertigung (NPR) | fertig (Ordner einstein-gehirn) |
 | Mona-Lisa-Raub (Teil 1), Paris 1911 | „Wie stiehlt man die Mona Lisa, ohne dass es jemand merkt?“ | Eher stehle jemand die Türme von Notre-Dame (Homolle); Bérouds Witz über Frauen und Fotografen | fertig (Ordner mona-lisa-1) |
 | Mona-Lisa-Raub (Teil 2), Florenz 1913 | „Der Dieb der Mona Lisa hatte selbst an ihrem Schutzglas mitgebaut.“ | Die Ermittlung werde nur zwei bis drei Tage dauern (Beamter); „Ich bin Italiener“ (Peruggia) | fertig (Ordner mona-lisa-2) |
+| Einsteins Brief an Marie Curie, Paris 1911 | „Marie Curie sollte ihren eigenen Nobelpreis nicht abholen.“ | „Lesen Sie dieses Geschwätz einfach nicht“ (Einstein); kein Zusammenhang zwischen Arbeit und Privatleben (Curie) | fertig (Ordner marie-curie) |
 | Mary Easty, Salem 1692 | „Sie bittet die Richter nicht um ihr Leben.“ | Es möge kein unschuldiges Blut mehr vergossen werden (Bittschrift) | siehe belege.md; ein Wortlaut noch einfach belegt |
 | Giordano Bruno, Rom 1600 | „Seine Richter haben mehr Angst als er.“ | Satz an die Richter (Brief von Kaspar Schoppe) | Brief bestätigt; Wortlaut des Satzes noch offen |
 | Inês de Castro, Portugal um 1361 | „Er soll eine Tote zur Königin gekrönt haben.“ | noch offen | Umbettung überliefert, Krönung der Leiche ist Legende |
