@@ -1,18 +1,16 @@
 {
- "bestanden": false,
- "fehler": [
-  "Tonspitze -0.0 dBFS"
- ],
+ "bestanden": true,
+ "fehler": [],
  "hinweise": [],
  "laenge": 147.5,
  "szenen": 55,
  "lautheit": -16.7,
- "spitze": -0.0,
+ "spitze": -1.4,
  "video": [
-  35707911,
-  1798547576182601304
+  35711243,
+  1798549236031380325
  ],
  "musik_unter_stimme": 23.1,
- "musik_in_pausen": -19.3,
+ "musik_in_pausen": -19.5,
  "geraeusche": -27.0
 }

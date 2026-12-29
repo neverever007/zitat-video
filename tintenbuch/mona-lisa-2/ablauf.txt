@@ -1,27 +1,32 @@
 Länge 147.5 Szenen 55 kürzeste/längste 1.42 4.18
-bauen 47 s
-{'musik_unter_stimme': np.float64(23.1), 'musik_in_pausen': np.float64(-19.3), 'geraeusche': np.float64(-27.0)}
+bauen 57 s
+{'musik_unter_stimme': np.float64(23.1), 'musik_in_pausen': np.float64(-19.5), 'geraeusche': np.float64(-27.0)}
 Länge 147.5 Szenen 55 kürzeste/längste 1.42 4.18
-bogen 29 s
+bogen 35 s
 Länge 147.5 Szenen 55 kürzeste/längste 1.42 4.18
-film 924 s
+film 1106 s
 Länge 147.5 Szenen 55 kürzeste/längste 1.42 4.18
-fertig 275 s
+fertig 334 s
 {
- "bestanden": false,
- "fehler": [
-  "Tonspitze -0.0 dBFS"
- ],
+ "bestanden": true,
+ "fehler": [],
  "hinweise": [],
  "laenge": 147.5,
  "szenen": 55,
  "lautheit": -16.7,
- "spitze": -0.0,
+ "spitze": -1.4,
  "video": [
-  35707911,
-  1798547576182601304
+  35711243,
+  1798549236031380325
  ],
  "musik_unter_stimme": 23.1,
- "musik_in_pausen": -19.3,
+ "musik_in_pausen": -19.5,
  "geraeusche": -27.0
 }
+Mona-Lisa-Raub, Teil 2, Der Mann mit dem Bild im Koffer (Florenz, 1913): 36 MB, sofort
+✓ tiktok: {'buffer': '6b33af17929979eff73d361e', 'zeit': '2026-12-29T13:03:05.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/Pv3B3HhterE', 'zeit': None}
+✓ instagram: {'buffer': '6b33b0b0f825697b223c5af4', 'kanal': 'zitatdestagesde', 'zeit': '2026-12-29T13:09:59.000Z'}
+✓ Webseite und App: mona-lisa-2 bereitgelegt
+  Vorschaubild gesendet: mona-lisa-2
+✓ Vorschaubild von YouTube bestätigt: mona-lisa-2
