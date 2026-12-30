@@ -2,7 +2,8 @@ name: Tintenbuch-Video
 
 # Der Cloud-Agent (Claude, geplante Aufgabe) schiebt je Video einen Zweig claude/tintenbuch-<ordner> mit tintenbuch/AUFTRAG.json:
 #   stufe "stimme": stimme.url laden, Wortzeiten bestimmen, stimme.mp3 + worte.json in den Zweig legen
-#   stufe "film":   rechnen, Endkontrolle, veröffentlichen, Ergebnis in den Zweig und (nur bei Erfolg) nach master
+#   stufe "film":   fertigen Film abholen (Zweig claude/film-<ordner>, siehe uebergabe.py), Endkontrolle, veröffentlichen, Ergebnis in den Zweig und (nur bei Erfolg) nach master
+#                   Gerechnet wird in der Cloud-Sitzung, nicht hier, und der Film wird nicht als Download abgelegt: Beides verbraucht das Freikontingent von GitHub
 #   stufe "nachholen" (ordner "nachholen"): kein neues Video, nur Liegengebliebenes für YouTube, Webseite und App
 #   stufe "probe":  wie film, aber ohne Veröffentlichen
 on:
@@ -20,7 +21,7 @@ concurrency:
 jobs:
   video:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90   # Videos von 2 bis 3 Minuten rechnen rund 30 bis 45 Minuten
+    timeout-minutes: 40
     env:
       PYTHONIOENCODING: utf8
     steps:
@@ -61,21 +62,13 @@ jobs:
           curl -sSfL --max-time 120 -o "$D/stimme.mp3" "$URL"
           python tintenbuch/ausrichten.py "$D" | tee "$D/ausrichten.txt"
           git rm -q --cached "$D/stimme.url"; rm "$D/stimme.url"
-      - name: Rechnen und Endkontrolle
+      - name: Film abholen und Endkontrolle
         if: steps.a.outputs.stufe != 'stimme' && steps.a.outputs.stufe != 'nachholen'
         env:
           D: tintenbuch/${{ steps.a.outputs.ordner }}
         run: |
           set -o pipefail
-          { python tintenbuch/film.py "$D" bauen && python "$D/klang.py" && python tintenbuch/film.py "$D" bogen && python tintenbuch/film.py "$D" film && python tintenbuch/film.py "$D" fertig && python tintenbuch/pruefen.py "$D"; } 2>&1 | tee "$D/ablauf.txt"
-      - name: Video als Download anhängen
-        if: always() && steps.a.outputs.stufe != 'stimme' && steps.a.outputs.stufe != 'nachholen'
-        uses: actions/upload-artifact@v4
-        with:
-          name: tintenbuch-${{ steps.a.outputs.ordner }}
-          path: tintenbuch/${{ steps.a.outputs.ordner }}/fertig.mp4
-          retention-days: 5
-          if-no-files-found: ignore
+          { python tintenbuch/uebergabe.py "$D" holen && python tintenbuch/pruefen.py "$D"; } 2>&1 | tee "$D/ablauf.txt"
       - name: Veröffentlichen
         if: steps.a.outputs.stufe == 'film' || steps.a.outputs.stufe == 'nachholen'
         env:
@@ -106,4 +99,5 @@ jobs:
           git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"
           if { [ "$STUFE" = film ] || [ "$STUFE" = nachholen ]; } && [ "$STAND" = success ]; then
             git fetch -q origin master && git rebase -q origin/master && git push -q origin HEAD:master
+            if [ "$STUFE" = film ]; then git push -q origin --delete "claude/film-${D#tintenbuch/}" || echo "Filmzweig nicht gelöscht"; fi
           fi
