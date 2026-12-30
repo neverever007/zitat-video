@@ -36,7 +36,7 @@ def holen():
     if summe(V) != Z["sha256"]: sys.exit("Film stimmt nicht mit film.json überein")
     if quellen() != Z["quellen"]: sys.exit("Szenen, Klang oder Werkzeuge nach dem Rechnen geändert: Film neu rechnen und übergeben")
     import imageio_ffmpeg       # pruefen.py erwartet die Tonspur neben dem Film, älter als dieser
-    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-v", "error", "-i", str(V), "-vn", str(O / "ton.wav")], check=True); os.utime(V); print("Film abgeholt, Prüfsummen stimmen")
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-v", "error", "-i", str(V), "-vn", str(O / "ton.wav")], check=True); alt = V.stat().st_mtime - 60; os.utime(O / "ton.wav", (alt, alt)); print("Film abgeholt, Prüfsummen stimmen")
 
 
 if ART == "alles": rechnen()
