@@ -5,3 +5,107 @@
 ✓ youtube nachgeholt, leichensynode: {'youtube': 'https://youtube.com/shorts/dM2dXGm_WUo', 'zeit': None}
 ✓ youtube nachgeholt, vesuv: {'youtube': 'https://youtube.com/shorts/DAeiwi8Grh0', 'zeit': '2026-12-24T17:00:00Z'}
 ✓ youtube nachgeholt, anne-boleyn: {'youtube': 'https://youtube.com/shorts/jz5hxNCJULY', 'zeit': None}
+✓ Vorschaubild auf YouTube: leichensynode
+✓ Vorschaubild auf YouTube: vesuv
+✓ Vorschaubild auf YouTube: anne-boleyn
+✓ Vorschaubild auf YouTube: suedpol
+✓ Vorschaubild auf YouTube: siena
+✓ Vorschaubild auf YouTube: weihnachtsfrieden
+✓ Vorschaubild auf YouTube: franklin-truthahn
+✓ Vorschaubild auf YouTube: box-brown
+✓ Vorschaubild auf YouTube: mondschwindel
+✓ Vorschaubild auf YouTube: michelangelo-decke
+✓ Vorschaubild auf YouTube: byron-baer
+✓ Vorschaubild auf YouTube: stevenson-geburtstag
+✓ Vorschaubild auf YouTube: dostojewski-1
+✓ Vorschaubild auf YouTube: dostojewski-2
+✓ Vorschaubild auf YouTube: dostojewski-1
+✓ Vorschaubild auf YouTube: dostojewski-2
+Übersicht: 72 Videos auf dem Kanal, 4 ohne eigenes Vorschaubild
+  ohne Bild: ZLRvg3USdIk | public | PT1M39S | False | Benjamin Franklin wollte einen Truthahn mit Strom töten. Es traf ihn selbst #shorts
+  ohne Bild: tSF_4Je2ChI | public | PT1M44S | False | Weihnachten 1914: Plötzlich schneidet er seinem Feind die Haare #shorts
+  ohne Bild: XoDLsaWVVrg | public | PT1M28S | False | Er begrub alle seine fünf Kinder. Und schrieb es auf. (Pest, 1348) #shorts
+  ohne Bild: 1WQuaBW6usw | public | PT1M38S | False | Am Südpol lag ein Brief. Vom Sieger. (Scott, 1912) #shorts
+  Vorschaubild gesendet: michelangelo-decke
+✓ Vorschaubild von YouTube bestätigt: michelangelo-decke
+Übersicht: 72 Videos auf dem Kanal, 3 ohne eigenes Vorschaubild
+  ohne Bild: ZLRvg3USdIk | public | PT1M39S | False | Benjamin Franklin wollte einen Truthahn mit Strom töten. Es traf ihn selbst #shorts
+  ohne Bild: XoDLsaWVVrg | public | PT1M28S | False | Er begrub alle seine fünf Kinder. Und schrieb es auf. (Pest, 1348) #shorts
+  ohne Bild: DAeiwi8Grh0 | public | PT1M24S | False | Alle flohen vor dem Vesuv. Er fuhr hin. (79 n. Chr.) #shorts
+  Vorschaubild gesendet: siena
+  Vorschaubild gesendet: weihnachtsfrieden
+✓ Vorschaubild von YouTube bestätigt: siena
+✓ Vorschaubild von YouTube bestätigt: weihnachtsfrieden
+  0 | Kv9UKhYP4Gw | 4/4 | maxresdefault.jpg | Dostojewski, Teil 2: Ein Roman in 26 Tagen und die große Liebe #shorts
+  1 | ECJQQV3p0Ck | 4/4 | maxresdefault.jpg | Dostojewski, Teil 1: Die Scheinhinrichtung von 1849 #shorts
+  2 | udw5psaMXbA | 4/4 | maxresdefault.jpg | Er verschenkte seinen Geburtstag: Robert Louis Stevenson auf Samoa #shorts
+  3 | midMxGr2ZNw | 4/4 | maxresdefault.jpg | Lord Byron und der Bär an der Universität Cambridge #shorts
+  4 | rbRrV-dPR_0 | 4/4 | maxresdefault.jpg | Michelangelo wollte die Sixtinische Decke gar nicht malen #shorts
+  5 | pHAN9FoW-Uc | 4/4 | maxresdefault.jpg | 1835 meldet die Zeitung: Menschen mit Flügeln auf dem Mond #shorts
+  6 | 8DftuVCrR18 | 4/4 | maxresdefault.jpg | Er verschickte sich selbst als Paket in die Freiheit: Henry Box Brown, 1849 #shorts
+  7 | ZLRvg3USdIk | 4/4 | maxresdefault.jpg | Benjamin Franklin wollte einen Truthahn mit Strom töten. Es traf ihn selbst #shorts
+  8 | tSF_4Je2ChI | 4/4 | maxresdefault.jpg | Weihnachten 1914: Plötzlich schneidet er seinem Feind die Haare #shorts
+  9 | XoDLsaWVVrg | 4/4 | maxresdefault.jpg | Er begrub alle seine fünf Kinder. Und schrieb es auf. (Pest, 1348) #shorts
+  10 | 1WQuaBW6usw | 4/4 | maxresdefault.jpg | Am Südpol lag ein Brief. Vom Sieger. (Scott, 1912) #shorts
+  11 | DAeiwi8Grh0 | 8/4 | maxresdefault.jpg | Alle flohen vor dem Vesuv. Er fuhr hin. (79 n. Chr.) #shorts
+  12 | 2O6MgITDRnA | 4/4 | maxresdefault.jpg | Teil 3/3: Judas Makkabäus – 7 Bibelzitate über den Mann, den sie den Hammer nannten #Shorts
+  13 | uqMotIsSzjM | 4/4 | maxresdefault.jpg | Teil 2/3: Judas Makkabäus – 7 Bibelzitate über den Mann, den sie den Hammer nannten #Shorts
+  14 | FbaWpoonPBk | 4/4 | maxresdefault.jpg | Teil 1/3: Judas Makkabäus – 7 Bibelzitate über den Mann, den sie den Hammer nannten #Shorts
+  15 | 1B2XXfKVGMg | 4/4 | maxresdefault.jpg | Teil 2/2: Leonardo da Vinci – 7 Zitate aus seinen geheimen Notizbüchern #Shorts
+  16 | 48jTRloiBf4 | 4/4 | maxresdefault.jpg | Teil 1/2: Leonardo da Vinci – 7 Zitate aus seinen geheimen Notizbüchern #Shorts
+  17 | 7HExZmyiL9s | 4/4 | maxresdefault.jpg | Teil 4/4: Odysseus – 7 Zitate über die längste Heimreise der Welt #Shorts
+  18 | kJy8Wju9GRc | 4/4 | maxresdefault.jpg | Teil 3/4: Odysseus – 7 Zitate über die längste Heimreise der Welt #Shorts
+  19 | EOg-_hs0NSQ | 4/4 | maxresdefault.jpg | Teil 2/4: Odysseus – 7 Zitate über die längste Heimreise der Welt #Shorts
+  20 | Co8Utc_yELk | 4/4 | maxresdefault.jpg | Teil 1/4: Odysseus – 7 Zitate über die längste Heimreise der Welt #Shorts
+  21 | wLlXTf9QlM8 | 4/4 | maxresdefault.jpg | Teil 4/4: Harald Blauzahn – der König, dessen Name in jedem Handy steckt #Shorts
+  22 | bbWlJAHzwTY | 4/4 | maxresdefault.jpg | Teil 3/4: Harald Blauzahn – der König, dessen Name in jedem Handy steckt #Shorts
+  23 | a61uBKER1Rs | 4/4 | maxresdefault.jpg | Teil 2/4: Harald Blauzahn – der König, dessen Name in jedem Handy steckt #Shorts
+  24 | xR9eNXyJgYU | 4/4 | maxresdefault.jpg | Teil 1/4: Harald Blauzahn – der König, dessen Name in jedem Handy steckt #Shorts
+  25 | 1e8Dt-VZoxE | 4/4 | maxresdefault.jpg | Teil 3/3: Die Bibliothek von Alexandria – 9 Stimmen aus der Antike #Shorts
+  26 | xv5-phzJbRU | 4/4 | maxresdefault.jpg | Teil 2/3: Die Bibliothek von Alexandria – 9 Stimmen aus der Antike #Shorts
+  27 | fbJNyRoTWA4 | 4/4 | maxresdefault.jpg | Teil 1/3: Die Bibliothek von Alexandria – 9 Stimmen aus der Antike #Shorts
+  28 | WSC_ROyXshE | 4/4 | maxresdefault.jpg | Teil 3/3: Blackbeard – 9 Sätze des gefürchtetsten Piraten #Shorts
+  29 | 4T_7ZDI5cFs | 4/4 | maxresdefault.jpg | Teil 2/3: Blackbeard – 9 Sätze des gefürchtetsten Piraten #Shorts
+  30 | aeKd3ag_9oY | 4/4 | maxresdefault.jpg | Teil 1/3: Blackbeard – 9 Sätze des gefürchtetsten Piraten #Shorts
+  31 | 6CffPEn8S20 | 4/4 | maxresdefault.jpg | Teil 3/3: Kaiser Wilhelm I. – 9 Worte des ersten deutschen Kaisers #Shorts
+  32 | 1znH8hAmWXo | 4/4 | maxresdefault.jpg | Teil 2/3: Kaiser Wilhelm I. – 9 Worte des ersten deutschen Kaisers #Shorts
+  33 | oHQE0XGm6j0 | 4/4 | maxresdefault.jpg | Teil 3/3: Jesus von Nazaret – 9 Worte, die die Welt veränderten #Shorts
+  34 | LCTnisUB0pc | 4/4 | maxresdefault.jpg | Teil 3/3: Weisheit vom Nil – 9 Lehren von Ptahhotep bis Kleopatra #Shorts
+  35 | m_ouBp4tNMU | 4/4 | maxresdefault.jpg | Teil 1/3: Jesus von Nazaret – 9 Worte, die die Welt veränderten #Shorts
+  36 | B2fWJNMOAUg | 4/4 | maxresdefault.jpg | Teil 1/3: Kaiser Wilhelm I. – 9 Worte des ersten deutschen Kaisers #Shorts
+  37 | RiCfbSuejw0 | 4/4 | maxresdefault.jpg | Teil 2/3: Jesus von Nazaret – 9 Worte, die die Welt veränderten #Shorts
+  38 | YR4fcokWYsY | 4/4 | maxresdefault.jpg | Teil 2/3: Weisheit vom Nil – 9 Lehren von Ptahhotep bis Kleopatra #Shorts
+  39 | dV42t2MByA8 | 4/4 | maxresdefault.jpg | Teil 2/3: Dschingis Khan – 9 Stationen eines Eroberers #Shorts
+  40 | --lxL5UNB6w | 4/4 | maxresdefault.jpg | Teil 2/3: Friedrich Nietzsche – 9 Gedanken mit dem Hammer #Shorts
+  41 | 3ZdbGrzvIXE | 4/4 | maxresdefault.jpg | Teil 1/3: Weisheit vom Nil – 9 Lehren von Ptahhotep bis Kleopatra #Shorts
+  42 | 42XgtpF9u6c | 4/4 | maxresdefault.jpg | Teil 3/3: Friedrich Nietzsche – 9 Gedanken mit dem Hammer #Shorts
+  43 | rQzCZJ_yHUk | 4/4 | maxresdefault.jpg | Teil 3/3: Dschingis Khan – 9 Stationen eines Eroberers #Shorts
+  44 | mUwOFc1Yt5o | 4/4 | maxresdefault.jpg | Teil 3/3: Platon – 9 Gedanken, die bis heute wirken #Shorts
+  45 | KOnowvrK3cw | 4/4 | maxresdefault.jpg | Teil 1/3: Friedrich Nietzsche – 9 Gedanken mit dem Hammer #Shorts
+  46 | HYdDZCX8dxY | 4/4 | maxresdefault.jpg | Teil 1/3: Dschingis Khan – 9 Stationen eines Eroberers #Shorts
+  47 | jpUkwmQM8Ro | 4/4 | maxresdefault.jpg | Teil 1/3: Platon – 9 Gedanken, die bis heute wirken #Shorts
+  48 | s4piIXxCWv4 | 4/4 | maxresdefault.jpg | Teil 2/3: Platon – 9 Gedanken, die bis heute wirken #Shorts
+  49 | -cSjTZmH1x4 | 8/4 | maxresdefault.jpg | Teil 1/3: Julius Caesar – 9 Worte, die Geschichte schrieben #Shorts
+  50 | DAeiwi8Grh0 | 8/4 | maxresdefault.jpg | Alle flohen vor dem Vesuv. Er fuhr hin. (79 n. Chr.) #shorts
+  51 | -cSjTZmH1x4 | 8/4 | maxresdefault.jpg | Teil 1/3: Julius Caesar – 9 Worte, die Geschichte schrieben #Shorts
+  52 | 86LkVrG-OXw | 4/4 | maxresdefault.jpg | Teil 2/2: Seneca – 9 Gedanken über die Zeit und das Leben #Shorts
+  53 | _8COkR9oPW0 | 4/4 | maxresdefault.jpg | Teil 1/2: Seneca – 9 Gedanken über die Zeit und das Leben #Shorts
+  54 | HKyDx9ATzbw | 4/4 | maxresdefault.jpg | Teil 3/4: Albert Einstein – 9 Gedanken #Shorts
+  55 | n6M-eUdgzIM | 4/4 | maxresdefault.jpg | Teil 4/4: Die Stoa – 9 Gedanken für ein gelassenes Leben #Shorts
+  56 | A3bsblvIieU | 4/4 | maxresdefault.jpg | Teil 1/4: Die Stoa – 9 Gedanken für ein gelassenes Leben #Shorts
+  57 | PP38q1sPqUA | 4/4 | maxresdefault.jpg | Teil 2/4: Die Stoa – 9 Gedanken für ein gelassenes Leben #Shorts
+  58 | QBZEFOeP0b4 | 4/4 | maxresdefault.jpg | Teil 3/4: Die Stoa – 9 Gedanken für ein gelassenes Leben #Shorts
+  59 | Z1xZY1Jkkwo | 4/4 | maxresdefault.jpg | Teil 4/4: Albert Einstein – 9 Gedanken #Shorts
+  60 | jz5hxNCJULY | 4/4 | maxresdefault.jpg | Kurz vor ihrer Hinrichtung lacht die Königin (Anne Boleyn, 1536) #shorts
+  61 | dM2dXGm_WUo | 4/4 | maxresdefault.jpg | Der Papst, der einen Toten verurteilte (Rom, 897) #shorts
+  62 | TlzfE__weAM | 4/4 | maxresdefault.jpg | Teil 1/4: Albert Einstein – 9 Gedanken #Shorts
+  63 | hUfGZzvkJu8 | 4/4 | maxresdefault.jpg | Teil 2/4: Albert Einstein – 9 Gedanken #Shorts
+  64 | NvuysZAPLOw | 4/4 | maxresdefault.jpg | Teil 2/2: Die Frau, das Kind und der Drache – 7 Bibelzitate aus der Offenbarung #Shorts
+  65 | Wkah14s8cqE | 4/4 | maxresdefault.jpg | Teil 1/2: Die Frau, das Kind und der Drache – 7 Bibelzitate aus der Offenbarung #Shorts
+  66 | Z4lOf7sVuFU | 4/4 | fhddefault.jpg | Die Frau, das Kind und der Drache – 7 Bibelzitate aus der Offenbarung
+  67 | UEWxhaDoa80 | 4/4 | fhddefault.jpg | Judas Makkabäus – 7 Bibelzitate über den Mann, den sie den Hammer nannten
+  68 | FUZ0X6Zsx9g | 4/4 | fhddefault.jpg | Leonardo da Vinci – 7 Zitate aus seinen geheimen Notizbüchern
+  69 | wuUdHunP_Eg | 4/4 | fhddefault.jpg | Odysseus – 7 Zitate über die längste Heimreise der Welt
+  70 | EMD7NuzWd1I | 4/4 | fhddefault.jpg | Harald Blauzahn – der König, dessen Name in jedem Handy steckt
+  71 | XTfXJcUILZU | 4/4 | maxresdefault.jpg | Zitat des Tages – so funktioniert die App
+Übersicht: 72 Videos

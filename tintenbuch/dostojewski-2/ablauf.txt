@@ -1,0 +1,30 @@
+Länge 139.7 Szenen 48 kürzeste/längste 1.64 4.42
+bauen 35 s
+{'musik_unter_stimme': np.float64(23.0), 'musik_in_pausen': np.float64(-20.9), 'geraeusche': np.float64(-27.0)}
+Länge 139.7 Szenen 48 kürzeste/längste 1.64 4.42
+bogen 26 s
+Länge 139.7 Szenen 48 kürzeste/längste 1.64 4.42
+film 852 s
+Länge 139.7 Szenen 48 kürzeste/längste 1.64 4.42
+fertig 249 s
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 139.7,
+ "szenen": 48,
+ "lautheit": -16.5,
+ "spitze": -1.2,
+ "video": [
+  35809212,
+  1798461057839871987
+ ],
+ "musik_unter_stimme": 23.0,
+ "musik_in_pausen": -20.9,
+ "geraeusche": -27.0
+}
+Dostojewski und der Roman in 26 Tagen, Teil 2 (Sankt Petersburg, 1866): 36 MB, sofort
+✓ tiktok: {'buffer': '6b3256a40ccd8b28dfb97f18', 'zeit': '2026-12-28T12:33:31.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/Kv9UKhYP4Gw', 'zeit': None}
+✓ instagram: {'buffer': '6b3257d0f6a868c2c933f7ff', 'kanal': 'zitatdestagesde', 'zeit': '2026-12-28T12:38:31.000Z'}
+✓ Webseite und App: dostojewski-2 bereitgelegt

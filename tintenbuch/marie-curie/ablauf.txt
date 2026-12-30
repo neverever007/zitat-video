@@ -1,0 +1,32 @@
+Länge 154.4 Szenen 56 kürzeste/längste 1.56 5.04
+bauen 29 s
+{'musik_unter_stimme': np.float64(22.7), 'musik_in_pausen': np.float64(-20.5), 'geraeusche': np.float64(-27.0)}
+Länge 154.4 Szenen 56 kürzeste/längste 1.56 5.04
+bogen 21 s
+Länge 154.4 Szenen 56 kürzeste/längste 1.56 5.04
+film 698 s
+Länge 154.4 Szenen 56 kürzeste/längste 1.56 5.04
+fertig 191 s
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 154.4,
+ "szenen": 56,
+ "lautheit": -16.9,
+ "spitze": -1.3,
+ "video": [
+  33346796,
+  1798567217425594797
+ ],
+ "musik_unter_stimme": 22.7,
+ "musik_in_pausen": -20.5,
+ "geraeusche": -27.0
+}
+Einsteins Brief an Marie Curie (Paris, 1911): 33 MB, sofort
+✓ tiktok: {'buffer': '6b33f563816c717eb73aa783', 'zeit': '2026-12-29T18:02:56.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/jO87QFQdf4Y', 'zeit': None}
+✓ instagram: {'buffer': '6b33f6568c7ad6599fe0979f', 'kanal': 'zitatdestagesde', 'zeit': '2026-12-29T18:07:07.000Z'}
+✓ Webseite und App: marie-curie bereitgelegt
+  Vorschaubild gesendet: marie-curie
+✓ Vorschaubild von YouTube bestätigt: marie-curie

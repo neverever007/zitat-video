@@ -1,0 +1,30 @@
+Länge 150.3 Szenen 53 kürzeste/längste 1.62 4.7
+bauen 32 s
+{'musik_unter_stimme': np.float64(22.8), 'musik_in_pausen': np.float64(-21.2), 'geraeusche': np.float64(-27.0)}
+Länge 150.3 Szenen 53 kürzeste/längste 1.62 4.7
+bogen 32 s
+Länge 150.3 Szenen 53 kürzeste/längste 1.62 4.7
+film 1052 s
+Länge 150.3 Szenen 53 kürzeste/längste 1.62 4.7
+fertig 257 s
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 150.3,
+ "szenen": 53,
+ "lautheit": -17.8,
+ "spitze": -1.4,
+ "video": [
+  34956686,
+  1798443258185575752
+ ],
+ "musik_unter_stimme": 22.8,
+ "musik_in_pausen": -21.2,
+ "geraeusche": -27.0
+}
+Dostojewski vor dem Erschießungskommando, Teil 1 (Sankt Petersburg, 1849): 35 MB, sofort
+✓ tiktok: {'buffer': '6b32111371989f3988019d33', 'zeit': '2026-12-28T07:36:41.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/ECJQQV3p0Ck', 'zeit': None}
+✓ instagram: {'buffer': '6b32123a566862e1b5b0c86e', 'kanal': 'zitatdestagesde', 'zeit': '2026-12-28T07:41:37.000Z'}
+✓ Webseite und App: dostojewski-1 bereitgelegt

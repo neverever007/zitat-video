@@ -1,0 +1,32 @@
+Länge 152.9 Szenen 55 kürzeste/längste 1.38 5.14
+bauen 36 s
+{'musik_unter_stimme': np.float64(23.0), 'musik_in_pausen': np.float64(-20.3), 'geraeusche': np.float64(-27.0)}
+Länge 152.9 Szenen 55 kürzeste/längste 1.38 5.14
+bogen 29 s
+Länge 152.9 Szenen 55 kürzeste/längste 1.38 5.14
+film 966 s
+Länge 152.9 Szenen 55 kürzeste/längste 1.38 5.14
+fertig 241 s
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 152.9,
+ "szenen": 55,
+ "lautheit": -16.4,
+ "spitze": -1.3,
+ "video": [
+  33619751,
+  1798531289258225359
+ ],
+ "musik_unter_stimme": 23.0,
+ "musik_in_pausen": -20.3,
+ "geraeusche": -27.0
+}
+Mona-Lisa-Raub, Teil 1, Wer hat das Bild gestohlen (Paris, 1911): 34 MB, sofort
+✓ tiktok: {'buffer': '6b3368ed7cf40506c88781fc', 'zeit': '2026-12-29T08:03:48.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/38Q6ChaKYi4', 'zeit': None}
+✓ instagram: {'buffer': '6b3369fe540cfa94438ffd73', 'kanal': 'zitatdestagesde', 'zeit': '2026-12-29T08:08:21.000Z'}
+✓ Webseite und App: mona-lisa-1 bereitgelegt
+  Vorschaubild gesendet: mona-lisa-1
+✓ Vorschaubild von YouTube bestätigt: mona-lisa-1

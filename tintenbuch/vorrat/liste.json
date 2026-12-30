@@ -1,77 +1,5 @@
 [
  {
-  "ordner": "dostojewski-1",
-  "titel": "Dostojewski vor dem Erschießungskommando (Teil 1)",
-  "epoche": "1849 Russland",
-  "stimmung": "atemlos, bewegend",
-  "stil": 3,
-  "aufbau": "Mitten in der Szene",
-  "aufruf": "Folgen für Teil 2",
-  "suchbegriffe": [
-   "Dostojewski",
-   "Scheinhinrichtung",
-   "Sankt Petersburg 1849",
-   "Schuld und Sühne",
-   "russische Literatur"
-  ],
-  "serie": "dostojewski",
-  "teil": 1
- },
- {
-  "ordner": "dostojewski-2",
-  "titel": "Sechsundzwanzig Tage für einen Roman (Teil 2)",
-  "epoche": "1866 Russland",
-  "stimmung": "spannend, dann romantisch",
-  "stil": 3,
-  "aufbau": "Wettlauf gegen die Zeit",
-  "aufruf": "Weiterleiten an jemanden, der alles auf den letzten Drücker macht",
-  "suchbegriffe": [
-   "Dostojewski",
-   "Der Spieler",
-   "Anna Dostojewskaja",
-   "Roulette",
-   "Liebesgeschichte"
-  ],
-  "serie": "dostojewski",
-  "teil": 2
- },
- {
-  "ordner": "mona-lisa-1",
-  "titel": "Wer hat die Mona Lisa gestohlen? (Teil 1)",
-  "epoche": "1911 Paris",
-  "stimmung": "Krimi, komisch",
-  "stil": 3,
-  "aufbau": "Kriminalfall mit offenem Ende",
-  "aufruf": "Tipp in die Kommentare",
-  "suchbegriffe": [
-   "Mona Lisa gestohlen",
-   "Louvre Diebstahl 1911",
-   "Leonardo da Vinci",
-   "Picasso",
-   "Paris"
-  ],
-  "serie": "mona-lisa",
-  "teil": 1
- },
- {
-  "ordner": "mona-lisa-2",
-  "titel": "Der Mann mit der Mona Lisa im Koffer (Teil 2)",
-  "epoche": "1913 Florenz",
-  "stimmung": "verblüffend",
-  "stil": 3,
-  "aufbau": "Erzählt aus der Sicht des Täters",
-  "aufruf": "Speichern für den nächsten Museumsbesuch",
-  "suchbegriffe": [
-   "Vincenzo Peruggia",
-   "Mona Lisa Dieb",
-   "Louvre 1911",
-   "Florenz",
-   "Kunstraub"
-  ],
-  "serie": "mona-lisa",
-  "teil": 2
- },
- {
   "ordner": "napoleon-1",
   "titel": "Napoleon kommt zurück (Teil 1)",
   "epoche": "1815 Frankreich",
@@ -106,38 +34,6 @@
   ],
   "serie": "napoleon",
   "teil": 2
- },
- {
-  "ordner": "einstein-gehirn",
-  "titel": "Wo ist Einsteins Gehirn? (Princeton, 1955)",
-  "epoche": "1955 USA",
-  "stimmung": "bizarr, ernst",
-  "stil": 3,
-  "aufbau": "Spurensuche",
-  "aufruf": "Weiterleiten an jemanden, der kuriose Fakten liebt",
-  "suchbegriffe": [
-   "Einstein Gehirn",
-   "Thomas Harvey",
-   "Albert Einstein Tod",
-   "Princeton 1955",
-   "kuriose Fakten"
-  ]
- },
- {
-  "ordner": "marie-curie",
-  "titel": "Einsteins Brief an Marie Curie (Paris, 1911)",
-  "epoche": "1911 Paris",
-  "stimmung": "empört, ermutigend",
-  "stil": 3,
-  "aufbau": "Zwei Briefe gegenüber",
-  "aufruf": "Weiterleiten an jemanden, der gerade Zuspruch braucht",
-  "suchbegriffe": [
-   "Marie Curie",
-   "Albert Einstein",
-   "Nobelpreis 1911",
-   "starke Frauen",
-   "Physik"
-  ]
  },
  {
   "ordner": "andersen-dickens",

@@ -86,16 +86,75 @@ def webseite():
         i = {"titel": "Quellen", "eintraege": [], "infos": [{"symbol": "📜", "titel": "Belege", "text": "; ".join(m["quellen"])}, {"symbol": "🖼️", "titel": "Bilder", "text": "Mit KI erstellt (programmierte Animation, Claude)"}, {"symbol": "🎵", "titel": "Musik", "text": "Mit KI erstellt (Klangsynthese, Claude)"}, {"symbol": "🎙️", "titel": "Stimme", "text": "KI-Sprachausgabe (ElevenLabs)"}], "autoren": m["autoren"]}
         lege(f"{n}-quellen.json", json.dumps(i, ensure_ascii=False).encode(), "application/json")
         liste.append({"ordner": n, "titel": m["titel"], "ab": d["tiktok"].get("zeit") or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}); lege("webseite.json", json.dumps(liste, ensure_ascii=False).encode(), "application/json"); print(f"✓ Webseite und App: {n} bereitgelegt")
+def youtube_bilder(warten=900):
+    """Eigenes Vorschaubild (vorschau.py) für jeden Short der Reihe, auch nachträglich (Wunsch des Nutzers vom 28.12.2026). Merker "youtube_bild".
+    Erst nach der Verarbeitung setzen, sonst nimmt YouTube ein eigenes Bild. Was nicht klappt, versucht der nächste Lauf noch einmal."""
+    import time
+    from googleapiclient.http import MediaFileUpload
+    from youtube_app import client
+    from youtube_upload import snippet
+    lies = lambda n: json.load(open(O.parent / n / "video.json", encoding="utf8")); neu = lambda n: lies(n).get("youtube_version", 1)   # in video.json erhöht: Bild, Titel und Beschreibung auf YouTube erneuern
+    offen = {}
+    for n in [v["ordner"] for v in json.load(open(O.parent / "verlauf.json", encoding="utf8"))]:
+        if not (O.parent / n / "video.json").exists(): continue
+        d = done if n == O.name else (lambda q: q.json() if q.ok else {})(requests.get(f"{SB}/object/{BUCKET}/{n}.json", headers=mv.sb_headers(), timeout=30))
+        if isinstance(d.get("youtube"), dict) and d["youtube"].get("youtube"): offen[n] = d
+    if not offen: return
+    yt, _ = client(); ende = time.time() + warten; gesetzt = {}; vid = lambda n: offen[n]["youtube"]["youtube"].rsplit("/", 1)[-1]
+    while offen:
+        da = {v["id"]: v for v in yt.videos().list(part="status,processingDetails,contentDetails", id=",".join([vid(n) for n in offen][:50])).execute()["items"]}
+        for n in list(offen):
+            v = da.get(vid(n))
+            if v is None: print(f"… Vorschaubild {n}: Video nicht auf dem Kanal gefunden"); del offen[n]; continue
+            if v["status"]["uploadStatus"] != "processed" or v.get("processingDetails", {}).get("processingStatus") == "processing": continue
+            d, b = offen[n], O.parent / n / "vorschau.jpg"
+            # YouTube nimmt manches Bild an, ohne es zu übernehmen: erledigt ist es erst, wenn hasCustomThumbnail stimmt
+            if v["contentDetails"].get("hasCustomThumbnail") and neu(n) <= d.get("youtube_version", 1):
+                if n in gesetzt: print(f"✓ Vorschaubild von YouTube bestätigt: {n}")
+                del offen[n]; continue
+            if n in gesetzt and time.time() - gesetzt[n][1] < 60: continue
+            if gesetzt.get(n, (0,))[0] >= 4: print(f"✗ Vorschaubild {n}: viermal gesetzt, von YouTube nicht übernommen"); del offen[n]; continue
+            try:
+                if neu(n) > d.get("youtube_version", 1): yt.videos().update(part="snippet", body={"id": v["id"], "snippet": snippet(lies(n)["youtube"], short=True)}).execute()
+                if not b.exists(): subprocess.run([sys.executable, str(O.parent / "vorschau.py"), str(b.parent)], check=True)
+                yt.thumbnails().set(videoId=v["id"], media_body=MediaFileUpload(str(b), mimetype="image/jpeg")).execute(); d["youtube_bild"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"); d["youtube_version"] = neu(n)
+                lege(f"{n}.json", json.dumps(d, ensure_ascii=False).encode(), "application/json"); json.dump(d, open(b.parent / "veroeffentlicht.json", "w", encoding="utf8"), ensure_ascii=False, indent=1); print(f"  Vorschaubild gesendet: {n}"); gesetzt[n] = (gesetzt.get(n, (0,))[0] + 1, time.time()); time.sleep(4)
+            except Exception as x: print(f"✗ Vorschaubild {n}: {str(x)[:300]}"); del offen[n]
+        if offen and time.time() > ende: print(f"… Vorschaubild folgt beim nächsten Lauf (YouTube verarbeitet noch): {', '.join(offen)}"); return
+        if offen: time.sleep(20)
+def bilder_uebersicht():
+    """Nur lesen: die Bilder, die YouTube wirklich ausliefert, als Tafel nachholen/youtube-bilder.jpg; daneben, wie oft hasCustomThumbnail bei vier Abfragen stimmt (der Wert schwankt)"""
+    import io, time
+    from PIL import Image, ImageDraw
+    from youtube_app import client
+    yt, pl = client(); ids, seite, V, ja = [], None, {}, {}
+    while True:
+        r = yt.playlistItems().list(part="contentDetails", playlistId=pl, maxResults=50, pageToken=seite).execute(); ids += [i["contentDetails"]["videoId"] for i in r["items"]]; seite = r.get("nextPageToken")
+        if not seite: break
+    for k in range(4):
+        for i in range(0, len(ids), 50):
+            for v in yt.videos().list(part="snippet,contentDetails", id=",".join(ids[i:i + 50])).execute()["items"]: V[v["id"]] = v; ja[v["id"]] = ja.get(v["id"], 0) + bool(v["contentDetails"].get("hasCustomThumbnail"))
+        time.sleep(5)
+    sp = 10; T = Image.new("RGB", (sp * 200, -(-len(ids) // sp) * 170)); d = ImageDraw.Draw(T)
+    for k, n in enumerate(ids):
+        th = V[n]["snippet"]["thumbnails"]; u = max(th.values(), key=lambda x: x.get("width", 0))["url"]; x, y = k % sp * 200, k // sp * 170
+        try: b = Image.open(io.BytesIO(requests.get(u, timeout=30, headers={"Cache-Control": "no-cache"}).content)).convert("RGB"); b.thumbnail((196, 150)); T.paste(b, (x, y))
+        except Exception as e: print(f"  {n}: Bild nicht ladbar {str(e)[:80]}")
+        d.text((x + 2, y + 153), f"{k} {n} {ja[n]}/4", fill="white"); print(f"  {k} | {n} | {ja[n]}/4 | {u.rsplit('/', 1)[-1][:40]} | {V[n]['snippet']['title']}")
+    T.save(O / "youtube-bilder.jpg", quality=88); print(f"Übersicht: {len(ids)} Videos")
+def bilder_sicher():
+    try: youtube_bilder()
+    except Exception as x: print(f"✗ Vorschaubilder: {str(x)[:300]}")   # hält den Ablauf nicht auf, der nächste Lauf holt es nach
 def webseite_sicher():
     try: webseite()
     except Exception as x: fehler.append("webseite"); print(f"✗ webseite: {str(x)[:300]}")
-if NUR_NACHHOLEN: nachholen(); webseite_sicher(); sys.exit(1 if fehler else 0)
+if NUR_NACHHOLEN: nachholen(); webseite_sicher(); bilder_sicher(); bilder_uebersicht(); sys.exit(1 if fehler else 0)
 print(f"{T}: {mb:.0f} MB, " + (f"geplant für {due}" if due else "sofort")); versuche("tiktok", tiktok); versuche("youtube", youtube)
 import instagram as ig
 if isinstance(done.get("tiktok"), dict):      # das Video liegt dann sicher im Zwischenspeicher; Instagram darf den Ablauf nicht aufhalten
     versuche("instagram", lambda: ig.senden(O.name, M, due)); fehler[:] = [x for x in fehler if x != "instagram"]
 if not wartet(done.get("youtube")): nachholen()
-webseite_sicher()
+webseite_sicher(); bilder_sicher()
 # eigene Zwischenspeicher-Videos nach 14 Tagen entfernen, Merker bleiben
 r = requests.post(f"{SB}/object/list/{BUCKET}", headers=mv.sb_headers(), json={"prefix": "", "limit": 1000}, timeout=30)
 alt = [o["name"] for o in (r.json() if r.ok else []) if o["name"].endswith(".mp4") and dt.datetime.fromisoformat(o["created_at"].replace("Z", "+00:00")) < dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=14)]

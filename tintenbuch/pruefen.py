@@ -42,6 +42,10 @@ if VL:
     if M.get("aufbau"): fehler(M["aufbau"] != l.get("aufbau"), f"Aufbau wie im letzten Video: {M['aufbau']}")
     for k, w in () if reihe else (("palette", "Farbwelt"), ("klang", "Musik"), ("einstieg", "Einstieg"), ("epoche", "Epoche")): fehler(M[k] != l[k], f"{w} wie im letzten Video: {M[k]}")
     neu = set(M["motive"]); alt = set(m for v in VL[-3:] for m in v["motive"]); fehler(reihe or len(neu & alt) <= len(neu) * .4, f"zu viele Motive der letzten drei Videos: {sorted(neu & alt)}")
+if M.get("serie"):   # Teile einer Reihe müssen auf den ersten Blick zusammengehören (Wunsch des Nutzers vom 28.12.2026)
+    teil = f"Teil {M['teil']}"; name = (M.get("vorschau_text") or [""])[0]; fehler((M.get("vorschau_text") or [])[1:] == [teil], f"Mehrteiler: vorschau_text muss [gemeinsamer Name, {teil}] sein"); fehler(all(x.startswith(f"{name}, {teil}") for x in (M["titel"], M["youtube"]["title"])), f"Mehrteiler: Titel müssen mit „{name}, {teil}“ beginnen")
+    for v in VL:
+        if v.get("serie") == M["serie"]: n_ = json.load(open(WERK / v["ordner"] / "video.json", encoding="utf8")).get("vorschau_text", [""])[0]; fehler(n_ == name, f"Mehrteiler: anderer Teil heißt „{n_}“, dieser „{name}“")
 # Vorrat zuerst, Hashtags, Länge neuer Folgen
 from naechstes import naechstes
 import datetime as _dt
