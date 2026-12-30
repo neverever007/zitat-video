@@ -1,0 +1,24 @@
+Film abgeholt, Prüfsummen stimmen
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 150.8,
+ "szenen": 50,
+ "lautheit": -17.3,
+ "spitze": -1.2,
+ "video": [
+  35544418,
+  1798670789700624765
+ ],
+ "musik_unter_stimme": 23.0,
+ "musik_in_pausen": -20.6,
+ "geraeusche": -27.0
+}
+Napoleon, Teil 1 – die Rückkehr von Elba (Frankreich, 1815): 36 MB, sofort
+✓ tiktok: {'buffer': '6b3589d7bb0f54f22d8cd1a2', 'zeit': '2026-12-30T22:48:45.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/Uicg2bFNgyg', 'zeit': None}
+✓ instagram: {'buffer': '6b358a85066df54c82c0e254', 'kanal': 'zitatdestagesde', 'zeit': '2026-12-30T22:51:41.000Z'}
+✓ Webseite und App: napoleon-1 bereitgelegt
+  Vorschaubild gesendet: napoleon-1
+✓ Vorschaubild von YouTube bestätigt: napoleon-1
