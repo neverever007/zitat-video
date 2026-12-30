@@ -65,4 +65,4 @@ pauke(z("s42"), 1.1, 36); flat(z("s42"), z("s43"), (38, 46, 52, 57), .7); lied(z
 flat(z("s45"), z("s47"), (38, 45, 53), .4); [schlag_holz(z("s45") + i * .5, .3) for i in range(6)]; lied(z("s45") + .3, ((62, 2), (65, 2), (69, 3), (67, 1), (65, 2)), .34, cello, .8, .5, 1.1); zug(z("s46"), z("s47"), .3, .55)
 donner(z("s47"), 1.4); regen(z("s47"), z("s50") - z("s47"), 1.1); flat(z("s47"), z("s50"), (38, 45, 50, 53), .5); lied(z("s47") + .8, ((62, 3), (69, 3), (68, 2), (65, 3), (64, 3), (61, 4)), .42, horn, .6); donner(z("s48") + .3, .9); pauke(z("s49"), .9, 36); rein(mus, glocke(hz(50), 5), z("s49"), .4)
 zug(z("s50"), R.ENDE + .4, .4, .7); lied(z("s50"), M1[:11], .27, pfeife, .6); pauke(R.ENDE + .5, 1.1); [rein(mus, blech(n, 2.4, .7), R.ENDE + .5, .5) for n in (50, 57, 62)]; wirbel(R.ENDE + .1, R.ENDE + .5, .3, .7)
-mischen(stille=[(z("s23") - .3, z("s23") + .1), (z("s25") - .4, z("s25"))], abstand=23, pegel=2.4)
+mischen(stille=[(z("s23") - .3, z("s23") + .1), (z("s25") - .4, z("s25"))], abstand=23, pegel=3.4)
