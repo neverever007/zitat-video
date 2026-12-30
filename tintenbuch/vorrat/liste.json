@@ -1,23 +1,5 @@
 [
  {
-  "ordner": "napoleon-1",
-  "titel": "Napoleon kommt zurück (Teil 1)",
-  "epoche": "1815 Frankreich",
-  "stimmung": "kühn, spannend",
-  "stil": 3,
-  "aufbau": "Reise in Etappen",
-  "aufruf": "Folgen für Teil 2",
-  "suchbegriffe": [
-   "Napoleon Elba",
-   "Hundert Tage",
-   "Marschall Ney",
-   "Rückkehr 1815",
-   "Französische Geschichte"
-  ],
-  "serie": "napoleon",
-  "teil": 1
- },
- {
   "ordner": "napoleon-2",
   "titel": "Waterloo, ein Tag in Belgien (Teil 2)",
   "epoche": "1815 Belgien",
