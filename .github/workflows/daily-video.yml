@@ -61,12 +61,9 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      # Fertiges ffmpeg statt apt-Installation – wird zwischengespeichert und ist in Sekunden bereit
+      # ffmpeg aus den Ubuntu-Paketen wie in tiktok-wort.yml (setup-ffmpeg@v3 bricht seit 30.12.2026 ab)
       - name: ffmpeg
-        uses: FedericoCarboni/setup-ffmpeg@v3
-        with:
-          ffmpeg-version: release
-          github-token: ${{ github.token }}
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
 
       # Schriften der App (Noto Serif, Roboto) – nach dem ersten Lauf aus dem Zwischenspeicher
       - name: Schriften
