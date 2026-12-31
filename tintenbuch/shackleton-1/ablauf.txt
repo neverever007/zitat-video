@@ -1,0 +1,24 @@
+Film abgeholt, Prüfsummen stimmen
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 145.1,
+ "szenen": 51,
+ "lautheit": -17.3,
+ "spitze": -1.3,
+ "video": [
+  35935338,
+  1798737917964713958
+ ],
+ "musik_unter_stimme": 22.8,
+ "musik_in_pausen": -20.0,
+ "geraeusche": -27.0
+}
+Shackleton, Teil 1 – gefangen im Eis (Antarktis, 1915): 36 MB, sofort
+✓ tiktok: {'buffer': '6b3690105871fb99d5fafc72', 'zeit': '2026-12-31T17:27:34.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/aD1jrxxXrdA', 'zeit': None}
+✓ instagram: {'buffer': '6b3690b55ba8f6132393d356', 'kanal': 'zitatdestagesde', 'zeit': '2026-12-31T17:30:21.000Z'}
+✓ Webseite und App: shackleton-1 bereitgelegt
+  Vorschaubild gesendet: shackleton-1
+✓ Vorschaubild von YouTube bestätigt: shackleton-1
