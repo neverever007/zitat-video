@@ -1,0 +1,24 @@
+Film abgeholt, Prüfsummen stimmen
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 145.3,
+ "szenen": 49,
+ "lautheit": -17.2,
+ "spitze": -1.0,
+ "video": [
+  37741114,
+  1798719882447631684
+ ],
+ "musik_unter_stimme": 22.7,
+ "musik_in_pausen": -19.7,
+ "geraeusche": -27.0
+}
+Der schlimmste Gast der Welt (England, 1857): 38 MB, sofort
+✓ tiktok: {'buffer': '6b36499a2d966fc1e32c8386', 'zeit': '2026-12-31T12:26:55.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/bLU98NcHSh8', 'zeit': None}
+✓ instagram: {'buffer': '6b364a40897ea290660dabb4', 'kanal': 'zitatdestagesde', 'zeit': '2026-12-31T12:29:43.000Z'}
+✓ Webseite und App: andersen-dickens bereitgelegt
+  Vorschaubild gesendet: andersen-dickens
+✓ Vorschaubild von YouTube bestätigt: andersen-dickens
