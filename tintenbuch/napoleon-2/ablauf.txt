@@ -1,0 +1,24 @@
+Film abgeholt, Prüfsummen stimmen
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 151.8,
+ "szenen": 54,
+ "lautheit": -16.0,
+ "spitze": -1.0,
+ "video": [
+  35877577,
+  1798701668657557148
+ ],
+ "musik_unter_stimme": 23.0,
+ "musik_in_pausen": -20.3,
+ "geraeusche": -27.0
+}
+Napoleon, Teil 2 – Waterloo, ein Tag in Belgien (1815): 36 MB, sofort
+✓ tiktok: {'buffer': '6b3602711ce30ac4b756ea82', 'zeit': '2026-12-31T07:23:20.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/5v6buIpsNxA', 'zeit': None}
+✓ instagram: {'buffer': '6b3602fa0ddb17bb3e4a5ff3', 'kanal': 'zitatdestagesde', 'zeit': '2026-12-31T07:25:37.000Z'}
+✓ Webseite und App: napoleon-2 bereitgelegt
+  Vorschaubild gesendet: napoleon-2
+✓ Vorschaubild von YouTube bestätigt: napoleon-2
