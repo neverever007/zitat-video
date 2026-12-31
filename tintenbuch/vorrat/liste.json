@@ -1,23 +1,5 @@
 [
  {
-  "ordner": "napoleon-2",
-  "titel": "Waterloo, ein Tag in Belgien (Teil 2)",
-  "epoche": "1815 Belgien",
-  "stimmung": "dramatisch",
-  "stil": 3,
-  "aufbau": "Ein Tag nach Uhrzeiten",
-  "aufruf": "Weiterleiten an jemanden, der zu früh sicher ist",
-  "suchbegriffe": [
-   "Waterloo 1815",
-   "Napoleon",
-   "Wellington",
-   "Blücher",
-   "Schlacht bei Waterloo"
-  ],
-  "serie": "napoleon",
-  "teil": 2
- },
- {
   "ordner": "andersen-dickens",
   "titel": "Der schlimmste Gast der Welt (England, 1857)",
   "epoche": "1857 England",
