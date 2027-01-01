@@ -4,7 +4,7 @@ Wächter: prüft einmal am Vormittag, ob alles läuft, und schlägt Alarm.
 Bei einem Problem endet der Lauf mit Fehler – GitHub schickt dann automatisch eine E-Mail.
 Geprüft wird:
   - Social Media heute: gibt es Einträge, und ist keiner fehlgeschlagen?
-  - Mehrfach gepostet: gestern mehr als ein Beitrag auf derselben Plattform?
+  - Mehrfach gepostet: gestern mehr Beiträge auf einer Plattform als geplant (siehe GEPLANT)?
   - Planung: sind die nächsten 7 Tage geplant?
 
 Umgebungsvariablen:
@@ -31,6 +31,10 @@ if KEY.startswith("eyJ"):
     HEADERS["Authorization"] = f"Bearer {KEY}"
 NAMES = {"x": "X", "youtube": "YouTube", "tiktok": "TikTok", "instagram": "Instagram", "facebook": "Facebook",
          "threads": "Threads", "pinterest": "Pinterest"}
+
+# Geplante Beiträge pro Tag, sonst 1. Erst darüber gibt es Alarm.
+# instagram: Zitat + 3 Animationen, tiktok: Zitat-Video + Foto, *-animation/-videos: 3 Animationen
+GEPLANT = {"zitat": {"instagram": 4, "tiktok": 2, "tiktok-animation": 3, "youtube-videos": 3}, "wort": {}}[APP]
 
 LOG = []
 
@@ -61,7 +65,7 @@ def check_social():
 def check_duplicates():
     day = TODAY - dt.timedelta(days=1)
     rows = get(f"social_metrics?select=platform&app=eq.{APP}&day=eq.{day}")
-    return [f"{NAMES.get(pl, pl)}: am {day:%d.%m.} {n}× gepostet" for pl, n in sorted(Counter(r["platform"] for r in rows).items()) if n > 1]
+    return [f"{NAMES.get(pl, pl)}: am {day:%d.%m.} {n}× gepostet, geplant {GEPLANT.get(pl, 1)}×" for pl, n in sorted(Counter(r["platform"] for r in rows).items()) if n > GEPLANT.get(pl, 1)]
 
 
 def check_plan():
