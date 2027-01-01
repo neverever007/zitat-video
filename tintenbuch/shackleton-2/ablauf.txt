@@ -1,0 +1,24 @@
+Film abgeholt, Prüfsummen stimmen
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 143.5,
+ "szenen": 53,
+ "lautheit": -16.0,
+ "spitze": -1.1,
+ "video": [
+  36662530,
+  1798788596811451928
+ ],
+ "musik_unter_stimme": 22.9,
+ "musik_in_pausen": -20.6,
+ "geraeusche": -27.0
+}
+Shackleton, Teil 2 – sechs Männer in einem Boot (Südatlantik, 1916): 37 MB, sofort
+✓ tiktok: {'buffer': '6b37560757624d7ef79cd3b5', 'zeit': '2027-01-01T07:32:11.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/cqj9Y5TlNqA', 'zeit': None}
+✓ instagram: {'buffer': '6b37568c57624d7ef79d2980', 'kanal': 'zitatdestagesde', 'zeit': '2027-01-01T07:34:27.000Z'}
+✓ Webseite und App: shackleton-2 bereitgelegt
+  Vorschaubild gesendet: shackleton-2
+✓ Vorschaubild von YouTube bestätigt: shackleton-2
