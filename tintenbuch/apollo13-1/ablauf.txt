@@ -1,0 +1,24 @@
+Film abgeholt, Prüfsummen stimmen
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 146.8,
+ "szenen": 50,
+ "lautheit": -17.1,
+ "spitze": -1.2,
+ "video": [
+  35115749,
+  1798824355655939148
+ ],
+ "musik_unter_stimme": 22.9,
+ "musik_in_pausen": -20.8,
+ "geraeusche": -27.0
+}
+Apollo 13, Teil 1 – Houston, wir hatten ein Problem (Weltall, 1970): 35 MB, sofort
+✓ tiktok: {'buffer': '6b37e1b47dc5efb273576826', 'zeit': '2027-01-01T17:28:08.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/zSWpXz7ee2M', 'zeit': None}
+✓ instagram: {'buffer': '6b37e24585d68a419c50daca', 'kanal': 'zitatdestagesde', 'zeit': '2027-01-01T17:30:36.000Z'}
+✓ Webseite und App: apollo13-1 bereitgelegt
+  Vorschaubild gesendet: apollo13-1
+✓ Vorschaubild von YouTube bestätigt: apollo13-1
