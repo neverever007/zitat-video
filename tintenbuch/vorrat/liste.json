@@ -224,24 +224,6 @@
   ]
  },
  {
-  "ordner": "apollo13-1",
-  "titel": "Houston, wir hatten ein Problem (Teil 1)",
-  "epoche": "1970 Weltall",
-  "stimmung": "nüchtern, dann atemlos",
-  "stil": 3,
-  "aufbau": "Vom falschen Filmzitat zur Wahrheit",
-  "aufruf": "Folgen für Teil 2",
-  "suchbegriffe": [
-   "Apollo 13",
-   "NASA",
-   "Mondflug",
-   "Jim Lovell",
-   "Houston wir haben ein Problem"
-  ],
-  "serie": "apollo13",
-  "teil": 1
- },
- {
   "ordner": "apollo13-2",
   "titel": "Gerettet mit Klebeband und einer Socke (Teil 2)",
   "epoche": "1970 Weltall",
