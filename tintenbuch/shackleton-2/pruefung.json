@@ -1,0 +1,16 @@
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 143.5,
+ "szenen": 53,
+ "lautheit": -16.0,
+ "spitze": -1.1,
+ "video": [
+  36662530,
+  1798788541503135575
+ ],
+ "musik_unter_stimme": 22.9,
+ "musik_in_pausen": -20.6,
+ "geraeusche": -27.0
+}
