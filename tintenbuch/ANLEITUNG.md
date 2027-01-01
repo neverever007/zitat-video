@@ -41,6 +41,7 @@ Jeder Lauf beginnt auf dem neuesten `master` mit `python tintenbuch/naechstes.py
     - Steht bei YouTube `"wartet"`, war nur das Tageslimit des Kanals erreicht. Das ist kein Fehler: Der nächste Lauf holt es selbst nach. Nichts unternehmen, nur melden.
     - Das Vorschaubild setzt der Ablauf selbst, sobald YouTube das Video verarbeitet hat (`youtube_bild` in `veroeffentlicht.json`). Fehlt es dort, holt der nächste Lauf es nach; fehlt es bei einem älteren Video noch immer, melden.
     - Instagram bekommt dasselbe Video als Reel (Wunsch des Nutzers vom 27.12.2026), mit dem Text aus `tiktok` oder, falls vorhanden, `instagram` in `video.json`. Steht dort ein Fehler, nur melden.
+    - Facebook, Threads und X bekommen dasselbe Video automatisch (`netze.py`, Wunsch des Nutzers vom 02.01.2027). Die Texte entstehen aus `tiktok`, eigene sind in `video.json` unter `facebook`, `threads` und `x` möglich. X nimmt höchstens 140 Sekunden, längere Filme laufen dort etwas schneller; länger als 170 Sekunden geht dort nicht. Steht dort ein Fehler, nur melden.
     - Webseite und App bekommen das Video automatisch (Eintrag in `webseite.json`, der Cloudflare-Dienst holt es innerhalb von 10 Minuten nach der Erscheinungszeit).
     - Erfolg: Der Ablauf legt alles selbst nach `master`. Selbst nie nach `master` pushen.
 

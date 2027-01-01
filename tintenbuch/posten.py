@@ -1,5 +1,5 @@
 """Ein geprüftes Tintenbuch-Video veröffentlichen (läuft nur in GitHub Actions, tintenbuch.yml).
-TikTok @zitatdestages.animation und Instagram (Reel, instagram.py) über Buffer, YouTube-Short auf @zitatdestages-app, Webseite und App über webseite.json (der media-worker holt die Videos selbst ab).
+TikTok @zitatdestages.animation und Instagram (Reel, instagram.py) sowie Facebook, Threads und X (netze.py) über Buffer, YouTube-Short auf @zitatdestages-app, Webseite und App über webseite.json (der media-worker holt die Videos selbst ab).
 Der Nutzer hat am 24.12.2026 das automatische Hochladen dieser Reihe ohne Einzelfreigabe gewünscht.
 app_kanal.json und deren Merkliste bleiben unberührt. Merker je Video im Bucket tintenbuch: Jeder Kanal wird VOR dem Posten vermerkt, damit nie doppelt gepostet wird."""
 import datetime as dt, json, os, re, subprocess, sys, unicodedata
@@ -153,8 +153,15 @@ print(f"{T}: {mb:.0f} MB, " + (f"geplant für {due}" if due else "sofort")); ver
 import instagram as ig
 if isinstance(done.get("tiktok"), dict):      # das Video liegt dann sicher im Zwischenspeicher; Instagram darf den Ablauf nicht aufhalten
     versuche("instagram", lambda: ig.senden(O.name, M, due)); fehler[:] = [x for x in fehler if x != "instagram"]
+    import netze
+    for k in netze.NETZE: versuche(k, lambda k=k: netze.senden(k, O.name, M, V, due))
+    fehler[:] = [x for x in fehler if x not in netze.NETZE]      # halten den Ablauf ebenso wenig auf
 if not wartet(done.get("youtube")): nachholen()
 webseite_sicher(); bilder_sicher()
+if isinstance(done.get("tiktok"), dict) and not due:
+    try:
+        for k, was in netze.pruefen(done, 240).items(): merke(k, f"Fehler, vor einem neuen Versuch prüfen: {str(was)[:200]}")
+    except Exception as x: print(f"… Nachsehen bei Facebook, Threads und X nicht möglich: {str(x)[:200]}")
 # eigene Zwischenspeicher-Videos nach 14 Tagen entfernen, Merker bleiben
 r = requests.post(f"{SB}/object/list/{BUCKET}", headers=mv.sb_headers(), json={"prefix": "", "limit": 1000}, timeout=30)
 alt = [o["name"] for o in (r.json() if r.ok else []) if o["name"].endswith(".mp4") and dt.datetime.fromisoformat(o["created_at"].replace("Z", "+00:00")) < dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=14)]

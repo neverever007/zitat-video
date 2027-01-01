@@ -33,8 +33,9 @@ NAMES = {"x": "X", "youtube": "YouTube", "tiktok": "TikTok", "instagram": "Insta
          "threads": "Threads", "pinterest": "Pinterest"}
 
 # Geplante Beiträge pro Tag, sonst 1. Erst darüber gibt es Alarm.
-# instagram: Zitat + 3 Animationen, tiktok: Zitat-Video + Foto, *-animation/-videos: 3 Animationen
-GEPLANT = {"zitat": {"instagram": 4, "tiktok": 2, "tiktok-animation": 3, "youtube-videos": 3}, "wort": {}}[APP]
+# instagram, facebook, threads, x: Zitat + 3 Animationen, tiktok: Zitat-Video + Foto, *-animation/-videos: 3 Animationen
+GEPLANT = {"zitat": {"instagram": 4, "tiktok": 2, "tiktok-animation": 3, "youtube-videos": 3,
+                     "facebook": 4, "threads": 4, "x": 4}, "wort": {}}[APP]
 
 LOG = []
 
