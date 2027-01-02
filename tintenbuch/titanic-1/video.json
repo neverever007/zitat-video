@@ -1,0 +1,24 @@
+{
+ "titel": "Titanic, Teil 1 – die letzte Eiswarnung (Atlantik, 1912)",
+ "thema": "Die überhörten Eiswarnungen der Titanic bis zum Eisberg 1912, Teil 1",
+ "palette": "Mitternachtsblau, Messing, Lampengelb und Schornsteinocker",
+ "klang": "Salonwalzer in Es-Dur für Klavier, Geige und Cello über dem Puls der Schiffsmaschine, Morsezeichen als Rhythmus, geriebenes Glas auf dem stillen Meer, Rückkehr des Walzers in c-Moll",
+ "einstieg": "Frage nach der Zahl der Warnungen",
+ "epoche": "1912 Atlantik",
+ "aufbau": "Kette von kleinen Fehlern",
+ "serie": "titanic",
+ "teil": 1,
+ "motive": ["Titanic vor dem Eisberg", "Sechs Funksprüche", "Kalenderblatt 14. April", "Titanic von vorn", "Atlantikkarte", "Warnende Dampfer", "Kapitän Smith", "Maschinentelegraf", "Drei Dampfer in Fahrt", "Auge mit Eisberg", "Ausguck am Tag", "Funkraum", "Jack Phillips", "Funkgerät mit Funken", "Papierstapel", "Dame mit Federhut und Herr mit Zylinder", "Freiheitsstatue", "Eisgebiet auf der Seekarte", "Steuerrad und leere Pinnwand", "Schiffsuhr", "Californian", "Dampfer im Packeis von oben", "Funker der Californian", "Schmerzhaft lautes Signal", "Morsetaste", "Küstenstation Cape Race", "Stromschalter", "Schlafender Funker", "Mastkorb", "Durchgestrichenes Fernglas", "Verschlossener Schrank", "Spiegelglattes Meer", "Unsichtbarer Eisberg", "Schiffsglocke", "Bordtelefon", "Eisberg voraus", "Ausweichkurs", "Schramme am Rumpf", "Zitterndes Wasserglas", "Schlafende Passagierin", "Thomas Andrews", "Bauplan mit Abteilungen", "Sanduhr", "Passagiermenge", "Leere Rettungsboote", "Titanic in Schräglage"],
+ "vorschau_text": ["Titanic", "Teil 1"],
+ "vorschau_zusatz": "Die letzte Eiswarnung",
+ "bild_sekunde": 2.6,
+ "vorschau_sekunde": 2.6,
+ "tiktok": "Titanic, Teil 1: Warum fuhr das größte Schiff der Welt 1912 in einen Eisberg, obwohl es mehr als fünf Eiswarnungen gab? Der Funker Jack Phillips war überlastet, der Schlüssel zum Fernglas fehlte, und die letzte Warnung der Californian endete mit einem genervten Funkspruch. So reihte sich vor dem Untergang der Titanic ein kleiner Fehler an den nächsten. Folge uns für Teil 2. Mit KI erstellt. #titanic #eisberg #untergang #geschichte #1912",
+ "youtube": {
+  "title": "Titanic, Teil 1: Warum niemand auf die Eiswarnung hörte #shorts",
+  "description": "Die Titanic bekam am 14. April 1912 mehr als fünf Eiswarnungen und rammte trotzdem um 23:40 Uhr einen Eisberg. Der Funker Jack Phillips war mit den Grüßen der Passagiere überlastet, im Ausguck fehlte das Fernglas, und die letzte Warnung der Californian würgte er genervt ab. Der Konstrukteur Thomas Andrews rechnete danach aus, dass das Schiff untergehen würde. Teil 1 erzählt die Stunden vor dem Untergang der Titanic, Teil 2 die Zeit danach.\n\nZitate: Jack Phillips an die Californian („Shut up! Shut up! I'm working Cape Race.“, gekürzt) und Frederick Fleet („Iceberg, right ahead!“), eigene Übersetzung. Szenen im Bild sind nachempfunden, Karten und Bauplan vereinfacht, die Musik ist neu komponiert.\n\nBild und Musik: Mit KI erstellt (Animation und Klangsynthese: Claude). Stimme: KI-Sprachausgabe (ElevenLabs).\n\n#titanic #eisberg #untergang #geschichte #shorts",
+  "tags": ["Titanic", "Eisberg", "Untergang 1912", "Eiswarnung", "Funker Jack Phillips", "Californian", "Frederick Fleet", "Thomas Andrews", "Kapitän Smith", "Cape Race", "Schiffsunglück", "wahre Geschichte", "Geschichte"]
+ },
+ "quellen": ["Wikipedia: Sinking of the Titanic", "National Geographic: Titanic"],
+ "autoren": [{"name": "Jack Phillips", "ab": 0}, {"name": "Frederick Fleet", "ab": 108}]
+}
