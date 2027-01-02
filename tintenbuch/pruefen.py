@@ -47,9 +47,9 @@ if M.get("serie"):   # Teile einer Reihe müssen auf den ersten Blick zusammenge
     for v in VL:
         if v.get("serie") == M["serie"]: n_ = json.load(open(WERK / v["ordner"] / "video.json", encoding="utf8")).get("vorschau_text", [""])[0]; fehler(n_ == name, f"Mehrteiler: anderer Teil heißt „{n_}“, dieser „{name}“")
 # Vorrat zuerst, Hashtags, Länge neuer Folgen
-from naechstes import naechstes
+from naechstes import NEUE_STIMMEN, naechstes
 import datetime as _dt
-rest = naechstes(); fehler((O / "vorrat.json").exists() or not rest, f"Es gibt noch Vorrat, zuerst diesen verwenden: {rest and rest['ordner']}")
+rest = naechstes(); fehler((O / "vorrat.json").exists() or NEUE_STIMMEN, "Nur vorhandene Aufnahmen aus dem Vorrat verwenden, neue Stimmen sind abgeschaltet (Wunsch des Nutzers vom 02.01.2027)"); fehler((O / "vorrat.json").exists() or not rest, f"Es gibt noch Vorrat, zuerst diesen verwenden: {rest and rest['ordner']}")
 for k, t_ in (("TikTok", M["tiktok"]), ("YouTube", M["youtube"]["description"])): z_ = len(re.findall(r"#\w+", t_)); fehler(3 <= z_ <= 5, f"{k}: {z_} Hashtags statt 3 bis 5")
 if not (O / "vorrat.json").exists():   # neue Folgen: bis 31.12.2026 lang, nach dem Vorrat wieder kurz, aber über einer Minute
     if _dt.date(2026, 12, 28) <= _dt.date.today() < _dt.date(2027, 1, 1): fehler(R.DAUER >= 115, f"neue Folgen sollen 2 bis 3 Minuten lang sein, nicht {R.DAUER:.0f} s")

@@ -1,11 +1,12 @@
 """Entscheidet fest, ob das nächste Video aus dem Vorrat kommt oder neu erstellt wird (Wunsch des Nutzers vom 27.12.2026).
-  python tintenbuch/naechstes.py          sagt, was dran ist: "VORRAT <ordner>" oder "NEU"
+  python tintenbuch/naechstes.py          sagt, was dran ist: "VORRAT <ordner>" oder "FERTIG" (nur mit NEUE_STIMMEN = True: "NEU")
   python tintenbuch/naechstes.py nehmen   holt den Ordner aus dem Vorrat nach tintenbuch/ und streicht ihn aus der Liste
-Regel (vom Nutzer am 27.12.2026 so verlangt): Der Vorrat kommt immer zuerst dran, bis er leer ist. Solange Vorrat da ist, wird keine neue Stimme erzeugt. Danach heißt es wieder NEU, jeden Tag, dann mit kürzeren Folgen (70 bis 85 Sekunden). Mehrteiler laufen direkt hintereinander.
-pruefen.py lehnt jedes neue Video ab, solange noch Vorrat da ist."""
+Regel (vom Nutzer am 02.01.2027 so verlangt): Es werden nur die vorhandenen ElevenLabs-Aufnahmen aus dem Vorrat verwendet, nie neue erzeugt. Ist der Vorrat leer, heißt es FERTIG. Mehrteiler laufen direkt hintereinander.
+pruefen.py lehnt jedes Video ab, das nicht aus dem Vorrat kommt. Nur der Nutzer schaltet das wieder frei (NEUE_STIMMEN = True, dann gilt die alte Regel: erst der Vorrat, danach NEU mit kurzen Folgen)."""
 import json, sys
 from pathlib import Path
 W = Path(__file__).resolve().parent
+NEUE_STIMMEN = False
 lies = lambda p: json.load(open(p, encoding="utf8")) if p.exists() else []
 def vorrat(w=W):
     """alle verwendbaren Einträge (Aufnahme und Wortzeiten vorhanden, noch nicht veröffentlicht), auch wenn einer in liste.json fehlt"""
@@ -25,6 +26,8 @@ def naechstes(w=W):
     return min(V, key=lambda e: (e.get("aufbau") is not None and e.get("aufbau") == l.get("aufbau"), e.get("epoche") == l.get("epoche"), bool(e.get("serie")) == bool(l.get("serie"))))
 if __name__ == "__main__":
     e = naechstes()
+    if not e and not NEUE_STIMMEN:
+        print("FERTIG"); print("Vorrat leer. Keine neue Stimme erzeugen, kein Video erstellen, nur dem Nutzer melden."); sys.exit()
     if not e:
         print("NEU"); print("Länge:", "165 bis 200 Wörter, höchstens 1.250 Zeichen, 70 bis 85 Sekunden (immer über einer Minute)"); sys.exit()
     if "nehmen" in sys.argv[1:]:

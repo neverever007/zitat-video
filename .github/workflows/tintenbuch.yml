@@ -56,6 +56,8 @@ jobs:
         env:
           D: tintenbuch/${{ steps.a.outputs.ordner }}
         run: |
+          # Wunsch des Nutzers vom 02.01.2027: nur vorhandene Aufnahmen, keine neuen
+          grep -q "^NEUE_STIMMEN = True" tintenbuch/naechstes.py || { echo "::error::Neue Stimmen sind abgeschaltet, nur der Vorrat wird verwendet"; exit 1; }
           pip install -q faster-whisper
           URL=$(tr -d '\r\n ' < "$D/stimme.url")
           case "$URL" in https://*.elevenlabs.io/*|https://elevenlabsusercontent.com/*|https://storage.googleapis.com/*) ;; *) echo "Unerwartete Adresse"; exit 1 ;; esac
