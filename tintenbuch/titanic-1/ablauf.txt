@@ -1,0 +1,31 @@
+Film abgeholt, Prüfsummen stimmen
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 155.5,
+ "szenen": 54,
+ "lautheit": -17.2,
+ "spitze": -1.4,
+ "video": [
+  32390166,
+  1798910754047975991
+ ],
+ "musik_unter_stimme": 22.9,
+ "musik_in_pausen": -19.7,
+ "geraeusche": -27.0
+}
+Titanic, Teil 1 – die letzte Eiswarnung (Atlantik, 1912): 32 MB, sofort
+✓ tiktok: {'buffer': '6b3933355491fab350d8e370', 'zeit': '2027-01-02T17:28:11.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/X9OX5oojMGw', 'zeit': None}
+✓ instagram: {'buffer': '6b3934005871fb99d51ed00a', 'kanal': 'zitatdestagesde', 'zeit': '2027-01-02T17:31:35.000Z'}
+✓ facebook: {'buffer': '6b3934028cfcedbdef4169e9', 'kanal': 'Zitat des Tages', 'zeit': '2027-01-02T17:31:37.000Z'}
+✓ threads: {'buffer': '6b39340385d68a419ce90db7', 'kanal': 'zitatdestagesde', 'zeit': '2027-01-02T17:31:39.000Z'}
+  Fassung für X: 155.5 → 138.5 Sekunden, 45 MB
+✓ x: {'buffer': '6b39348a8cfcedbdef41d054', 'kanal': 'zitatdestagesD', 'zeit': '2027-01-02T17:33:52.000Z'}
+✓ Webseite und App: titanic-1 bereitgelegt
+  Vorschaubild gesendet: titanic-1
+✓ Vorschaubild von YouTube bestätigt: titanic-1
+✓ facebook ist online: https://facebook.com/1374171695781745_122122465605520734
+✓ x ist online: https://x.com/2115029873668308992/status/2139415107608224011
+✓ threads ist online: https://www.threads.com/@zitatdestagesde/post/Dhs7MWuBjyp
