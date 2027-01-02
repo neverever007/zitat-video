@@ -1,0 +1,21 @@
+{
+ "titel": "Mozart und die geheime Musik (Rom, 1770)",
+ "thema": "Mozart schreibt Allegris Miserere aus dem Gedächtnis auf, 1770",
+ "palette": "Purpur, Aprikose und Lagunenblau",
+ "klang": "Geistlicher Chorsatz in g-Moll mit Orgel und Glocken für die Kapelle, hüpfendes Pizzicato und Glockenspiel in G-Dur für Wolfgang, Fagott-Töne für die Zweifel, Chor und Pizzicato gemeinsam am Schluss",
+ "einstieg": "Behauptung über einen Diebstahl",
+ "epoche": "1770 Rom",
+ "aufbau": "Legende gegen Wahrheit",
+ "motive": ["Mozart mit Notenblatt", "Papst mit roter Mütze", "Leerer Notenständer", "Märchenbuch", "Lupe über Noten", "Kutsche mit Pinien", "Leopold Mozart", "Peterskirche", "Sixtinische Kapelle", "Chorsänger", "Notenblatt Miserere", "Kapelle mit Nadel", "Kalender Karwoche", "Notentruhe", "Schweizergardist", "Schreibender Vater", "Gekreuzte Hellebarden", "Durchgestrichene Stimme", "Geschlossene Kirchentür", "Flammen", "Kirchenbank", "Ohr mit Noten", "Wanduhr", "Neun Sänger", "Nacht in Rom", "Schreibender Mozart", "Stolzer Vater", "Notenstapel", "Brief aus Rom", "Einzige Quelle", "Fragezeichen", "Offene Truhe", "Tower von London", "Kind am Cembalo", "Gedankenblase mit Noten", "Goldfarbe", "Vergoldetes Porträt", "Schriftrolle", "Ordenskreuz", "Postskriptum", "Petrusstatue", "Pilger", "Hochgehobener Mozart", "Narrenkappe", "Lorbeerkranz", "Feder auf der Nase", "Handy mit Sprechblasen", "Kopfhörer", "Kleiner Mozart im Herzen"],
+ "vorschau_text": ["Mozart beklaut", "den Papst?"],
+ "bild_sekunde": 1.3,
+ "vorschau_sekunde": 1.3,
+ "tiktok": "Hat Mozart mit vierzehn dem Papst wirklich ein Musikstück gestohlen? In der Sixtinischen Kapelle hörte das Wunderkind 1770 das Miserere von Allegri und schrieb es danach aus dem Kopf auf, obwohl der Vatikan die Noten hütete. Was an der berühmten Geschichte stimmt, was man anzweifeln darf und warum Mozart sich selbst einen Narren nannte. Mit KI erstellt. #mozart #miserere #klassischemusik #vatikan #geschichte",
+ "youtube": {
+  "title": "Hat Mozart dem Papst wirklich ein Musikstück gestohlen? #shorts",
+  "description": "Wolfgang Amadeus Mozart war vierzehn, als er 1770 in der Sixtinischen Kapelle das Miserere von Gregorio Allegri hörte und es danach aus dem Kopf aufschrieb. So steht es in einem Brief seines Vaters Leopold, der einzigen Quelle. Ganz so geheim, wie oft erzählt wird, war das Stück im Vatikan aber nicht mehr: In London war es schon Jahrzehnte vorher aufgeführt worden. Bestraft wurde das Wunderkind nicht, der Papst verlieh ihm sogar einen Orden.\n\nZitate: Leopold Mozart an seine Frau, Rom, 14. April 1770, mit Nachschrift von Wolfgang Amadeus Mozart (aus der englischen Fassung des King's College London übertragen, das erste Zitat gekürzt und sinngemäß). Szenen, Noten und Briefe im Bild sind nachempfunden, die Musik ist neu komponiert.\n\nBild und Musik: Mit KI erstellt (Animation und Klangsynthese: Claude). Stimme: KI-Sprachausgabe (ElevenLabs).\n\n#mozart #miserere #klassischemusik #vatikan #shorts",
+  "tags": ["Mozart", "Miserere", "Allegri", "Sixtinische Kapelle", "Wunderkind", "Vatikan", "Leopold Mozart", "Papst Clemens XIV", "Rom", "klassische Musik", "Gehör", "wahre Geschichte", "Geschichte"]
+ },
+ "quellen": ["Mozart & Material Culture, King's College London: Brief aus Rom, 14. April 1770", "Wikipedia: Miserere (Allegri)"],
+ "autoren": [{"name": "Wolfgang Amadeus Mozart", "ab": 0}]
+}
