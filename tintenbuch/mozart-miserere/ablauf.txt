@@ -1,0 +1,31 @@
+Film abgeholt, Prüfsummen stimmen
+{
+ "bestanden": true,
+ "fehler": [],
+ "hinweise": [],
+ "laenge": 150.1,
+ "szenen": 53,
+ "lautheit": -16.4,
+ "spitze": -1.1,
+ "video": [
+  38471468,
+  1798892532210272551
+ ],
+ "musik_unter_stimme": 23.0,
+ "musik_in_pausen": -19.9,
+ "geraeusche": -27.0
+}
+Mozart und die geheime Musik (Rom, 1770): 38 MB, sofort
+✓ tiktok: {'buffer': '6b38ec024ded4d9c9181db6c', 'zeit': '2027-01-02T12:24:25.000Z'}
+✓ youtube: {'youtube': 'https://youtube.com/shorts/FR1NbMQhCpY', 'zeit': None}
+✓ instagram: {'buffer': '6b38ec7f85d68a419cc57506', 'kanal': 'zitatdestagesde', 'zeit': '2027-01-02T12:26:30.000Z'}
+✓ facebook: {'buffer': '6b38ec8157624d7ef74fac46', 'kanal': 'Zitat des Tages', 'zeit': '2027-01-02T12:26:32.000Z'}
+✓ threads: {'buffer': '6b38ec8585d68a419cc57a06', 'kanal': 'zitatdestagesde', 'zeit': '2027-01-02T12:26:36.000Z'}
+  Fassung für X: 150.1 → 138.5 Sekunden, 45 MB
+✓ x: {'buffer': '6b38ecd95871fb99d5fb1f86', 'kanal': 'zitatdestagesD', 'zeit': '2027-01-02T12:27:59.000Z'}
+✓ Webseite und App: mozart-miserere bereitgelegt
+  Vorschaubild gesendet: mozart-miserere
+✓ Vorschaubild von YouTube bestätigt: mozart-miserere
+✓ facebook ist online: https://facebook.com/1374171695781745_122122425711520734
+✓ x ist online: https://twitter.com/zitatdestagesD/status/2139337955470610763
+✓ threads ist online: https://www.threads.com/@zitatdestagesde/post/DhsX-tjh9Rq
