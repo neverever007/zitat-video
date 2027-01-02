@@ -72,8 +72,8 @@ def tiktok_paused():
     if not TIKTOK_PAUSE_BIS:
         return False
     return dt.datetime.now(dt.timezone.utc) < dt.datetime.fromisoformat(TIKTOK_PAUSE_BIS)
-# Auf X und Threads immer nur Text, ohne Video
-TEXT_ONLY = ("twitter", "threads")
+# Dienste, die nur Text ohne Video bekommen. Seit 02.01.2027 keiner mehr: X und Threads zeigen ebenfalls das Video (Wunsch des Nutzers)
+TEXT_ONLY = ()
 POST_HOUR = 8
 KEEP_DAYS = 14
 

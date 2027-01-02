@@ -68,7 +68,7 @@ def senden(netz, name, M, video, due=None):
                 datei = f"{name}-x.mp4"
                 mv.check(requests.post(f"{mv.sb_url()}/storage/v1/object/{BUCKET}/{datei}", headers=mv.sb_headers({"Content-Type": "video/mp4", "x-upsert": "true", "Cache-Control": "max-age=300"}), data=v.read_bytes(), timeout=300), f"Hochladen von {datei}")
     alt = mv.TEXT_ONLY, mv.metadata_for, mv.THUMB_MS
-    mv.TEXT_ONLY = (); mv.THUMB_MS = int(M["bild_sekunde"] * 1000)      # nur das Tageszitat geht auf X und Threads als reiner Text
+    mv.TEXT_ONLY = (); mv.THUMB_MS = int(M["bild_sekunde"] * 1000)
     if netz == "facebook": art = "reel" if laenge(video) <= 90 else "post"; mv.metadata_for = lambda s, q: {"facebook": {"type": art}}
     try: p = mv.create_post(c, text(netz, M), f"{mv.sb_url()}/storage/v1/object/public/{BUCKET}/{datei}", "scheduled" if due else "now", due or dt.datetime.now(dt.timezone.utc), {})
     finally: mv.TEXT_ONLY, mv.metadata_for, mv.THUMB_MS = alt
